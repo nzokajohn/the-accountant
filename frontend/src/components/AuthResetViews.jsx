@@ -7,7 +7,7 @@ import { useEscapeKey } from '../utils/useEscapeKey';
  * Handles URL-driven auth lifecycle tokens:
  *  - ?verify_email=<token>
  *  - ?reset_password=<token>
- * Uses strictly theme CSS tokens from index.css / UI_GUIDELINES.md.
+ * Uses strictly theme CSS tokens from index.css.
  */
 export default function AuthResetViews({
   verifyToken = '',

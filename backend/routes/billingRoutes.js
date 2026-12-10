@@ -196,7 +196,7 @@ export function registerBillingWebhookRoute(app, { baseDir, patchUsers, env = pr
           return users;
         });
       } else if (eventType === 'invoice.paid') {
-        // Queue operator Polish VAT FA(3) invoice record without EVER fabricating NrKSeF (AGENTS.md §3)
+        // Queue operator Polish VAT FA(3) invoice record without EVER fabricating NrKSeF
         const amountPaid = Number(obj.amount_paid || 0) / 100;
         const currency = String(obj.currency || 'pln').toUpperCase();
         const buyerTaxIds = Array.isArray(obj.customer_tax_ids) ? obj.customer_tax_ids : [];

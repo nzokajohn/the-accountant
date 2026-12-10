@@ -392,7 +392,7 @@ export default function AccountantPortal({
   const [billingClientPrefill, setBillingClientPrefill] = useState(null);
   const [billingInvoiceToEdit, setBillingInvoiceToEdit] = useState(null);
 
-  // Close open modals on Escape (UI_GUIDELINES §5)
+  // Close open modals on Escape
   useEffect(() => {
     if (!showInviteModal && !showManagedModal) return;
     const onKeyDown = (e) => {

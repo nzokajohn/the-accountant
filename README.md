@@ -74,7 +74,7 @@ npm --prefix frontend run lint && npm --prefix backend run lint
 npm --prefix backend test && npm --prefix frontend test
 npm --prefix frontend run build
 ```
-Architecture: [`PROJECT_AUDIT_GUIDE.md`](./PROJECT_AUDIT_GUIDE.md) · UI rules: [`UI_GUIDELINES.md`](./UI_GUIDELINES.md) · Contributor rules: [`AGENTS.md`](./AGENTS.md) · [`CONTRIBUTING.md`](./CONTRIBUTING.md)
+How to contribute: [`CONTRIBUTING.md`](./CONTRIBUTING.md)
 
 > ⚠️ Not tax advice. Always verify figures before filing.
 

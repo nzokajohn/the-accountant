@@ -4760,7 +4760,7 @@ th.active-sort-th {
 @keyframes ksefSyncSpin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .ksef-sync-bar::after, .ksef-sync-spin { animation: none; } .ksef-sync-bar::after { width: 100%; } }
 
-/* Summary tables with amounts: size columns to content so amounts never overlap (UI_GUIDELINES §3) */
+/* Summary tables with amounts: size columns to content so amounts never overlap */
 .period-obligations-table.is-auto { table-layout: auto; }
 .period-obligations-table.is-auto td { white-space: nowrap; }
 

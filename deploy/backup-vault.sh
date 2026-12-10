@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # Daily off-host backup script for The Accountant encrypted JSON vaults & invoice files.
-# Strictly excludes backend/.env so DATA_ENCRYPTION_KEY is NEVER co-located with backups (AGENTS.md §2).
+# Strictly excludes backend/.env so DATA_ENCRYPTION_KEY is NEVER co-located with backups.
 # Example cron (03:15 UTC daily):
 #   15 3 * * * S3_BUCKET=s3://your-eu-north-1-backups/the-accountant /opt/the-accountant/deploy/backup-vault.sh
 

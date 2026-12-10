@@ -16,7 +16,7 @@ import FinancialHealthCard from './FinancialHealthCard';
 import TaxDistributionDonut from './TaxDistributionDonut';
 import { getObligationSettlementState, canManuallyVerifyPeriod, buildUnmarkedPaidStatus } from '../utils/taxBaseline';
 
-// Shared month switcher (UI_GUIDELINES §2: period-selector-pill)
+// Shared month switcher (period-selector-pill)
 function MonthPill({ months, value, onSelect, lang, year }) {
   const i = months.findIndex(m => m.monthStr === value);
   const cur = months[i];
