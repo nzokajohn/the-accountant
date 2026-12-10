@@ -4130,14 +4130,6 @@ export default function App() {
               title="Dashboard"
             />
             <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.15 }}>
-              <a
-                href="https://www.nzokajohn.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{ fontSize: '0.66rem', color: 'hsl(var(--accent-primary))', fontWeight: 600, textDecoration: 'none' }}
-              >
-                www.nzokajohn.com
-              </a>
               <span
                 onClick={() => switchSidebarTab('dashboard')}
                 style={{ fontWeight: 700, fontSize: '0.92rem', color: 'hsl(var(--text-primary))', whiteSpace: 'nowrap', cursor: 'pointer' }}
@@ -4209,15 +4201,6 @@ export default function App() {
               title="Dashboard"
             />
             <div className="sidebar-brand-info">
-              <a
-                href="https://www.nzokajohn.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="sidebar-brand-link"
-                title="www.nzokajohn.com"
-              >
-                www.nzokajohn.com
-              </a>
               <span
                 className="sidebar-brand-title"
                 onClick={() => handleTabSwitch('dashboard')}
