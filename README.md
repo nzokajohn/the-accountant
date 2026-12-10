@@ -6,6 +6,8 @@
 
 > 🇵🇱 [Po polsku](#-po-polsku) · 🇬🇧 [In English](#-in-english) · [Licencja / License](#licencja--license)
 
+> **▶ Wypróbuj bez instalacji / Try it online: [theaccountant.nzokajohn.com](https://theaccountant.nzokajohn.com)** — wersja hostowana przez autora projektu, bez konfiguracji serwera / hosted by the project author, no setup needed.
+
 ---
 
 ## 🇵🇱 Po polsku
