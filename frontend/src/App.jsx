@@ -231,7 +231,12 @@ export default function App() {
         const urlLang = new URLSearchParams(window.location.search).get('lang')?.toLowerCase();
         if (urlLang === 'pl' || urlLang === 'en') return urlLang;
       }
-      return localStorage.getItem('app_ui_lang') === 'pl' ? 'pl' : 'en';
+      const saved = localStorage.getItem('app_ui_lang');
+      if (saved === 'pl' || saved === 'en') return saved;
+      // First visit: visitors in Poland (Warsaw time zone) or with a Polish browser start in Polish.
+      const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      const browserLangs = navigator.languages?.length ? navigator.languages : [navigator.language || ''];
+      return timeZone === 'Europe/Warsaw' || browserLangs.some((l) => /^pl\b/i.test(l)) ? 'pl' : 'en';
     } catch {
       return 'en';
     }
