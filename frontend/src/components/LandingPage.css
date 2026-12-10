@@ -2128,7 +2128,9 @@
 
 .lp-calc-links {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  /* one row of equal cards on desktop, 2 columns on tablet, 1 on phones (see media queries) */
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
   gap: 12px;
   margin-top: 20px;
 }
@@ -2165,6 +2167,9 @@
 
 /* ---------- Responsive (1440px / 768px / 375px) ---------- */
 @media (max-width: 960px) {
+  .lp-calc-links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .lp-kpi-strip {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -2208,6 +2213,9 @@
 @media (max-width: 640px) {
   .lp-container {
     padding: 0 16px;
+  }
+  .lp-calc-links {
+    grid-template-columns: 1fr;
   }
   .lp-hero {
     padding: 46px 0 42px;
