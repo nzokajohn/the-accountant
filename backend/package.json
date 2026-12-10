@@ -1,0 +1,25 @@
+{
+  "name": "polish-accountant-backend",
+  "version": "1.0.0",
+  "description": "Backend API proxy for The Accountant App",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "lint": "npx --prefix ../frontend oxlint -c .oxlintrc.json server.js ksef.js taxScheduler.js aiClient.js pkdHelper.js totp.js export_credentials.js middleware utils routes",
+    "test": "NODE_ENV=test node --test --test-force-exit tests/*.test.js"
+  },
+  "dependencies": {
+    "@simplewebauthn/server": "^14.1.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "fast-xml-parser": "^5.9.3",
+    "multer": "^1.4.5-lts.1",
+    "nodemailer": "^10.6.1",
+    "otplib": "^13.6.0",
+    "qrcode": "^1.5.4"
+  },
+  "license": "AGPL-3.0-only"
+}

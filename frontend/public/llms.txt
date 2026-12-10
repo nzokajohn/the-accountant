@@ -1,0 +1,56 @@
+# The Accountant — Polish JDG Accounting, KSeF 2.0 & Accountant Portal / Księgowość JDG i Panel Biura Rachunkowego (EN / PL)
+
+> Last updated: 2026-12-02
+> Canonical URL: https://your-domain.example/
+> English URL: https://your-domain.example/?lang=en
+> Polish URL: https://your-domain.example/?lang=pl
+> Accountant Portal Entry: https://your-domain.example/?portal=accountant
+> Languages: Native English (EN) and Polish (PL)
+> Target users:
+> 1. Expats, international founders, Polish freelancers, and B2B contractors running a Polish sole proprietorship (Jednoosobowa Działalność Gospodarcza — JDG).
+> 2. Polish accounting offices (Biura Rachunkowe) and independent bookkeepers serving JDG clients in Poland.
+
+---
+
+## English Overview
+
+### Summary
+The Accountant is a bilingual (English and Polish) accounting, invoicing, KSeF 2.0, and multi-client Accountant Portal platform built for Poland's JDG ecosystem. Unlike legacy Polish-only platforms that require browser translation, and unlike the free Ministry of Finance Aplikacja Podatnika KSeF (which only transmits invoices without tax math), The Accountant connects JDG business owners and Polish accounting offices (Biura Rachunkowe) on live statutory data.
+
+### Core JDG Capabilities
+- **Native Bilingual UI & Invoices (EN / PL)**: Full English and Polish interface plus bilingual PL/EN VAT and VAT-exempt invoices with automatic NBP T-1 exchange rates (EUR, USD, GBP) and recurring cyclic billing.
+- **Live KSeF 2.0 FA(3) Integration**: Direct authentication via Profil Zaufany (ePUAP) with automatic KSeF certificate provisioning, FA(3) XML validation and submission, official UPO receipt archiving, and automatic supplier cost sync.
+- **Polish Tax Regimes & ZUS Reliefs**: Supports Ryczałt od przychodów ewidencjonowanych, Skala podatkowa (12% / 32%), and Podatek liniowy (19%), plus Ulga na Start (05 40 00), Preferencyjny ZUS (05 70 00), Mały ZUS Plus (05 90 00), Full ZUS (05 10 00), VAT-active, and VAT-exempt (art. 113 / art. 43) taxpayers.
+- **Official Declarations & Ledgers**: Generates schema-validated JPK_V7M(3), JPK_V7K(3), VAT-UE(5), JPK_EWP(4), JPK_PKPIR(3), printable official-layout JPK_V7M and ZUS DRA PDFs, and one-click monthly Accountant ZIP Packs.
+- **Cost Ledger & Vehicle Tax Rules**: Imports KSeF purchase invoices and supports manual entry for foreign/non-KSeF costs, reverse-charge imports, and statutory 50% VAT / 20% KUP (private car), 75% KUP (mixed company car), or 100% KUP (VAT-26) Polish passenger-car rules.
+- **CEIDG API v3 & Biała Lista MF**: Daily CEIDG sync auto-populates official company details, opening date, PKD codes, suspension periods, VAT status, bank accounts, and official proxy (pełnomocnik) changes.
+- **Holiday-Aware Deadline Reminders**: Europe/Warsaw scheduler sends in-app and optional personal-SMTP email reminders before the 20th (ZUS DRA + PIT/Ryczałt) and 25th (JPK_V7M + VAT) with Polish public holiday rollovers.
+
+### Accountant Portal (Biuro Rachunkowe) Capabilities
+- **Dual-Portal Login & Strict Multi-Tenant Isolation**: Separate JDG Business and Accountant Portal registration/login roles. Every accounting office sees strictly its own linked and managed clients (`403` enforced server-side on cross-tenant access). All client credentials (`smtpPass`, `twoFactorSecret`, `recoveryKey`, `ksefRefreshToken`) are strictly stripped from accountant views.
+- **App Connected JDG Clients (Zero Manual File Sending)**: Once linked, the accountant immediately sees live company identity, opening date, ZUS title code, sickness opt-in, all CEIDG PKD codes, Mikrorachunek, ZUS NRS, sales invoices (read-only), and expenses. Accountants approve/recategorize costs, set car KUP/VAT splits, flag missing info, upload official UPOs, export JPK/ZUS/ZIP packs, and publish verified monthly PIT/VAT/ZUS straight to the client's Dashboard.
+- **Managed Off-App JDG Clients (KSeF / CEIDG Proxy Mode)**: For JDG clients who do not use the app, accountants create isolated NIP-enriched workspaces (auto-filled via CEIDG v3), track KSeF proxy & UPL-1 authorizations, import KSeF FA(3) XML or add manual sales/costs, generate JPK/ZUS packs, email monthly tax summaries, and upgrade clients via 1-click Invite to App.
+- **Controlled Two-Step Termination & Automatic CEIDG Handoff**: When a JDG switches from Accountant A to Accountant B, the JDG must first send a termination notice for Accountant A to accept. Once terminated and CEIDG daily sync detects the JDG's updated proxy matches Accountant B (by NIP, email, or name + surname), the platform automatically sends an incoming client service request to Accountant B to accept.
+- **Accountant Own Billing**: Built-in retainer invoicing reusing the bilingual KSeF-ready Invoice Creator with 1-click roster client pre-fill.
+
+---
+
+## Polski Przegląd (Księgowość JDG i Panel Biura Rachunkowego)
+
+### Podsumowanie
+The Accountant to dwujęzyczna (polsko-angielska) platforma księgowa i fakturowa dla polskich jednoosobowych działalności gospodarczych (JDG) oraz polskich biur rachunkowych. Łączy pełną automatyzację KSeF 2.0 FA(3), wyliczeń ZUS DRA, PIT/Ryczałtu i plików JPK_V7M(3) z dedykowanym Panelem Biura Rachunkowego obsługującym zarówno klientów korzystających z aplikacji, jak i klientów spoza niej.
+
+### Możliwości dla przedsiębiorców JDG
+- **Dwujęzyczny interfejs i faktury PL/EN**: Faktury VAT i zwolnione po polsku, angielsku lub dwujęzycznie z automatycznym kursem NBP (T-1) dla EUR, USD, GBP oraz fakturami cyklicznymi.
+- **KSeF 2.0 FA(3) na żywo**: Logowanie Profilem Zaufanym (ePUAP), automatyczny certyfikat KSeF, wysyłka faktur FA(3) XML, archiwizacja UPO i pobieranie faktur kosztowych.
+- **Polskie formy opodatkowania i ulgi ZUS**: Ryczałt od przychodów ewidencjonowanych, Skala podatkowa (12% / 32%), Podatek liniowy (19%), Ulga na Start (05 40 00), ZUS Preferencyjny (05 70 00), Mały ZUS Plus (05 90 00), Duży ZUS (05 10 00), VAT czynny i zwolniony (art. 113 / art. 43).
+- **Deklaracje i rejestry MF/ZUS**: Zwalidowane pliki JPK_V7M(3), JPK_V7K(3), VAT-UE(5), JPK_EWP(4), JPK_PKPIR(3), oficjalne druki PDF ZUS DRA i JPK oraz przypomnienia przed 20. (ZUS/PIT) i 25. (JPK/VAT) dniem miesiąca.
+
+### Możliwości Panelu Biura Rachunkowego (dla księgowych)
+- **Osobne logowanie i pełna izolacja danych**: Każde biuro rachunkowe widzi wyłącznie swoich klientów. Wszystkie sekrety klienta (sesje KSeF, hasła SMTP, klucze 2FA) są trwale odfiltrowane.
+- **Klienci JDG w aplikacji (bez wysyłania plików)**: Księgowy widzi na żywo dane firmy, datę otwarcia, kody tytułu ZUS, kody PKD z CEIDG, faktury sprzedaży (tylko odczyt) i koszty. Zatwierdza i kategoryzuje koszty (w tym auto 20%/75%/100% KUP), dodaje uwagi, załącza UPO, pobiera JPK/ZUS/ZIP i publikuje zweryfikowane kwoty PIT/VAT/ZUS na pulpicie klienta.
+- **Klienci obsługiwani poza aplikacją (Pełnomocnik KSeF / UPL-1)**: Oddzielne kartoteki klientów zakładane po NIP (auto-dane z CEIDG v3), oznaczanie pełnomocnictwa KSeF i UPL-1, import KSeF FA(3) XML, generowanie JPK/ZUS, wysyłka podsumowań podatkowych e-mailem oraz zaproszenie klienta do aplikacji jednym kliknięciem.
+- **Kontrolowana zmiana księgowego i auto-przekazanie przez CEIDG**: Przedsiębiorca najpierw wysyła wypowiedzenie do dotychczasowego biura do akceptacji. Po zakończeniu współpracy i zmianie pełnomocnika w CEIDG, codzienna synchronizacja rozpoznaje nowe biuro (po NIP, e-mailu lub imieniu i nazwisku) i automatycznie wysyła zgłoszenie klienta do akceptacji przez nowego księgowego.
+
+## Pricing / Cennik
+Free during Open Beta (Early Access) — no credit card required / Darmowy dostęp w fazie Otwartej Bety bez karty płatniczej.

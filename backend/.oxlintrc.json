@@ -1,0 +1,19 @@
+{
+  "env": {
+    "node": true,
+    "es2024": true
+  },
+  "globals": {
+    "fetch": "readonly",
+    "FormData": "readonly",
+    "Blob": "readonly",
+    "AbortSignal": "readonly"
+  },
+  "rules": {
+    "no-undef": "error",
+    "no-const-assign": "error",
+    "no-dupe-keys": "error",
+    "no-unreachable": "error",
+    "valid-typeof": "error"
+  }
+}

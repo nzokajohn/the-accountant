@@ -1,0 +1,26 @@
+{
+  "name": "The Accountant — Polish JDG & Biuro Rachunkowe",
+  "short_name": "The Accountant",
+  "description": "Bilingual EN/PL Polish JDG accounting, KSeF 2.0, JPK_V7M(3), ZUS DRA & Accountant Portal.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#141720",
+  "theme_color": "#141720",
+  "icons": [
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/favicon-32x32.png",
+      "sizes": "32x32",
+      "type": "image/png"
+    },
+    {
+      "src": "/favicon-16x16.png",
+      "sizes": "16x16",
+      "type": "image/png"
+    }
+  ]
+}

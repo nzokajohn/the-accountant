@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://your-domain.example/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://your-domain.example/?lang=en" />
+    <xhtml:link rel="alternate" hreflang="pl" href="https://your-domain.example/?lang=pl" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://your-domain.example/" />
+  </url>
+  <url>
+    <loc>https://your-domain.example/?lang=pl</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://your-domain.example/?lang=en" />
+    <xhtml:link rel="alternate" hreflang="pl" href="https://your-domain.example/?lang=pl" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://your-domain.example/" />
+  </url>
+  <url>
+    <loc>https://your-domain.example/?lang=en</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://your-domain.example/?lang=en" />
+    <xhtml:link rel="alternate" hreflang="pl" href="https://your-domain.example/?lang=pl" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://your-domain.example/" />
+  </url>
+  <url>
+    <loc>https://your-domain.example/?portal=accountant</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://your-domain.example/?portal=accountant&amp;lang=en" />
+    <xhtml:link rel="alternate" hreflang="pl" href="https://your-domain.example/?portal=accountant&amp;lang=pl" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://your-domain.example/?portal=accountant" />
+  </url>
+  <url>
+    <loc>https://your-domain.example/terms</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://your-domain.example/privacy</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://your-domain.example/dpa</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+  </url>
+</urlset>
