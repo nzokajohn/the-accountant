@@ -14,14 +14,12 @@ import {
   Globe,
   HelpCircle,
   Lock,
-  Moon,
   Pause,
   Play,
   Plus,
   Receipt,
   ShieldCheck,
   Sparkles,
-  Sun,
   X,
   Calculator
 } from 'lucide-react';
@@ -1145,7 +1143,6 @@ export default function LandingPage({
   lang = 'en',
   onChangeLang,
   theme = 'light',
-  onToggleTheme,
   onSignIn,
   onRegister,
   onOpenAccountantPortal
@@ -1396,7 +1393,7 @@ export default function LandingPage({
 
       <div className="lp-backdrop" aria-hidden="true" />
 
-      {/* Minimal Header: Brand + PL pill + Day/Dark icon + Start free (opens Login) */}
+      {/* Minimal Header: Brand + PL pill + Start free (opens Login) */}
       <header className="lp-header">
         <div className="lp-container lp-header-inner">
           <a href="#top" className="lp-brand" aria-label="The Accountant">
@@ -1431,19 +1428,11 @@ export default function LandingPage({
 
             <button
               type="button"
-              className="lp-theme-btn"
-              onClick={onToggleTheme}
-              aria-label={theme === 'dark' ? (isPl ? 'Tryb jasny' : 'Switch to light mode') : (isPl ? 'Tryb ciemny' : 'Switch to dark mode')}
-            >
-              {theme === 'dark' ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
-            </button>
-
-            <button
-              type="button"
               className="lp-btn lp-btn-primary"
               onClick={isAcc && onOpenAccountantPortal ? onOpenAccountantPortal : onSignIn}
             >
-              <span>{c.header.startFree}</span>
+              <span className="lp-start-full">{c.header.startFree}</span>
+              <span className="lp-start-short">{isPl ? 'Zacznij' : 'Start'}</span>
               <ArrowRight size={15} aria-hidden="true" />
             </button>
           </div>

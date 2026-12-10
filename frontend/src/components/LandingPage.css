@@ -1,7 +1,7 @@
 /* ==========================================================================
    The Accountant — Public Conversion Funnel Landing Page
    Open Editorial Layout · Minimal Framing · Scroll-Triggered App Animations
-   100% CSS theme tokens (Light & Dark)
+   100% UI_GUIDELINES.md CSS theme tokens (Light & Dark)
    ========================================================================== */
 
 .lp-root {
@@ -227,7 +227,7 @@
   color-scheme: dark;
 }
 
-.lp-root[data-theme="light"] {
+.lp-root {
   color-scheme: light;
 }
 
@@ -2122,6 +2122,47 @@
   color: hsl(var(--accent-primary));
 }
 
+.lp-header-calc {
+  text-decoration: none;
+}
+
+.lp-calc-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.lp-calc-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid hsla(var(--border-color) / 0.85);
+  background: hsl(var(--bg-surface));
+  color: hsl(var(--text-primary));
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 160ms ease, color 160ms ease;
+}
+
+.lp-calc-link span {
+  flex: 1;
+}
+
+.lp-calc-link svg {
+  color: hsl(var(--accent-primary));
+  flex-shrink: 0;
+}
+
+.lp-calc-link:hover {
+  border-color: hsla(var(--accent-primary) / 0.45);
+  color: hsl(var(--accent-primary));
+}
+
 /* ---------- Responsive (1440px / 768px / 375px) ---------- */
 @media (max-width: 960px) {
   .lp-kpi-strip {
@@ -2196,6 +2237,19 @@
   .lp-float-pill-label {
     display: none;
   }
+  .lp-header-acc-link.lp-header-calc {
+    display: inline-flex;
+    padding: 0 10px;
+  }
+  .lp-header-calc span {
+    display: none;
+  }
+  .lp-header-actions .lp-start-full {
+    display: none;
+  }
+  .lp-header-actions .lp-start-short {
+    display: inline;
+  }
   .lp-tax-dial-card {
     padding: 20px;
   }
@@ -2264,4 +2318,19 @@
 }
 @media (min-width: 961px) {
   .lp-editorial-three:has(> :nth-child(2):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 880px; margin-inline: auto; }
+}
+
+/* Short header button label on phones */
+.lp-start-short {
+  display: none;
+}
+
+/* Apple-style public pages: pure white canvas, light grey wells, no tinted glow. */
+.lp-root {
+  --bg-base: 0 0% 100%;
+  --bg-surface: 0 0% 100%;
+  --bg-panel: 240 11% 96%;
+}
+.lp-root .lp-backdrop {
+  display: none;
 }

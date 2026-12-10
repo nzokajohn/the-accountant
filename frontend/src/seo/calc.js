@@ -4,11 +4,6 @@ import '../components/LandingPage.css';
 import './seo.css';
 import { estimateJdgMonth } from '../utils/jdgEstimate.js';
 
-// Same theme as the landing page (light by default, remembers the visitor's choice).
-try {
-  if (localStorage.getItem('landing_theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
-} catch { /* storage blocked */ }
-
 const pln = (n) => `${(Number(n) || 0).toLocaleString(document.documentElement.lang === 'en' ? 'en-GB' : 'pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${document.documentElement.lang === 'en' ? 'PLN' : 'zł'}`;
 const EN = document.documentElement.lang === 'en';
 const SCHEMES = [

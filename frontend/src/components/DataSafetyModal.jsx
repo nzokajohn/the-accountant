@@ -527,7 +527,7 @@ export default function DataSafetyModal({
               </button>
             </div>
           </div>
-        ) : (
+        ) : !isPage && (
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', paddingTop: '0.85rem', borderTop: '1px solid hsl(var(--border-color) / 0.6)' }}>
             {onOpenSystemGuide ? (
               <button
@@ -546,7 +546,7 @@ export default function DataSafetyModal({
               onClick={onClose}
               style={{ padding: '0.55rem 1.35rem', fontSize: '0.85rem', fontWeight: 600 }}
             >
-              {isPage ? (isPl ? 'Powrót na stronę główną' : 'Back to home') : (isPl ? 'Rozumiem i zamknij' : 'Got it, close')}
+              {isPl ? 'Rozumiem i zamknij' : 'Got it, close'}
             </button>
           </div>
         )}

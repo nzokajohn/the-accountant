@@ -223,13 +223,8 @@ export default function App() {
     } catch {}
     return false;
   });
-  const [landingTheme, setLandingTheme] = useState(() => {
-    try {
-      const saved = localStorage.getItem('landing_theme');
-      if (saved === 'dark' || saved === 'light') return saved;
-    } catch {}
-    return 'light';
-  });
+  // Public pages (landing, sign-in, legal) are always light: clean white look, no theme switch.
+  const landingTheme = 'light';
   const [authLang, setAuthLang] = useState(() => {
     try {
       if (typeof window !== 'undefined') {
@@ -1405,7 +1400,7 @@ export default function App() {
     document.documentElement.setAttribute('data-invert-user-logo', settings?.invertLogoInDarkMode ? 'true' : 'false');
 
     // Dynamically match mobile browser status/address bar theme
-    const themeColor = activeTheme === 'dark' ? '#141720' : '#e6ecf4';
+    const themeColor = activeTheme === 'dark' ? '#141720' : (currentUser ? '#e6ecf4' : '#ffffff');
     document.querySelectorAll('meta[name="theme-color"]').forEach(el => {
       el.setAttribute('content', themeColor);
     });
@@ -2975,11 +2970,6 @@ export default function App() {
             try { localStorage.setItem('app_ui_lang', next); } catch {}
           }}
           theme={landingTheme}
-          onToggleTheme={() => {
-            const next = landingTheme === 'dark' ? 'light' : 'dark';
-            setLandingTheme(next);
-            try { localStorage.setItem('landing_theme', next); } catch {}
-          }}
           onSignIn={() => {
             setAuthRole('jdg');
             setLoginMode('login');
@@ -3077,32 +3067,8 @@ export default function App() {
               </button>
             </div>
           )}
-          {/* Immediate Theme + Language Switcher on Sign In / Register (synced with Landing theme) */}
+          {/* Language switcher on Sign In / Register */}
           <div style={{ position: 'absolute', top: '1rem', right: '1.1rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-            <button
-              type="button"
-              onClick={() => {
-                const next = isAuthDark ? 'light' : 'dark';
-                setLandingTheme(next);
-                try { localStorage.setItem('landing_theme', next); } catch {}
-              }}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                width: '28px',
-                height: '26px',
-                borderRadius: '6px',
-                border: '1px solid hsla(var(--border-color) / 0.9)',
-                backgroundColor: 'hsla(var(--bg-panel) / 0.7)',
-                color: 'hsl(var(--text-secondary))',
-                cursor: 'pointer'
-              }}
-              aria-label={isAuthDark ? (isAuthPl ? 'Tryb jasny' : 'Switch to light mode') : (isAuthPl ? 'Tryb ciemny' : 'Switch to dark mode')}
-              title={isAuthDark ? (isAuthPl ? 'Tryb jasny' : 'Light mode') : (isAuthPl ? 'Tryb ciemny' : 'Dark mode')}
-            >
-              {isAuthDark ? <Sun size={14} /> : <Moon size={14} />}
-            </button>
             <button
               type="button"
               onClick={() => {
@@ -4164,6 +4130,14 @@ export default function App() {
               title="Dashboard"
             />
             <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.15 }}>
+              <a
+                href="https://www.nzokajohn.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ fontSize: '0.66rem', color: 'hsl(var(--accent-primary))', fontWeight: 600, textDecoration: 'none' }}
+              >
+                www.nzokajohn.com
+              </a>
               <span
                 onClick={() => switchSidebarTab('dashboard')}
                 style={{ fontWeight: 700, fontSize: '0.92rem', color: 'hsl(var(--text-primary))', whiteSpace: 'nowrap', cursor: 'pointer' }}
@@ -4235,6 +4209,15 @@ export default function App() {
               title="Dashboard"
             />
             <div className="sidebar-brand-info">
+              <a
+                href="https://www.nzokajohn.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="sidebar-brand-link"
+                title="www.nzokajohn.com"
+              >
+                www.nzokajohn.com
+              </a>
               <span
                 className="sidebar-brand-title"
                 onClick={() => handleTabSwitch('dashboard')}
