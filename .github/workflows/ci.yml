@@ -18,6 +18,10 @@ jobs:
             backend/package-lock.json
             frontend/package-lock.json
 
+      # Frontend tests validate generated JPK / FA(3) XML against the official XSDs with xmllint.
+      - name: Install xmllint
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libxml2-utils
+
       - name: Install backend dependencies
         run: npm --prefix backend ci
 
