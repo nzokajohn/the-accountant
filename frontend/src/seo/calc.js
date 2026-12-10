@@ -61,6 +61,53 @@ function render(form) {
   out('net', pln(r.net));
   out('keep', `${r.keepPct}%`);
   for (const k of ['pension', 'disability', 'sickness', 'accident', 'fp_fs', 'base']) out(k, pln(r.social[k]));
+  if (form.closest('.seo-calc').querySelector('[data-out="health"]')) healthNote(form, input, r);
+  highlightRateRow(form, input, r);
+}
+
+// One line under the results that says which health rule produced the number.
+function healthNote(form, input, r) {
+  const calc = form.closest('.seo-calc');
+  let note = calc.querySelector('.seo-health-note');
+  if (!note) {
+    note = document.createElement('p');
+    note.className = 'seo-health-note';
+    note.setAttribute('aria-live', 'polite');
+    calc.querySelector('.dashboard-grid').after(note);
+  }
+  if (input.scheme === 'ryczalt') {
+    const yearly = pln(input.revenue * 12);
+    note.textContent = EN
+      ? `Ryczałt: fixed health amount set by annual revenue (here ${yearly} a year), not by income.`
+      : `Ryczałt: stała kwota zależna od rocznego przychodu (tu ${yearly} rocznie), a nie od dochodu.`;
+    return;
+  }
+  const pct = input.scheme === 'flat' ? 0.049 : 0.09;
+  const income = Math.max(0, input.revenue - input.costs - r.socialTotal);
+  const pctLabel = input.scheme === 'flat' ? (EN ? '4.9%' : '4,9%') : '9%';
+  const formName = input.scheme === 'flat' ? (EN ? 'Flat tax' : 'Podatek liniowy') : (EN ? 'Tax scale' : 'Skala podatkowa');
+  note.textContent = r.health > Math.round(income * pct * 100) / 100 + 0.01
+    ? (EN
+      ? `${formName}: minimum applies – ${pctLabel} of your income (${pln(income)}) is below the ${pln(r.health)} monthly minimum.`
+      : `${formName}: obowiązuje minimum – ${pctLabel} Twojego dochodu (${pln(income)}) to mniej niż minimalne ${pln(r.health)} miesięcznie.`)
+    : (EN
+      ? `${formName}: ${pctLabel} of income after social contributions (${pln(income)}).`
+      : `${formName}: ${pctLabel} dochodu po odliczeniu składek społecznych (${pln(income)}).`);
+}
+
+// Mark the row of the reference table that matches the current choice (health rates or ZUS stages).
+// ponytail: row order is fixed by the generated pages (ryczałt tiers, scale, flat / start, preferential, full).
+function highlightRateRow(form, input, r) {
+  const table = [...document.querySelectorAll('.seo-main table')].find((t) => !t.closest('.seo-calc'));
+  if (!table) return;
+  let index = -1;
+  if (form.dataset.calc === 'health') {
+    if (input.scheme === 'ryczalt') index = r.health < 600 ? 0 : r.health < 1200 ? 1 : 2;
+    else index = input.scheme === 'scale' ? 3 : 4;
+  } else if (form.dataset.calc === 'zus') {
+    index = ['start', 'preferential', 'standard'].indexOf(input.zusMode);
+  }
+  table.querySelectorAll('tbody tr').forEach((tr, i) => tr.classList.toggle('is-current', i === index));
 }
 
 document.querySelectorAll('form[data-calc]').forEach((form) => {

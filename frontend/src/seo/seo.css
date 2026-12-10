@@ -216,3 +216,16 @@ summary {
     grid-template-columns: 1fr;
   }
 }
+
+/* Row of a reference table that matches the calculator's current choice */
+.seo-main tr.is-current td {
+  font-weight: 700;
+  background: hsla(var(--accent-primary) / 0.08);
+  color: hsl(var(--accent-primary));
+}
+
+.seo-health-note {
+  margin: 0.75rem 0.25rem 0;
+  font-size: 0.9rem;
+  color: hsl(var(--text-secondary));
+}
