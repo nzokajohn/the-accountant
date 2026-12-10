@@ -1,7 +1,7 @@
 // Steady-state monthly estimate for a Polish JDG (one typical month of a full year).
 // Shared by the landing-page dial and the public calculator pages (/kalkulatory/*) so every
 // number comes from the same statutory engine as the app (taxCalculator.js).
-import { computeMonthlyZusBreakdown, calculatePitAdvance } from './taxCalculator.js';
+import { computeMonthlyZusBreakdown, calculatePitAdvance, IKE_LIMIT_2026, IKZE_LIMIT_JDG_2026, IKZE_LIMIT_STANDARD_2026 } from './taxCalculator.js';
 
 // Opening dates that put June 2026 inside each ZUS period (ulga na start / preferencyjny / pełny).
 const OPENING_BY_ZUS_MODE = { start: '2026-04-01', preferential: '2025-06-01', standard: '2020-01-01' };
@@ -53,4 +53,31 @@ export function estimateJdgMonth({ revenue, costs = 0, scheme = 'ryczalt', rate 
     net,
     keepPct: rev > 0 ? Math.round((net / rev) * 1000) / 10 : 0
   };
+}
+
+/**
+ * IKE / IKZE estimate for the public calculator: yearly IKZE tax saving and value at retirement
+ * compared with the same payments on a normal account (19% capital gains tax).
+ * ponytail: fixed yearly return, payments at the start of each year, gains tax charged once at the end.
+ * @param {object} p
+ * @param {number} p.rate tax rate the IKZE payment is deducted at (0.12/0.32 scale, 0.19 flat, ryczałt rate)
+ * @param {boolean} p.jdg higher IKZE limit for the self-employed
+ * @param {number} p.ikze yearly IKZE payment (capped at the limit)
+ * @param {number} p.ike yearly IKE payment (capped at the limit)
+ * @param {number} p.years years until withdrawal
+ * @param {number} p.ret expected yearly return in percent
+ */
+export function estimateIkeIkze({ rate = 0, jdg = true, ikze = 0, ike = 0, years = 0, ret = 0 }) {
+  const ikzeLimit = jdg ? IKZE_LIMIT_JDG_2026 : IKZE_LIMIT_STANDARD_2026;
+  const ikzeYear = Math.min(Math.max(0, Number(ikze) || 0), ikzeLimit);
+  const ikeYear = Math.min(Math.max(0, Number(ike) || 0), IKE_LIMIT_2026);
+  const n = Math.min(50, Math.max(0, Math.round(Number(years) || 0)));
+  const r = Math.max(0, Number(ret) || 0) / 100;
+  const fv = (yearly) => (r ? yearly * (((1 + r) ** n - 1) / r) * (1 + r) : yearly * n);
+  const refund = r2(ikzeYear * (Number(rate) || 0));
+  const ikzeEnd = r2(fv(ikzeYear) * 0.9);
+  const ikeEnd = r2(fv(ikeYear));
+  const plainGross = fv(ikzeYear + ikeYear);
+  const plainEnd = r2(plainGross - Math.max(0, plainGross - (ikzeYear + ikeYear) * n) * 0.19);
+  return { refund, ikzeLimit, ikeLimit: IKE_LIMIT_2026, ikzeEnd, ikeEnd, plainEnd, gain: r2(ikzeEnd + ikeEnd + refund * n - plainEnd) };
 }

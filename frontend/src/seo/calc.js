@@ -2,7 +2,7 @@
 import '../index.css';
 import '../components/LandingPage.css';
 import './seo.css';
-import { estimateJdgMonth } from '../utils/jdgEstimate.js';
+import { estimateJdgMonth, estimateIkeIkze } from '../utils/jdgEstimate.js';
 
 const pln = (n) => `${(Number(n) || 0).toLocaleString(document.documentElement.lang === 'en' ? 'en-GB' : 'pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${document.documentElement.lang === 'en' ? 'PLN' : 'zł'}`;
 const EN = document.documentElement.lang === 'en';
@@ -35,6 +35,12 @@ function render(form) {
   const costsField = form.querySelector('[data-costs]');
   if (costsField) costsField.hidden = input.scheme === 'ryczalt' && form.dataset.calc !== 'b2b';
 
+  if (form.dataset.calc === 'ike') {
+    const r = ikeEstimate(form);
+    for (const [k, v] of Object.entries(r)) out(k, pln(v));
+    return;
+  }
+
   if (form.dataset.calc === 'b2b') {
     const body = form.closest('.seo-calc').querySelector('[data-out="compare"]');
     const rows = SCHEMES.map((s) => ({ ...s, r: estimateJdgMonth({ ...input, scheme: s.scheme, rate: s.rate }) }));
@@ -63,6 +69,19 @@ function render(form) {
   for (const k of ['pension', 'disability', 'sickness', 'accident', 'fp_fs', 'base']) out(k, pln(r.social[k]));
   if (form.closest('.seo-calc').querySelector('[data-out="health"]')) healthNote(form, input, r);
   highlightRateRow(form, input, r);
+}
+
+// Reads the IKE / IKZE form; the math lives in utils/jdgEstimate.js.
+function ikeEstimate(form) {
+  const v = (name) => form.elements[name];
+  return estimateIkeIkze({
+    rate: parseFloat(v('taxRate').value),
+    jdg: v('jdg').checked,
+    ikze: Number(v('ikze').value),
+    ike: Number(v('ike').value),
+    years: Number(v('years').value),
+    ret: Number(v('ret').value)
+  });
 }
 
 // One line under the results that says which health rule produced the number.

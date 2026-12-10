@@ -340,7 +340,8 @@ const FREE_CALCULATORS = [
   { pl: ['/kalkulatory/skladka-zdrowotna-2026/', 'Kalkulator składki zdrowotnej 2026'], en: ['/en/calculators/health-contribution-2026/', 'Health contribution calculator 2026'] },
   { pl: ['/kalkulatory/ryczalt-2026/', 'Kalkulator ryczałtu 2026'], en: ['/en/calculators/ryczalt-2026/', 'Ryczałt calculator 2026'] },
   { pl: ['/kalkulatory/zus-2026/', 'Kalkulator ZUS 2026'], en: ['/en/calculators/zus-2026/', 'ZUS calculator 2026'] },
-  { pl: ['/kalkulatory/b2b-netto-2026/', 'Kalkulator B2B netto 2026'], en: ['/en/calculators/b2b-net-pay-2026/', 'B2B net pay calculator 2026'] }
+  { pl: ['/kalkulatory/b2b-netto-2026/', 'Kalkulator B2B netto 2026'], en: ['/en/calculators/b2b-net-pay-2026/', 'B2B net pay calculator 2026'] },
+  { pl: ['/kalkulatory/ike-ikze-2026/', 'Kalkulator IKE i IKZE 2026'], en: ['/en/calculators/ike-ikze-2026/', 'IKE and IKZE calculator 2026'] }
 ];
 
 const TAX_DIAL_REGIMES = [
