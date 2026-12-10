@@ -1866,6 +1866,24 @@ tr:last-child td {
   align-items: stretch;
 }
 
+/* Equal cards: same width (a short last row keeps it) and same height in every row. See UI_GUIDELINES.md §1.5 */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 1.35rem;
+}
+
+/* Many cards of different height: columns, each card at its natural height. Reading order runs down each column. */
+.masonry-grid {
+  columns: 3 280px;
+  column-gap: 1.35rem;
+}
+.masonry-grid > * {
+  break-inside: avoid;
+  margin-bottom: 1.35rem;
+}
+
 @media (max-width: 1150px) {
   .dashboard-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
