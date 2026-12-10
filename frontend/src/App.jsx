@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback, lazy, Suspense } from 'react';
 import { getIdleCountdown, isAppTabActive, IDLE_LIMIT_MS, ACTIVITY_WRITE_THROTTLE_MS } from './utils/idleSession';
 import SessionTimer from './components/SessionTimer';
+import DemoBanner from './components/DemoBanner';
 import { Toaster, toast } from 'sonner';
 import { API_BASE_URL } from './utils/config';
 
@@ -51,7 +52,18 @@ if (typeof window !== 'undefined' && window.fetch) {
     } catch (err) {
       console.warn('Fetch header interceptor error:', err);
     }
-    return originalFetch(url, options);
+    const pending = originalFetch(url, options);
+    if (activeSessionUser !== 'demo') return pending;
+    return pending.then((res) => {
+      if (res.status === 403) {
+        res.clone().json().then((body) => {
+          if (body?.code !== 'DEMO_READ_ONLY') return;
+          const pl = (localStorage.getItem('app_ui_lang') || 'pl') === 'pl';
+          toast.info(pl ? 'To jest demo: zmiany nie są zapisywane. Załóż konto, aby z tego korzystać.' : 'This is a demo: changes are not saved. Create an account to use this.', { id: 'demo-read-only' });
+        }).catch(() => {});
+      }
+      return res;
+    });
   };
 }
 
@@ -135,12 +147,14 @@ const getInitialTab = () => {
 export default function App() {
   const isOnline = useNetworkStatus();
   const [maintenanceBanner, setMaintenanceBanner] = useState(null);
+  const [demoEnabled, setDemoEnabled] = useState(false);
   useEffect(() => {
     let cancelled = false;
     fetch(`${API_BASE_URL}/api/platform-status`)
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (!cancelled && data?.maintenance) setMaintenanceBanner(data.maintenance);
+        if (!cancelled) setDemoEnabled(data?.demoEnabled === true);
       })
       .catch(() => {});
     return () => { cancelled = true; };
@@ -753,6 +767,28 @@ export default function App() {
     }
     refreshClientAccountantState();
   }, [currentUser, userRole, refreshClientAccountantState]);
+
+  // One click into the shared read-only demo workspace (fictional data).
+  const startDemo = async () => {
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/demo/login`, { method: 'POST', credentials: 'include' });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.username) throw new Error(data.error || 'Demo is not available.');
+      resetInMemoryTenantState();
+      setUserRole('jdg');
+      localStorage.setItem('user_role', 'jdg');
+      activeSessionUser = data.username;
+      setCurrentUser(data.username);
+      localStorage.setItem('username', data.username);
+      localStorage.setItem('last_user_activity', Date.now().toString());
+      setCurrentTab('dashboard');
+      setInvoiceSubView('list');
+      window.location.hash = '#dashboard';
+      window.scrollTo({ top: 0 });
+    } catch (err) {
+      toast.error(err.message);
+    }
+  };
 
   const handleAuth = async (e) => {
     e.preventDefault();
@@ -2996,6 +3032,7 @@ export default function App() {
             setShowAuthView(true);
             if (typeof window !== 'undefined') window.scrollTo({ top: 0 });
           }}
+          onStartDemo={demoEnabled ? startDemo : null}
           onOpenAccountantPortal={() => {
             setAuthRole('accountant');
             setLoginMode('login');
@@ -4925,6 +4962,17 @@ export default function App() {
       <main className="main-content">
         <Toaster position="top-right" richColors closeButton />
         <MaintenanceBanner maintenance={maintenanceBanner} lang={settings?.language || authLang || 'en'} />
+        {currentUser === 'demo' && (
+          <DemoBanner
+            lang={settings?.language || authLang || 'pl'}
+            onCreateAccount={() => {
+              handleLogout();
+              setAuthRole('jdg');
+              setLoginMode('register');
+              setShowAuthView(true);
+            }}
+          />
+        )}
         <div key={userRole === 'accountant' ? `acc-${accountantTab}` : `${currentTab}-${invoiceSubView}`} className="animate-tab-enter">
           <ErrorBoundary>
             <Suspense fallback={<div style={{ padding: '2.5rem', textAlign: 'center', color: 'hsl(var(--text-secondary))', fontSize: '0.9rem' }}>Loading workspace...</div>}>

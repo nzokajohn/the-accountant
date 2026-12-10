@@ -121,6 +121,7 @@ import {
 import { callAiJson } from './aiClient.js';
 import { lookupPkdByNip, enrichPkdCodes, hasCeidgApiToken } from './pkdHelper.js';
 import { exportCredentials } from './export_credentials.js';
+import { DEMO_USERNAME, isDemoEnabled, isBlockedDemoRequest, resetDemoAccountIfStale } from './utils/demoAccount.js';
 import { checkTaxAlertsForUser, checkCyclicInvoicesForUser, sendTestAlert, sendTestCyclicNotice, sendMail, runDailyCheck } from './taxScheduler.js';
 import { generateSecret, generateRecoveryKey, verifyTOTPWithStep, generateQrCodeDataUrl, hashPassword, verifyPassword } from './totp.js';
 import {
@@ -175,6 +176,15 @@ const getUserRole = (cleanUser) => {
   }
 };
 
+const isDemoUser = (cleanUser) => {
+  if (cleanUser !== DEMO_USERNAME) return false;
+  try {
+    return loadUsersFromStore(path.join(__dirname, 'users.json'))?.[cleanUser]?.isDemo === true;
+  } catch {
+    return false;
+  }
+};
+
 const authMiddleware = requireAuth(undefined, { getSessionVersion: getUserSessionVersion, getUserRole });
 const PUBLIC_API_ROUTES = new Set([
   'GET /api/health',
@@ -185,6 +195,7 @@ const PUBLIC_API_ROUTES = new Set([
   'HEAD /api/platform-status',
   'POST /api/register',
   'POST /api/login',
+  'POST /api/demo/login',
   'POST /api/logout',
   'POST /api/recover-password',
   'POST /api/auth/verify-email',
@@ -218,7 +229,14 @@ app.use('/api', (req, res, next) => {
   }
   return authedJsonParser(req, res, (parseErr) => {
     if (parseErr) return next(parseErr);
-    return authMiddleware(req, res, next);
+    return authMiddleware(req, res, (authErr) => {
+      if (authErr) return next(authErr);
+      // Public demo workspace is read-only: no saving, sending to KSeF, e-mail, uploads or AI.
+      if (isDemoUser(req.authUser) && isBlockedDemoRequest(req.method, `/api${req.path}`)) {
+        return res.status(403).json({ error: 'Demo account is read-only. Create your own account to do this.', code: 'DEMO_READ_ONLY' });
+      }
+      return next();
+    });
   });
 });
 
@@ -306,7 +324,8 @@ app.get('/api/legal-meta', (_req, res) => {
 app.get('/api/platform-status', (_req, res) => {
   res.json({
     maintenance: getMaintenanceBanner(__dirname),
-    appVersion: resolveCurrentAppVersion(__dirname)
+    appVersion: resolveCurrentAppVersion(__dirname),
+    demoEnabled: isDemoEnabled()
   });
 });
 
@@ -673,7 +692,7 @@ app.post('/api/register', registerLimiter, (req, res) => {
   }
 
   const users = loadUsers();
-  if (users[cleanUsername]) {
+  if (users[cleanUsername] || cleanUsername === DEMO_USERNAME) {
     return res.status(400).json({ error: 'Username already exists.' });
   }
 
@@ -765,7 +784,8 @@ app.get('/api/session', (req, res) => {
     role: req.authRole || (userRec.role === 'accountant' ? 'accountant' : 'jdg'),
     practiceName: userRec.practiceName || '',
     email: userRec.email || '',
-    emailVerified: Boolean(userRec.emailVerified)
+    emailVerified: Boolean(userRec.emailVerified),
+    isDemo: userRec.isDemo === true
   });
 });
 
@@ -808,7 +828,7 @@ app.post('/api/logout', (req, res) => {
     const sessionUser = verifySessionToken(cookies[SESSION_COOKIE_NAME] || bearer, undefined, getUserSessionVersion);
     if (sessionUser) {
       const users = loadUsers();
-      if (users[sessionUser]) {
+      if (users[sessionUser] && !users[sessionUser].isDemo) {
         users[sessionUser].sessionVersion = (Number(users[sessionUser].sessionVersion) || 1) + 1;
         saveUsers(users);
       }
@@ -816,6 +836,21 @@ app.post('/api/logout', (req, res) => {
   } catch {}
   clearSessionCookie(res);
   res.json({ success: true });
+});
+
+// One-click sign-in to the shared read-only demo workspace (fictional data, reset daily)
+app.post('/api/demo/login', authLimiter, (req, res) => {
+  if (!isDemoEnabled()) return res.status(404).json({ error: 'Demo is not available.' });
+  try {
+    resetDemoAccountIfStale(__dirname);
+    const demoUser = loadUsers()[DEMO_USERNAME];
+    if (!demoUser?.isDemo) return res.status(503).json({ error: 'Demo is not available.' });
+    setSessionCookie(res, DEMO_USERNAME, undefined, Number(demoUser.sessionVersion) || 1);
+    return res.json({ success: true, username: DEMO_USERNAME, role: 'jdg', hasNip: true, isDemo: true });
+  } catch (err) {
+    logger.error('Demo login failed', { requestId: req.requestId, err });
+    return res.status(500).json({ error: 'Demo is not available.' });
+  }
 });
 
 // Login Endpoint with Email/Username + 2FA check (supports Passwordless TOTP login)
@@ -2942,6 +2977,7 @@ app.get('/api/settings', async (req, res) => {
   if (
     cleanNip.length === 10 &&
     process.env.NODE_ENV !== 'test' &&
+    !settings.isDemo &&
     (settings.lastCeidgLiveCheckDate !== todayIso || (needsCeidgProfileUpgrade && settings.lastCeidgTokenState !== ceidgTokenFlag))
   ) {
     try {
@@ -6549,6 +6585,7 @@ async function syncMonthlyCeidgForAllUsers() {
     const filePath = path.join(__dirname, file);
     try {
       const settings = readEncryptedJsonFile(filePath, {}) || {};
+      if (settings.isDemo) continue;
       const cleanNip = String(settings?.nip || '').replace(/\D/g, '');
       if (!/^\d{10}$/.test(cleanNip)) continue;
       if (settings.lastCeidgLiveCheckDate === todayIso && settings.lastCeidgSyncMonth === currentMonth) continue;
@@ -6677,7 +6714,7 @@ function triggerUserBackgroundSync(rawUsername) {
   } catch {
     return;
   }
-  if (!cleanUser || cleanUser === 'default') return;
+  if (!cleanUser || cleanUser === 'default' || isDemoUser(cleanUser)) return;
 
   const now = Date.now();
   const lastRun = userSyncLastRunAt.get(cleanUser) || 0;
@@ -7017,6 +7054,7 @@ app.use((err, req, res, _next) => {
 if (process.env.NODE_ENV !== 'test') {
   migratePlaintextVaultFiles();
   setStrictEncryptedReads(true);
+  try { resetDemoAccountIfStale(__dirname); } catch (err) { console.error('[demo] reset failed:', err?.message || err); }
 
   // Non-reentrant background tax & cyclic invoice scheduler (P2-19)
   // Defaults to log-only mode unless SCHEDULER_LIVE_SEND=true so first boot cannot spam users.
@@ -7025,6 +7063,7 @@ if (process.env.NODE_ENV !== 'test') {
     if (schedulerRunning) return;
     schedulerRunning = true;
     try {
+      resetDemoAccountIfStale(__dirname);
       await runDailyCheck();
       await syncMonthlyCeidgForAllUsers();
       await syncDailyPueEzlaForAllUsers();

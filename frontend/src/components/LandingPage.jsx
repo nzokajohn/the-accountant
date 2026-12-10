@@ -21,7 +21,8 @@ import {
   ShieldCheck,
   Sparkles,
   X,
-  Calculator
+  Calculator,
+  Eye
 } from 'lucide-react';
 import { estimateJdgMonth } from '../utils/jdgEstimate';
 import './LandingPage.css';
@@ -1146,7 +1147,8 @@ export default function LandingPage({
   theme = 'light',
   onSignIn,
   onRegister,
-  onOpenAccountantPortal
+  onOpenAccountantPortal,
+  onStartDemo = null
 }) {
   const isPl = lang === 'pl';
   const c = isPl ? COPY.pl : COPY.en;
@@ -1485,6 +1487,13 @@ export default function LandingPage({
                 <span>{hero.ctaPrimary}</span>
                 <ArrowRight size={17} aria-hidden="true" />
               </button>
+
+              {!isAcc && onStartDemo && (
+                <button type="button" className="lp-btn lp-btn-outline lp-btn-lg" onClick={onStartDemo}>
+                  <Eye size={16} aria-hidden="true" />
+                  <span>{isPl ? 'Wypróbuj demo' : 'Try the demo'}</span>
+                </button>
+              )}
 
               <button
                 type="button"
@@ -2344,6 +2353,13 @@ export default function LandingPage({
                 <span>{cta.primary}</span>
                 <ArrowRight size={17} aria-hidden="true" />
               </button>
+
+              {!isAcc && onStartDemo && (
+                <button type="button" className="lp-btn lp-btn-outline lp-btn-lg" onClick={onStartDemo}>
+                  <Eye size={16} aria-hidden="true" />
+                  <span>{isPl ? 'Wypróbuj demo' : 'Try the demo'}</span>
+                </button>
+              )}
               <button
                 type="button"
                 className="lp-ghost-link"
