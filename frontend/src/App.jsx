@@ -2052,6 +2052,8 @@ export default function App() {
       }
     };
     setSettings(merged);
+    // Demo workspace is read-only on the server: keep changes (night mode, language…) for this visit only.
+    if (currentUser === 'demo') return;
     if (currentUser) {
       const prevNip = String(settings?.nip || '').replace(/\D/g, '');
       const nextNip = newSettings.nip !== undefined ? String(newSettings.nip || '').replace(/\D/g, '') : prevNip;
