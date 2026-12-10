@@ -54,3 +54,16 @@ The Accountant to dwujęzyczna (polsko-angielska) platforma księgowa i fakturow
 
 ## Pricing / Cennik
 Free during Open Beta (Early Access) — no credit card required / Darmowy dostęp w fazie Otwartej Bety bez karty płatniczej.
+
+## Free calculators and guides (Polish)
+- [Kalkulator składki zdrowotnej 2026](https://your-domain.example/kalkulatory/skladka-zdrowotna-2026/)
+- [Kalkulator ryczałtu 2026](https://your-domain.example/kalkulatory/ryczalt-2026/)
+- [Kalkulator ZUS 2026 dla JDG](https://your-domain.example/kalkulatory/zus-2026/)
+- [Kalkulator B2B netto 2026](https://your-domain.example/kalkulatory/b2b-netto-2026/)
+- [Jak wystawić fakturę w KSeF 2.0](https://your-domain.example/poradniki/jak-wystawic-fakture-w-ksef/)
+- [Terminy JPK_V7M i JPK_V7K](https://your-domain.example/poradniki/terminy-jpk-v7/)
+- [Mikrorachunek podatkowy](https://your-domain.example/poradniki/mikrorachunek-podatkowy/)
+- [KSeF i JDG dla cudzoziemca](https://your-domain.example/poradniki/ksef-dla-cudzoziemca-jdg/)
+
+## Source code
+- [GitHub: nzokajohn/the-accountant](https://github.com/nzokajohn/the-accountant) (AGPL-3.0, commercial license available)

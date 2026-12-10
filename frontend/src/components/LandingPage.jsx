@@ -24,7 +24,7 @@ import {
   Sun,
   X
 } from 'lucide-react';
-import { computeMonthlyZusBreakdown, calculatePitAdvance } from '../utils/taxCalculator';
+import { estimateJdgMonth } from '../utils/jdgEstimate';
 import './LandingPage.css';
 
 // FAQ entries only relevant to accounting offices, and the set shown in the office view
@@ -774,6 +774,10 @@ const COPY = {
     },
     footer: {
       title: 'The Accountant — Polish JDG, KSeF 2.0, JPK_V7M, ZUS DRA & Accountant Portal',
+      calculators: 'Free calculators (PL)',
+      guides: 'Guides (PL)',
+      github: 'Source code on GitHub',
+      license: 'Commercial license',
       disclaimer: 'Automated bookkeeping, invoicing, KSeF 2.0, statutory filing preparation, and multi-client Accountant Portal software for Polish sole proprietorships (JDG) and accounting offices (Biura Rachunkowe). Calculations follow current Polish statutory rules; verify non-standard tax interpretations with a licensed doradca podatkowy.'
     }
   },
@@ -1119,6 +1123,10 @@ const COPY = {
     },
     footer: {
       title: 'The Accountant — Platforma dla polskich JDG i Biur Rachunkowych: KSeF 2.0, JPK_V7M i ZUS DRA',
+      calculators: 'Darmowe kalkulatory',
+      guides: 'Poradniki',
+      github: 'Kod źródłowy na GitHub',
+      license: 'Licencja komercyjna',
       disclaimer: 'Narzędzie do automatyzacji fakturowania, KSeF 2.0, księgowości uproszczonej, deklaracji JPK i ZUS oraz obsługi wielu klientów w Panelu Biura Rachunkowego. W niestandardowych interpretacjach podatkowych skonsultuj się z licencjonowanym doradcą podatkowym.'
     }
   }
@@ -1173,40 +1181,8 @@ export default function LandingPage({
 
   const dialCalc = React.useMemo(() => {
     const reg = TAX_DIAL_REGIMES.find((r) => r.id === dialRegimeId) || TAX_DIAL_REGIMES[1];
-    const openingDate = dialZusMode === 'start' ? '2026-04-01' : (dialZusMode === 'preferential' ? '2025-06-01' : '2020-01-01');
-    const mockSettings = {
-      nip: '0000000000',
-      openingDate,
-      taxScheme: reg.scheme,
-      ryczaltRate: reg.rate,
-      sicknessOptIn: false
-    };
-    // Steady-state year: ryczałt health tier follows annual revenue; skala/liniowy health
-    // base is income after social ZUS (art. 81 ust. 2b ustawy o świadczeniach).
-    const zusArgs = { settings: mockSettings, year: 2026, month: 6, cumulativeYtdRevenue: dialRevenue * 12, cumulativeYtdSocialPaid: 0 };
-    const socialOnly = computeMonthlyZusBreakdown({ ...zusArgs, prevMonthIncomeForHealth: dialRevenue }).social.total;
-    const zus = computeMonthlyZusBreakdown({ ...zusArgs, prevMonthIncomeForHealth: Math.max(0, dialRevenue - socialOnly) });
-    const pitAnnual = calculatePitAdvance({
-      taxScheme: reg.scheme,
-      ryczaltRate: reg.rate,
-      revenueYtd: dialRevenue * 12,
-      expensesYtd: 0,
-      socialPaidYtd: zus.social.total * 12,
-      healthPaidYtd: zus.health * 12,
-      year: 2026
-    });
-    const monthlyPit = Math.round((pitAnnual.taxYtd || 0) / 12);
-    const monthlyZus = Math.round(zus.total * 100) / 100;
-    const netTakeHome = Math.max(0, Math.round((dialRevenue - monthlyPit - monthlyZus) * 100) / 100);
-    const keepPct = dialRevenue > 0 ? Math.round((netTakeHome / dialRevenue) * 1000) / 10 : 0;
-    return {
-      pit: monthlyPit,
-      zus: monthlyZus,
-      social: Math.round(zus.social.total * 100) / 100,
-      health: Math.round(zus.health * 100) / 100,
-      net: netTakeHome,
-      keepPct
-    };
+    const e = estimateJdgMonth({ revenue: dialRevenue, scheme: reg.scheme, rate: reg.rate, zusMode: dialZusMode });
+    return { pit: e.pit, zus: e.zus, social: e.socialTotal, health: e.health, net: e.net, keepPct: e.keepPct };
   }, [dialRevenue, dialRegimeId, dialZusMode]);
 
   const animDialNet = useSpringNumber(dialCalc.net, true, 0.3);
@@ -2389,6 +2365,12 @@ export default function LandingPage({
         <div className="lp-container">
           <p className="lp-footer-title">{c.footer.title}</p>
           <p className="lp-footer-disclaimer">{c.footer.disclaimer}</p>
+          <nav className="lp-footer-links" aria-label={c.footer.calculators}>
+            <a href="/kalkulatory/">{c.footer.calculators}</a>
+            <a href="/poradniki/">{c.footer.guides}</a>
+            <a href="https://github.com/nzokajohn/the-accountant" rel="noopener">{c.footer.github}</a>
+            <a href="https://github.com/nzokajohn/the-accountant/blob/main/COMMERCIAL-LICENSE.md" rel="noopener">{c.footer.license}</a>
+          </nav>
         </div>
       </footer>
 

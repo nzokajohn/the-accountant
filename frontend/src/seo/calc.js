@@ -1,0 +1,67 @@
+// Live calculators on the public SEO pages. Each page holds <form data-calc="..."> and <output data-out="...">.
+import './seo.css';
+import { estimateJdgMonth } from '../utils/jdgEstimate.js';
+
+const pln = (n) => `${(Number(n) || 0).toLocaleString('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} zł`;
+const SCHEMES = [
+  { label: 'Ryczałt 12%', scheme: 'ryczalt', rate: 0.12 },
+  { label: 'Ryczałt 8,5%', scheme: 'ryczalt', rate: 0.085 },
+  { label: 'Podatek liniowy 19%', scheme: 'flat', rate: 0.19 },
+  { label: 'Skala podatkowa 12/32%', scheme: 'scale', rate: 0.12 }
+];
+
+function read(form) {
+  const v = (name) => form.elements[name];
+  const [scheme, rate] = String(v('scheme')?.value || 'ryczalt:0.12').split(':');
+  return {
+    revenue: Number(v('revenue')?.value) || 0,
+    costs: Number(v('costs')?.value) || 0,
+    scheme,
+    rate: Number(rate) || 0.12,
+    zusMode: v('zusMode')?.value || 'standard',
+    sickness: Boolean(v('sickness')?.checked)
+  };
+}
+
+function render(form) {
+  const input = read(form);
+  const out = (key, value) => {
+    const el = form.parentElement.querySelector(`[data-out="${key}"]`);
+    if (el) el.textContent = value;
+  };
+  const costsField = form.querySelector('[data-costs]');
+  if (costsField) costsField.hidden = input.scheme === 'ryczalt' && form.dataset.calc !== 'b2b';
+
+  if (form.dataset.calc === 'b2b') {
+    const body = form.parentElement.querySelector('[data-out="compare"]');
+    const rows = SCHEMES.map((s) => ({ ...s, r: estimateJdgMonth({ ...input, scheme: s.scheme, rate: s.rate }) }));
+    const best = Math.max(...rows.map((x) => x.r.net));
+    body.replaceChildren(...rows.map(({ label, r }) => {
+      const tr = document.createElement('tr');
+      [label, pln(r.pit), pln(r.zus), pln(r.net), `${r.keepPct}%`].forEach((text, i) => {
+        const td = document.createElement('td');
+        td.textContent = text;
+        if (i) td.className = 'num';
+        if (i === 3 && r.net === best) td.style.fontWeight = '700';
+        tr.appendChild(td);
+      });
+      return tr;
+    }));
+    return;
+  }
+
+  const r = estimateJdgMonth(input);
+  out('health', pln(r.health));
+  out('social', pln(r.socialTotal));
+  out('zus', pln(r.zus));
+  out('pit', pln(r.pit));
+  out('net', pln(r.net));
+  out('keep', `${r.keepPct}%`);
+  for (const k of ['pension', 'disability', 'sickness', 'accident', 'fp_fs', 'base']) out(k, pln(r.social[k]));
+}
+
+document.querySelectorAll('form[data-calc]').forEach((form) => {
+  form.addEventListener('input', () => render(form));
+  form.addEventListener('submit', (e) => e.preventDefault());
+  render(form);
+});

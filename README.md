@@ -4,6 +4,11 @@
 
 ![The Accountant](frontend/public/og-image.png)
 
+| | | |
+|---|---|---|
+| ![Strona główna](docs/screenshots/landing.jpg) | ![Podsumowanie miesiąca](docs/screenshots/month-overview.jpg) | ![Kalkulator B2B netto](docs/screenshots/calculator.jpg) |
+| Strona główna / Landing page | Miesiąc JDG: przychody, koszty, ZUS, PIT | Kalkulator B2B netto 2026 |
+
 > 🇵🇱 [Po polsku](#-po-polsku) · 🇬🇧 [In English](#-in-english) · [Licencja / License](#licencja--license)
 
 > **▶ Wypróbuj bez instalacji / Try it online: [theaccountant.nzokajohn.com](https://theaccountant.nzokajohn.com)** — wersja hostowana przez autora projektu, bez konfiguracji serwera / hosted by the project author, no setup needed.
@@ -31,6 +36,7 @@ Dla kogo:
 - **Płatności i windykacja**: wpłaty częściowe, przypomnienia, wezwanie do zapłaty, podziękowanie za wpłatę — z podglądem e-maili.
 - **Faktury cykliczne**, skanowanie kosztów (OCR), kontrahenci, eksport ZIP dla księgowej.
 - **Bezpieczeństwo**: szyfrowanie danych (AES-256-GCM), logowanie 2FA (TOTP) i klucze dostępu (passkeys).
+- **Darmowe kalkulatory i poradniki (statyczne strony SEO)** — składka zdrowotna, ryczałt, ZUS, B2B netto; KSeF, terminy JPK_V7, mikrorachunek. Katalogi `frontend/kalkulatory/` i `frontend/poradniki/`.
 
 ### Szybki start
 ```bash
@@ -42,6 +48,26 @@ npm --prefix backend run dev           # API: http://localhost:3001
 npm --prefix frontend run dev          # aplikacja: http://localhost:5173
 ```
 Do testów KSeF używaj **środowiska testowego Ministerstwa Finansów** (`api-test.ksef.mf.gov.pl`) i fikcyjnych danych. Własny, bezpłatny klucz do API CEIDG uzyskasz na [dane.biznes.gov.pl](https://dane.biznes.gov.pl).
+
+### Darmowe kalkulatory online
+Bez instalacji, liczone tym samym silnikiem co aplikacja:
+- [Kalkulator składki zdrowotnej 2026](https://theaccountant.nzokajohn.com/kalkulatory/skladka-zdrowotna-2026/)
+- [Kalkulator ryczałtu 2026](https://theaccountant.nzokajohn.com/kalkulatory/ryczalt-2026/)
+- [Kalkulator ZUS 2026 dla JDG](https://theaccountant.nzokajohn.com/kalkulatory/zus-2026/)
+- [Kalkulator B2B netto 2026 (ile na rękę)](https://theaccountant.nzokajohn.com/kalkulatory/b2b-netto-2026/)
+
+### FAQ
+**Czy program jest darmowy?** Tak. Kod jest otwarty (AGPL-3.0), możesz go uruchomić na własnym serwerze. Wersja hostowana przez autora jest bezpłatna w fazie beta.
+
+**Czy działa z KSeF 2.0?** Tak. Wysyła faktury FA(3) do produkcyjnego API Ministerstwa Finansów, zapisuje numer KSeF i UPO, pobiera faktury kosztowe i sprzedażowe.
+
+**Czy zastąpi księgową?** Dla prostej JDG (ryczałt, liniowy, skala) liczy zaliczki, ZUS i JPK_V7 co miesiąc. Przy nietypowych sprawach skonsultuj się z doradcą. Biura rachunkowe mogą używać go jako portalu dla klientów.
+
+**Gdzie są przechowywane dane?** Na Twoim serwerze, zaszyfrowane AES-256-GCM.
+
+**Czy obcokrajowiec może z niego korzystać?** Tak. Cały interfejs i faktury są dostępne po angielsku.
+
+**Czy mogę go sprzedawać lub wdrożyć u klientów pod własną marką?** Tak, z [licencją komercyjną](./COMMERCIAL-LICENSE.md). Bez niej obowiązuje AGPL-3.0 (udostępnienie zmian).
 
 > ⚠️ Program nie zastępuje doradcy podatkowego. Sprawdzaj wyliczenia przed złożeniem deklaracji.
 
@@ -75,6 +101,15 @@ npm --prefix backend test && npm --prefix frontend test
 npm --prefix frontend run build
 ```
 How to contribute: [`CONTRIBUTING.md`](./CONTRIBUTING.md)
+
+### FAQ
+**Is it free?** Yes. Open source (AGPL-3.0), self-host it anywhere. The author's hosted version is free during the beta.
+
+**Does it really talk to KSeF 2.0?** Yes. It sends FA(3) invoices to the Ministry of Finance production API, stores the KSeF number and UPO receipt, and downloads incoming invoices.
+
+**Can a foreigner with a Polish JDG use it?** Yes. The whole UI and all invoices are available in English.
+
+**Can my company resell or white-label it?** Yes, with a [commercial license](./COMMERCIAL-LICENSE.md).
 
 > ⚠️ Not tax advice. Always verify figures before filing.
 
