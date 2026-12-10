@@ -1,4 +1,5 @@
 // Shared header/footer for the static SEO pages; injected at build time by vite.config.js.
+// Markup reuses the landing page header/footer and app classes so visitors see the app's look before signing in.
 export const SITE = 'https://your-domain.example';
 export const GITHUB = 'https://github.com/nzokajohn/the-accountant';
 
@@ -18,9 +19,12 @@ export const PAGES = {
 };
 
 const list = (items) => items.map(([href, label]) => `<li><a href="${href}">${label}</a></li>`).join('');
+const ICON = (d) => `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const CALC_ICON = ICON('<rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><path d="M16 14v4M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M8 18h.01M12 18h.01"/>');
+const BOOK_ICON = ICON('<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>');
 
 export const HEAD = `
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="robots" content="index, follow, max-snippet:-1" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
@@ -30,39 +34,51 @@ export const HEAD = `
     <script type="module" src="/src/seo/calc.js"></script>`;
 
 export const HEADER = `
-  <header class="seo-header">
-    <div class="seo-wrap">
-      <a class="seo-brand" href="/?lang=pl"><img src="/favicon-32x32.png" alt="" width="32" height="32" />The Accountant</a>
-      <nav class="seo-nav" aria-label="Główna">
-        <a href="/kalkulatory/">Kalkulatory</a>
-        <a href="/poradniki/">Poradniki</a>
-        <a class="seo-cta" href="/?lang=pl">Wypróbuj za darmo</a>
+  <div class="lp-backdrop" aria-hidden="true"></div>
+  <header class="lp-header">
+    <div class="lp-container lp-header-inner">
+      <a href="/?lang=pl" class="lp-brand" aria-label="The Accountant">
+        <img src="/logo.png" alt="" class="lp-brand-logo" width="30" height="30" />
+        <span class="lp-brand-name" translate="no">The Accountant</span>
+      </a>
+      <nav class="lp-header-actions" aria-label="Główna">
+        <a href="/kalkulatory/" class="lp-header-acc-link lp-header-calc seo-nav-link" aria-label="Kalkulatory">${CALC_ICON}<span>Kalkulatory</span></a>
+        <a href="/poradniki/" class="lp-header-acc-link lp-header-calc seo-nav-link" aria-label="Poradniki">${BOOK_ICON}<span>Poradniki</span></a>
+        <a href="/?lang=pl" class="lp-btn lp-btn-primary">Zacznij</a>
       </nav>
     </div>
   </header>`;
 
+export const DISCLAIMER = `
+      <div class="glass-panel seo-disclaimer" role="note">
+        <span class="badge-unified badge-unified-warning">Uwaga</span>
+        <p>Kalkulatory i poradniki przygotowano z pomocą sztucznej inteligencji (AI), więc mogą zawierać błędy lub nieaktualne dane. Wyniki są szacunkowe, mają charakter wyłącznie informacyjny i nie są doradztwem podatkowym. Przed podjęciem decyzji lub złożeniem deklaracji potwierdź wszystko z księgową, biurem rachunkowym lub doradcą podatkowym.</p>
+      </div>`;
+
 export const FOOTER = `
-  <footer class="seo-footer">
-    <div class="seo-wrap">
+  <footer class="lp-footer">
+    <div class="lp-container">
       <div class="seo-footer-cols">
-        <div><h3>Darmowe kalkulatory</h3><ul>${list(PAGES.calculators)}</ul></div>
+        <div><h3>Kalkulatory</h3><ul>${list(PAGES.calculators)}</ul></div>
         <div><h3>Poradniki</h3><ul>${list(PAGES.guides)}</ul></div>
         <div>
           <h3>The Accountant</h3>
           <ul>
             <li><a href="/?lang=pl">Program do księgowości JDG z KSeF</a></li>
-            <li><a href="${GITHUB}" rel="noopener">Kod źródłowy na GitHub (open source, AGPL-3.0)</a></li>
-            <li><a href="${GITHUB}/blob/main/COMMERCIAL-LICENSE.md" rel="noopener">Licencja komercyjna dla firm i biur rachunkowych</a></li>
+            <li><a href="${GITHUB}" rel="noopener">Kod źródłowy na GitHub (AGPL-3.0)</a></li>
+            <li><a href="${GITHUB}/blob/main/COMMERCIAL-LICENSE.md" rel="noopener">Licencja komercyjna</a></li>
+            <li><a href="/terms">Regulamin</a></li>
+            <li><a href="/privacy">Polityka prywatności</a></li>
           </ul>
         </div>
       </div>
-      <p class="seo-note">Wyliczenia mają charakter poglądowy (stan prawny 2026). W nietypowych sytuacjach skonsultuj się z doradcą podatkowym.</p>
+      <p class="lp-footer-disclaimer">Treści przygotowane z pomocą AI, stan prawny na 2026 r. Nie stanowią doradztwa podatkowego — każde wyliczenie potwierdź z księgową lub doradcą podatkowym.</p>
     </div>
   </footer>`;
 
 export const CTA = `
-      <div class="seo-card">
-        <h2 style="margin-top:0">Policz to automatycznie co miesiąc</h2>
-        <p>The Accountant to darmowy program do księgowości JDG: faktury w KSeF 2.0, JPK_V7, ZUS DRA, ryczałt i PIT liczone same, po polsku i angielsku.</p>
-        <a class="seo-cta" href="/?lang=pl">Załóż darmowe konto</a>
-      </div>`;
+      <section class="glass-panel seo-panel">
+        <h2>Licz to automatycznie co miesiąc</h2>
+        <p>The Accountant prowadzi księgowość JDG: faktury w KSeF 2.0, JPK_V7, ZUS, ryczałt i PIT, po polsku i angielsku. W fazie beta korzystanie jest bezpłatne.</p>
+        <p><a class="lp-btn lp-btn-primary" href="/?lang=pl">Załóż konto</a></p>
+      </section>`;

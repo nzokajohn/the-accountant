@@ -1,6 +1,13 @@
 // Live calculators on the public SEO pages. Each page holds <form data-calc="..."> and <output data-out="...">.
+import '../index.css';
+import '../components/LandingPage.css';
 import './seo.css';
 import { estimateJdgMonth } from '../utils/jdgEstimate.js';
+
+// Same theme as the landing page (light by default, remembers the visitor's choice).
+try {
+  if (localStorage.getItem('landing_theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+} catch { /* storage blocked */ }
 
 const pln = (n) => `${(Number(n) || 0).toLocaleString('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} zł`;
 const SCHEMES = [
@@ -26,14 +33,14 @@ function read(form) {
 function render(form) {
   const input = read(form);
   const out = (key, value) => {
-    const el = form.parentElement.querySelector(`[data-out="${key}"]`);
+    const el = form.closest('.seo-calc').querySelector(`[data-out="${key}"]`);
     if (el) el.textContent = value;
   };
   const costsField = form.querySelector('[data-costs]');
   if (costsField) costsField.hidden = input.scheme === 'ryczalt' && form.dataset.calc !== 'b2b';
 
   if (form.dataset.calc === 'b2b') {
-    const body = form.parentElement.querySelector('[data-out="compare"]');
+    const body = form.closest('.seo-calc').querySelector('[data-out="compare"]');
     const rows = SCHEMES.map((s) => ({ ...s, r: estimateJdgMonth({ ...input, scheme: s.scheme, rate: s.rate }) }));
     const best = Math.max(...rows.map((x) => x.r.net));
     body.replaceChildren(...rows.map(({ label, r }) => {
@@ -42,9 +49,9 @@ function render(form) {
         const td = document.createElement('td');
         td.textContent = text;
         if (i) td.className = 'num';
-        if (i === 3 && r.net === best) td.style.fontWeight = '700';
         tr.appendChild(td);
       });
+      if (r.net === best) tr.className = 'is-best';
       return tr;
     }));
     return;

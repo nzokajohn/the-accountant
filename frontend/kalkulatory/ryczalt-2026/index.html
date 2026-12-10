@@ -1,71 +1,77 @@
 <!doctype html>
-<html lang="pl">
+<html lang="pl" data-theme="light">
   <head>
     <meta charset="UTF-8" />
-    <title>Kalkulator ryczałtu 2026 – ile podatku i ZUS zapłacisz | The Accountant</title>
-    <meta name="description" content="Kalkulator ryczałtu od przychodów ewidencjonowanych 2026: stawki 2%–17%, ZUS, składka zdrowotna i kwota na rękę. Darmowy, bez rejestracji." />
+    <title>Kalkulator ryczałtu 2026 – podatek, ZUS i kwota na rękę | The Accountant</title>
+    <meta name="description" content="Szacunkowy kalkulator ryczałtu od przychodów ewidencjonowanych 2026: stawki 2%–17%, mały i duży ZUS, ulga na start, składka zdrowotna i kwota na rękę." />
     <link rel="canonical" href="https://your-domain.example/kalkulatory/ryczalt-2026/" />
     <meta property="og:type" content="article" />
     <meta property="og:url" content="https://your-domain.example/kalkulatory/ryczalt-2026/" />
-    <meta property="og:title" content="Kalkulator ryczałtu 2026 – ile podatku i ZUS zapłacisz" />
-    <meta property="og:description" content="Kalkulator ryczałtu od przychodów ewidencjonowanych 2026: stawki 2%–17%, ZUS, składka zdrowotna i kwota na rękę. Darmowy, bez rejestracji." />
+    <meta property="og:title" content="Kalkulator ryczałtu 2026 – podatek, ZUS i kwota na rękę" />
+    <meta property="og:description" content="Szacunkowy kalkulator ryczałtu od przychodów ewidencjonowanych 2026: stawki 2%–17%, mały i duży ZUS, ulga na start, składka zdrowotna i kwota na rękę." />
     <!--seo-head-->
-    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "The Accountant", "item": "https://your-domain.example/"}, {"@type": "ListItem", "position": 2, "name": "Kalkulator ryczałtu 2026 – ile podatku i ZUS zapłacisz", "item": "https://your-domain.example/kalkulatory/ryczalt-2026/"}]}</script>
-    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Jaka stawka ryczałtu dla programisty w 2026?", "acceptedAnswer": {"@type": "Answer", "text": "Usługi związane z oprogramowaniem (PKWiU 62.01, 62.02) są opodatkowane ryczałtem 12%. Niektóre usługi IT, np. wsparcie techniczne, mogą mieć 8,5%."}}, {"@type": "Question", "name": "Czy na ryczałcie można odliczyć koszty?", "acceptedAnswer": {"@type": "Answer", "text": "Nie. Ryczałt liczy się od przychodu. Odliczasz tylko składki społeczne ZUS i 50% składki zdrowotnej."}}, {"@type": "Question", "name": "Do kiedy płaci się ryczałt?", "acceptedAnswer": {"@type": "Answer", "text": "Do 20. dnia miesiąca następującego po miesiącu, w którym osiągnięto przychód. Za grudzień – w terminie złożenia PIT-28."}}]}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "The Accountant", "item": "https://your-domain.example/"}, {"@type": "ListItem", "position": 2, "name": "Kalkulator ryczałtu 2026 – podatek, ZUS i kwota na rękę", "item": "https://your-domain.example/kalkulatory/ryczalt-2026/"}]}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Jaka stawka ryczałtu dla programisty w 2026?", "acceptedAnswer": {"@type": "Answer", "text": "Usługi związane z oprogramowaniem (PKWiU 62.01, 62.02) mają zwykle stawkę 12%. Niektóre usługi IT mogą mieć inną stawkę – sprawdź klasyfikację swoich usług z księgową."}}, {"@type": "Question", "name": "Czy na ryczałcie można odliczyć koszty?", "acceptedAnswer": {"@type": "Answer", "text": "Nie. Ryczałt liczy się od przychodu. Odliczasz tylko składki społeczne ZUS i 50% składki zdrowotnej."}}, {"@type": "Question", "name": "Do kiedy płaci się ryczałt?", "acceptedAnswer": {"@type": "Answer", "text": "Do 20. dnia miesiąca po miesiącu, w którym osiągnięto przychód. Za grudzień – w terminie złożenia PIT-28."}}]}</script>
   </head>
   <body>
+  <div class="lp-root">
   <!--seo-header-->
-  <main>
-    <div class="seo-wrap">
-      <h1>Kalkulator ryczałtu 2026</h1>
-      <p class="seo-lead">Wpisz miesięczny przychód i stawkę ryczałtu, a zobaczysz podatek, składki ZUS i ile zostaje Ci na rękę.</p>
-      <div class="seo-card">
-      <form data-calc="ryczalt" class="seo-form">
-        <label>Przychód miesięcznie (netto, zł)
-          <input name="revenue" type="number" inputmode="decimal" min="0" step="100" value="15000" />
-        </label>
-        <label>Stawka ryczałtu
-          <select name="scheme">
-            <option value="ryczalt:0.12">12% – usługi IT, programowanie</option>
-            <option value="ryczalt:0.085">8,5% – większość usług</option>
-            <option value="ryczalt:0.15">15% – m.in. doradztwo, reklama</option>
-            <option value="ryczalt:0.14">14% – m.in. usługi medyczne, architektoniczne</option>
-            <option value="ryczalt:0.17">17% – wolne zawody</option>
-            <option value="ryczalt:0.055">5,5% – m.in. budownictwo, produkcja</option>
-            <option value="ryczalt:0.03">3% – handel, gastronomia</option>
-            <option value="ryczalt:0.02">2% – sprzedaż produktów rolnych</option>
-          </select>
-        </label>
-        <label>Etap ZUS
-          <select name="zusMode">
-            <option value="standard">Pełny ZUS (duży ZUS)</option>
-            <option value="preferential">Preferencyjny ZUS (mały ZUS, 24 mies.)</option>
-            <option value="start">Ulga na start (6 mies.)</option>
-          </select>
-        </label>
-        <label class="seo-check"><input name="sickness" type="checkbox" /> Dobrowolne ubezpieczenie chorobowe</label>
-      </form>
-      <div class="seo-result">
-        <div class="seo-stat"><span>Ryczałt (podatek) / mies.</span><strong data-out="pit">–</strong></div>
-        <div class="seo-stat"><span>ZUS razem / mies.</span><strong data-out="zus">–</strong></div>
-        <div class="seo-stat"><span>w tym zdrowotna</span><strong data-out="health">–</strong></div>
-        <div class="seo-stat is-main"><span>Na rękę / mies.</span><strong data-out="net">–</strong></div>
-        <div class="seo-stat"><span>Zostaje z przychodu</span><strong data-out="keep">–</strong></div>
+  <main class="seo-main">
+    <div class="lp-container">
+      <div class="tab-page-header">
+        <div class="tab-header-left">
+          <h1 class="tab-header-title">Kalkulator ryczałtu 2026</h1>
+          <p class="tab-header-subtitle">Wpisz miesięczny przychód i stawkę ryczałtu, aby oszacować podatek, składki ZUS i kwotę na rękę.</p>
+        </div>
       </div>
+      <!--seo-disclaimer-->
+      <div class="seo-calc">
+      <section class="glass-panel seo-panel">
+        <form data-calc="ryczalt" class="seo-form">
+          <div class="form-group">
+            <label class="form-label">Przychód miesięcznie (netto, zł)
+              <input class="form-input" name="revenue" type="number" inputmode="decimal" min="0" step="100" value="15000" />
+            </label>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Stawka ryczałtu
+              <select class="form-input" name="scheme"><option value="ryczalt:0.12">12% – m.in. usługi IT, programowanie</option><option value="ryczalt:0.085">8,5% – m.in. wiele usług</option><option value="ryczalt:0.15">15% – m.in. usługi doradcze, reklamowe</option><option value="ryczalt:0.14">14% – m.in. usługi medyczne, architektoniczne</option><option value="ryczalt:0.17">17% – m.in. wolne zawody</option><option value="ryczalt:0.055">5,5% – m.in. budownictwo, produkcja</option><option value="ryczalt:0.03">3% – m.in. handel, gastronomia</option><option value="ryczalt:0.02">2% – sprzedaż produktów rolnych</option></select>
+            </label>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Etap ZUS
+              <select class="form-input" name="zusMode"><option value="standard">Duży ZUS (pełne składki)</option><option value="preferential">Mały ZUS (preferencyjny, 24 mies.)</option><option value="start">Ulga na start (6 mies., tylko zdrowotna)</option></select>
+            </label>
+          </div>
+          <label class="seo-check"><input name="sickness" type="checkbox" /> Dobrowolne ubezpieczenie chorobowe</label>
+        </form>
+      </section>
+        <div class="dashboard-grid">
+          <div class="stat-card"><div class="stat-card-label">Ryczałt / mies.</div><div class="stat-card-value" data-out="pit">–</div></div>
+          <div class="stat-card"><div class="stat-card-label">ZUS razem / mies.</div><div class="stat-card-value" data-out="zus">–</div></div>
+          <div class="stat-card"><div class="stat-card-label">w tym zdrowotna</div><div class="stat-card-value" data-out="health">–</div></div>
+          <div class="stat-card is-main"><div class="stat-card-label">Na rękę / mies.</div><div class="stat-card-value" data-out="net">–</div></div>
+        </div>
       </div>
-      <h2>Jak liczony jest ryczałt?</h2>
-      <p>Ryczałt płacisz od przychodu, bez odliczania kosztów. Od przychodu odejmujesz zapłacone składki społeczne ZUS oraz 50% zapłaconej składki zdrowotnej, a od wyniku liczysz podatek według stawki właściwej dla Twojej działalności. Ryczałt wpłacasz do 20. dnia następnego miesiąca na mikrorachunek podatkowy (w grudniu – do 20 stycznia razem z zeznaniem PIT-28).</p>
-      <h2>Kiedy ryczałt się opłaca?</h2>
-      <p>Ryczałt jest korzystny przy niskich kosztach, np. w usługach IT (12%) czy konsultingu. Gdy koszty są wysokie, często lepszy jest podatek liniowy lub skala. Porównaj wszystkie formy w <a href="/kalkulatory/b2b-netto-2026/">kalkulatorze B2B netto</a>.</p>
-
-      <h2>Najczęstsze pytania</h2>
-      <details><summary>Jaka stawka ryczałtu dla programisty w 2026?</summary><p>Usługi związane z oprogramowaniem (PKWiU 62.01, 62.02) są opodatkowane ryczałtem 12%. Niektóre usługi IT, np. wsparcie techniczne, mogą mieć 8,5%.</p></details>
-      <details><summary>Czy na ryczałcie można odliczyć koszty?</summary><p>Nie. Ryczałt liczy się od przychodu. Odliczasz tylko składki społeczne ZUS i 50% składki zdrowotnej.</p></details>
-      <details><summary>Do kiedy płaci się ryczałt?</summary><p>Do 20. dnia miesiąca następującego po miesiącu, w którym osiągnięto przychód. Za grudzień – w terminie złożenia PIT-28.</p></details>
-
+      <section class="glass-panel seo-panel">
+        <h2>Jak liczony jest ryczałt?</h2>
+        <p>Ryczałt płacisz od przychodu, bez odliczania kosztów. Od przychodu odejmujesz zapłacone składki społeczne oraz 50% zapłaconej składki zdrowotnej, a od wyniku liczysz podatek według stawki właściwej dla Twojej działalności. Stawkę ustalasz według rodzaju usług (PKWiU) – w razie wątpliwości zapytaj księgową lub wystąp o interpretację.</p>
+        <p>Ryczałt wpłacasz do 20. dnia następnego miesiąca na mikrorachunek podatkowy, a za grudzień – w terminie złożenia zeznania PIT-28.</p>
+      </section>
+      <section class="glass-panel seo-panel">
+        <h2>Kiedy ryczałt się opłaca?</h2>
+        <p>Ryczałt bywa korzystny przy niskich kosztach, np. w usługach IT. Przy wysokich kosztach często lepszy jest podatek liniowy lub skala. Porównaj formy w <a href="/kalkulatory/b2b-netto-2026/">kalkulatorze B2B netto</a>.</p>
+      </section>
+      <section class="glass-panel seo-panel">
+        <h2>Najczęstsze pytania</h2>
+        <details><summary>Jaka stawka ryczałtu dla programisty w 2026?</summary><p>Usługi związane z oprogramowaniem (PKWiU 62.01, 62.02) mają zwykle stawkę 12%. Niektóre usługi IT mogą mieć inną stawkę – sprawdź klasyfikację swoich usług z księgową.</p></details>
+        <details><summary>Czy na ryczałcie można odliczyć koszty?</summary><p>Nie. Ryczałt liczy się od przychodu. Odliczasz tylko składki społeczne ZUS i 50% składki zdrowotnej.</p></details>
+        <details><summary>Do kiedy płaci się ryczałt?</summary><p>Do 20. dnia miesiąca po miesiącu, w którym osiągnięto przychód. Za grudzień – w terminie złożenia PIT-28.</p></details>
+      </section>
       <!--seo-cta-->
     </div>
   </main>
   <!--seo-footer-->
+  </div>
   </body>
 </html>

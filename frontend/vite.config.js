@@ -5,7 +5,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
-import { HEAD, HEADER, FOOTER, CTA } from './src/seo/partials.js';
+import { HEAD, HEADER, FOOTER, CTA, DISCLAIMER } from './src/seo/partials.js';
 
 // Static SEO pages: every <section>/<slug>/index.html (plus each section's own index.html) is a build entry.
 const seoEntries = Object.fromEntries(['kalkulatory', 'poradniki'].flatMap((dir) => {
@@ -22,7 +22,8 @@ const seoPartials = {
     .replace('<!--seo-head-->', HEAD)
     .replace('<!--seo-header-->', HEADER)
     .replace('<!--seo-footer-->', FOOTER)
-    .replace('<!--seo-cta-->', CTA) }
+    .replace('<!--seo-cta-->', CTA)
+    .replace('<!--seo-disclaimer-->', DISCLAIMER) }
 };
 
 // https://vite.dev/config/
