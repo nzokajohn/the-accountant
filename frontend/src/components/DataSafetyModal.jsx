@@ -27,10 +27,15 @@ export default function DataSafetyModal({
   onClose,
   onOpenSystemGuide,
   lang = 'en',
+  initialTab = 'terms',
+  variant = 'modal', // 'modal' | 'page' (standalone /terms, /privacy, /dpa)
   requireAcceptance = false,
   onAccept
 }) {
-  const [activeLegalTab, setActiveLegalTab] = useState('terms'); // 'terms' | 'rodo' | 'dpa'
+  const TAB_BY_SECTION = { terms: 'terms', privacy: 'rodo', rodo: 'rodo', dpa: 'dpa' };
+  const PATH_BY_TAB = { terms: '/terms', rodo: '/privacy', dpa: '/dpa' };
+  const isPage = variant === 'page';
+  const [activeLegalTab, setActiveLegalTab] = useState(TAB_BY_SECTION[initialTab] || 'terms'); // 'terms' | 'rodo' | 'dpa'
   const [expandedItem, setExpandedItem] = useState('personal');
   const [checkedWaiver, setCheckedWaiver] = useState(false);
   const [accepting, setAccepting] = useState(false);
@@ -42,7 +47,7 @@ export default function DataSafetyModal({
     hostingRegion: 'AWS Europe (eu-north-1, Stockholm, EEA)'
   });
 
-  useEscapeKey(isOpen && !requireAcceptance, onClose);
+  useEscapeKey(isOpen && !requireAcceptance && !isPage, onClose);
   const isPl = lang === 'pl';
 
   useEffect(() => {
@@ -62,6 +67,14 @@ export default function DataSafetyModal({
   }, [isOpen]);
 
   if (!isOpen || typeof document === 'undefined') return null;
+
+  const selectTab = (id) => {
+    setActiveLegalTab(id);
+    // Standalone pages keep their own address so each document can be linked and bookmarked
+    if (isPage) {
+      try { window.history.replaceState({}, '', PATH_BY_TAB[id]); } catch { /* ignore */ }
+    }
+  };
 
   const toggleItem = (id) => {
     setExpandedItem((prev) => (prev === id ? null : id));
@@ -150,31 +163,22 @@ export default function DataSafetyModal({
     }
   ];
 
-  return createPortal(
-    <div
-      className="modal-overlay"
-      onClick={() => {
-        if (!requireAcceptance && onClose) onClose();
-      }}
-      style={{
-        position: 'fixed',
-        inset: 0,
-        backgroundColor: 'rgba(9, 11, 17, 0.84)',
-        backdropFilter: 'blur(6px)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        zIndex: 99999,
-        padding: '1.25rem'
-      }}
-    >
+  const card = (
       <div
-        className="modal-card glass-panel"
-        role="dialog"
-        aria-modal="true"
+        className={isPage ? 'glass-panel legal-page' : 'modal-card glass-panel'}
+        role={isPage ? 'main' : 'dialog'}
+        aria-modal={isPage ? undefined : 'true'}
         aria-label={isPl ? 'Regulamin, RODO i Umowa Powierzenia Danych' : 'Terms of Use, GDPR Privacy & Data Processing Agreement'}
         onClick={(e) => e.stopPropagation()}
-        style={{
+        style={isPage ? {
+          width: '100%',
+          maxWidth: '820px',
+          margin: '1.5rem auto 3rem',
+          padding: '2rem',
+          borderRadius: '16px',
+          backgroundColor: 'hsl(var(--bg-surface))',
+          color: 'hsl(var(--text-primary))'
+        } : {
           width: '100%',
           maxWidth: '720px',
           maxHeight: '90vh',
@@ -216,7 +220,7 @@ export default function DataSafetyModal({
             </p>
           </div>
 
-          {!requireAcceptance && onClose && (
+          {!requireAcceptance && onClose && !isPage && (
             <button
               type="button"
               className="modal-close-btn"
@@ -244,7 +248,7 @@ export default function DataSafetyModal({
               <button
                 key={tabItem.id}
                 type="button"
-                onClick={() => setActiveLegalTab(tabItem.id)}
+                onClick={() => selectTab(tabItem.id)}
                 style={{
                   padding: '0.55rem 0.65rem',
                   borderRadius: '8px',
@@ -351,7 +355,7 @@ export default function DataSafetyModal({
               </div>
               {collectedCategories.map((cat, idx) => {
                 const IconComp = cat.icon;
-                const isExpanded = expandedItem === cat.id;
+                const isExpanded = isPage || expandedItem === cat.id;
                 return (
                   <div
                     key={cat.id}
@@ -542,11 +546,34 @@ export default function DataSafetyModal({
               onClick={onClose}
               style={{ padding: '0.55rem 1.35rem', fontSize: '0.85rem', fontWeight: 600 }}
             >
-              {isPl ? 'Rozumiem i zamknij' : 'Got it, close'}
+              {isPage ? (isPl ? 'Powrót na stronę główną' : 'Back to home') : (isPl ? 'Rozumiem i zamknij' : 'Got it, close')}
             </button>
           </div>
         )}
       </div>
+  );
+
+  if (isPage) return card;
+
+  return createPortal(
+    <div
+      className="modal-overlay"
+      onClick={() => {
+        if (!requireAcceptance && onClose) onClose();
+      }}
+      style={{
+        position: 'fixed',
+        inset: 0,
+        backgroundColor: 'rgba(9, 11, 17, 0.84)',
+        backdropFilter: 'blur(6px)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        zIndex: 99999,
+        padding: '1.25rem'
+      }}
+    >
+      {card}
     </div>,
     document.body
   );

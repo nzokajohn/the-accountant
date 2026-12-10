@@ -8,22 +8,28 @@ const here = fileURLToPath(new URL('.', import.meta.url));
 import { HEAD, HEADER, FOOTER, CTA, DISCLAIMER } from './src/seo/partials.js';
 
 // Static SEO pages: every <section>/<slug>/index.html (plus each section's own index.html) is a build entry.
-const seoEntries = Object.fromEntries(['kalkulatory', 'poradniki'].flatMap((dir) => {
+const seoEntries = Object.fromEntries(['kalkulatory', 'poradniki', 'en/calculators', 'en/guides'].flatMap((dir) => {
   const root = resolve(here, dir);
   if (!existsSync(root)) return [];
   const slugs = readdirSync(root, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
   return [[dir, resolve(root, 'index.html')], ...slugs.map((slug) => [`${dir}/${slug}`, resolve(root, slug, 'index.html')])];
 }));
 
+// Partials follow the page's <html lang> and data-alt (same page in the other language).
 const seoPartials = {
   name: 'seo-partials',
   // 'pre' so Vite still bundles the <script> injected by HEAD.
-  transformIndexHtml: { order: 'pre', handler: (html) => html
-    .replace('<!--seo-head-->', HEAD)
-    .replace('<!--seo-header-->', HEADER)
-    .replace('<!--seo-footer-->', FOOTER)
-    .replace('<!--seo-cta-->', CTA)
-    .replace('<!--seo-disclaimer-->', DISCLAIMER) }
+  transformIndexHtml: { order: 'pre', handler: (html) => {
+    if (!html.includes('<!--seo-head-->')) return html;
+    const lang = /<html lang="en"/.test(html) ? 'en' : 'pl';
+    const alt = html.match(/data-alt="([^"]+)"/)?.[1] || (lang === 'en' ? '/kalkulatory/' : '/en/calculators/');
+    return html
+      .replace('<!--seo-head-->', HEAD(lang))
+      .replace('<!--seo-header-->', HEADER(lang, alt))
+      .replace('<!--seo-footer-->', FOOTER(lang))
+      .replace('<!--seo-cta-->', CTA(lang))
+      .replace('<!--seo-disclaimer-->', DISCLAIMER(lang));
+  } }
 };
 
 // https://vite.dev/config/

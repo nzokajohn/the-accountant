@@ -9,12 +9,13 @@ try {
   if (localStorage.getItem('landing_theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
 } catch { /* storage blocked */ }
 
-const pln = (n) => `${(Number(n) || 0).toLocaleString('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} zł`;
+const pln = (n) => `${(Number(n) || 0).toLocaleString(document.documentElement.lang === 'en' ? 'en-GB' : 'pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${document.documentElement.lang === 'en' ? 'PLN' : 'zł'}`;
+const EN = document.documentElement.lang === 'en';
 const SCHEMES = [
-  { label: 'Ryczałt 12%', scheme: 'ryczalt', rate: 0.12 },
-  { label: 'Ryczałt 8,5%', scheme: 'ryczalt', rate: 0.085 },
-  { label: 'Podatek liniowy 19%', scheme: 'flat', rate: 0.19 },
-  { label: 'Skala podatkowa 12/32%', scheme: 'scale', rate: 0.12 }
+  { label: EN ? 'Ryczałt 12%' : 'Ryczałt 12%', scheme: 'ryczalt', rate: 0.12 },
+  { label: EN ? 'Ryczałt 8.5%' : 'Ryczałt 8,5%', scheme: 'ryczalt', rate: 0.085 },
+  { label: EN ? 'Flat tax 19%' : 'Podatek liniowy 19%', scheme: 'flat', rate: 0.19 },
+  { label: EN ? 'Tax scale 12/32%' : 'Skala podatkowa 12/32%', scheme: 'scale', rate: 0.12 }
 ];
 
 function read(form) {

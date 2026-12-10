@@ -22,7 +22,8 @@ import {
   ShieldCheck,
   Sparkles,
   Sun,
-  X
+  X,
+  Calculator
 } from 'lucide-react';
 import { estimateJdgMonth } from '../utils/jdgEstimate';
 import './LandingPage.css';
@@ -334,6 +335,14 @@ const PALETTE_SWATCHES = [
   { id: 'emerald', labelEn: 'Emerald', labelPl: 'Szmaragd', color: '#059669' },
   { id: 'ocean', labelEn: 'Glacier', labelPl: 'Lodowiec', color: '#0284c7' },
   { id: 'burgundy', labelEn: 'Burgundy', labelPl: 'Burgund', color: '#9f1239' }
+];
+
+// Public calculator pages, Polish (/kalkulatory) and English (/en/calculators), built as static pages by vite.config.js.
+const FREE_CALCULATORS = [
+  { pl: ['/kalkulatory/skladka-zdrowotna-2026/', 'Kalkulator składki zdrowotnej 2026'], en: ['/en/calculators/health-contribution-2026/', 'Health contribution calculator 2026'] },
+  { pl: ['/kalkulatory/ryczalt-2026/', 'Kalkulator ryczałtu 2026'], en: ['/en/calculators/ryczalt-2026/', 'Ryczałt calculator 2026'] },
+  { pl: ['/kalkulatory/zus-2026/', 'Kalkulator ZUS 2026'], en: ['/en/calculators/zus-2026/', 'ZUS calculator 2026'] },
+  { pl: ['/kalkulatory/b2b-netto-2026/', 'Kalkulator B2B netto 2026'], en: ['/en/calculators/b2b-net-pay-2026/', 'B2B net pay calculator 2026'] }
 ];
 
 const TAX_DIAL_REGIMES = [
@@ -774,8 +783,8 @@ const COPY = {
     },
     footer: {
       title: 'The Accountant — Polish JDG, KSeF 2.0, JPK_V7M, ZUS DRA & Accountant Portal',
-      calculators: 'Free calculators (PL)',
-      guides: 'Guides (PL)',
+      calculators: 'Free calculators',
+      guides: 'Guides',
       github: 'Source code on GitHub',
       license: 'Commercial license',
       disclaimer: 'Automated bookkeeping, invoicing, KSeF 2.0, statutory filing preparation, and multi-client Accountant Portal software for Polish sole proprietorships (JDG) and accounting offices (Biura Rachunkowe). Calculations follow current Polish statutory rules; verify non-standard tax interpretations with a licensed doradca podatkowy.'
@@ -1397,6 +1406,10 @@ export default function LandingPage({
           </a>
 
           <div className="lp-header-actions">
+            <a href={isPl ? '/kalkulatory/' : '/en/calculators/'} className="lp-header-acc-link lp-header-calc" aria-label={isPl ? 'Darmowe kalkulatory' : 'Free calculators'}>
+              <Calculator size={13} aria-hidden="true" />
+              <span>{isPl ? 'Kalkulatory' : 'Calculators'}</span>
+            </a>
             <button
               type="button"
               className="lp-header-acc-link"
@@ -1911,6 +1924,15 @@ export default function LandingPage({
                 </div>
               </div>
             </div>
+            <nav className="lp-calc-links" aria-label={isPl ? 'Darmowe kalkulatory' : 'Free calculators'}>
+              {FREE_CALCULATORS.map((calc) => (
+                <a key={calc.pl[0]} href={(isPl ? calc.pl : calc.en)[0]} className="lp-calc-link">
+                  <Calculator size={16} aria-hidden="true" />
+                  <span>{(isPl ? calc.pl : calc.en)[1]}</span>
+                  <ArrowRight size={14} aria-hidden="true" />
+                </a>
+              ))}
+            </nav>
           </div>
         </section>
 
@@ -2366,8 +2388,8 @@ export default function LandingPage({
           <p className="lp-footer-title">{c.footer.title}</p>
           <p className="lp-footer-disclaimer">{c.footer.disclaimer}</p>
           <nav className="lp-footer-links" aria-label={c.footer.calculators}>
-            <a href="/kalkulatory/">{c.footer.calculators}</a>
-            <a href="/poradniki/">{c.footer.guides}</a>
+            <a href={isPl ? '/kalkulatory/' : '/en/calculators/'}>{c.footer.calculators}</a>
+            <a href={isPl ? '/poradniki/' : '/en/guides/'}>{c.footer.guides}</a>
             <a href="https://github.com/nzokajohn/the-accountant" rel="noopener">{c.footer.github}</a>
             <a href="https://github.com/nzokajohn/the-accountant/blob/main/COMMERCIAL-LICENSE.md" rel="noopener">{c.footer.license}</a>
           </nav>

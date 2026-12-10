@@ -4760,7 +4760,7 @@ th.active-sort-th {
 @keyframes ksefSyncSpin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .ksef-sync-bar::after, .ksef-sync-spin { animation: none; } .ksef-sync-bar::after { width: 100%; } }
 
-/* Summary tables with amounts: size columns to content so amounts never overlap */
+/* Summary tables with amounts: size columns to content so amounts never overlap (UI_GUIDELINES §3) */
 .period-obligations-table.is-auto { table-layout: auto; }
 .period-obligations-table.is-auto td { white-space: nowrap; }
 
@@ -4787,3 +4787,8 @@ th.active-sort-th {
   .help-video-chapters ol { max-height: none; }
   .modal-card.help-video-card { padding: 0.9rem; }
 }
+
+/* Standalone legal pages (/terms, /privacy, /dpa): same copy as the legal dialog, scaled up for reading.
+   ponytail: zoom scales the dialog's inline rem sizes in one place; give the copy its own type scale if it gets restyled. */
+.legal-page { zoom: 1.3; }
+@media (max-width: 768px) { .legal-page { zoom: 1.12; padding: 1.25rem !important; } }

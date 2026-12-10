@@ -67,3 +67,13 @@ Free during Open Beta (Early Access) — no credit card required / Darmowy dost�
 
 ## Source code
 - [GitHub: nzokajohn/the-accountant](https://github.com/nzokajohn/the-accountant) (AGPL-3.0, commercial license available)
+
+## Free calculators and guides (English)
+- [Health contribution calculator 2026](https://your-domain.example/en/calculators/health-contribution-2026/)
+- [Ryczałt calculator 2026](https://your-domain.example/en/calculators/ryczalt-2026/)
+- [ZUS calculator 2026](https://your-domain.example/en/calculators/zus-2026/)
+- [B2B net pay calculator 2026](https://your-domain.example/en/calculators/b2b-net-pay-2026/)
+- [How to issue an invoice in KSeF 2.0](https://your-domain.example/en/guides/ksef-invoice/)
+- [JPK_V7M and JPK_V7K deadlines](https://your-domain.example/en/guides/jpk-v7-deadlines/)
+- [Tax micro-account](https://your-domain.example/en/guides/tax-micro-account/)
+- [KSeF for foreigners with a JDG](https://your-domain.example/en/guides/ksef-for-foreigners/)
