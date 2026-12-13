@@ -24,7 +24,8 @@ export default function KsefConnectModal({
 }) {
   const isPl = lang === 'pl';
   const nip = (settings.nip || '').replace(/\D/g, '');
-  const ksefEnv = 'prod';
+  // Production builds always use the real KSeF (the server enforces it too); a dev build can set VITE_KSEF_ENV=test to rehearse.
+  const ksefEnv = import.meta.env.VITE_KSEF_ENV || 'prod';
 
   // Views: 'choices' | 'profil_zaufany' | 'success'
   const [view, setView] = useState(initialView === 'choices' ? 'profil_zaufany' : (initialView || 'profil_zaufany'));

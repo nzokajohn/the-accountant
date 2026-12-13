@@ -592,21 +592,25 @@ export function acceptIncomingRequestByAccountant(baseDir, { requestId, accounta
       err.status = 409;
       throw err;
     }
+    // The client must approve: accepting a CEIDG match only sends the client an invitation.
+    // (Accountant NIP/name/e-mail are self-declared, so they can never grant access on their own.)
     const nowIso = new Date().toISOString();
-    const nipConfirmed = Boolean(reqRec.ceidgProxyNip && reqRec.accountantNip && reqRec.ceidgProxyNip === reqRec.accountantNip);
-    newLink = {
+    const token = crypto.randomBytes(24).toString('hex');
+    next.invites[token] = {
+      token,
       accountantUsername: cleanAcc,
       accountantFirmName: reqRec.accountantFirmName || cleanAcc,
       accountantNip: reqRec.accountantNip || '',
       accountantEmail: reqRec.accountantEmail || '',
-      clientUsername: reqRec.clientUsername,
-      status: 'active',
-      linkedVia: 'ceidg_auto',
-      matchedBy: reqRec.matchedBy || 'ceidg',
-      linkedAt: nowIso,
-      ceidgVerified: nipConfirmed
+      targetNip: '',
+      targetEmail: '',
+      targetUsername: reqRec.clientUsername,
+      clientLabel: '',
+      status: 'pending',
+      createdAt: nowIso,
+      expiresAt: new Date(Date.now() + INVITE_TTL_MS).toISOString()
     };
-    next.links[reqRec.clientUsername] = newLink;
+    newLink = { clientUsername: reqRec.clientUsername, status: 'pending_client_approval', inviteToken: token };
     next.incomingRequests[cleanReqId] = {
       ...reqRec,
       status: 'accepted',

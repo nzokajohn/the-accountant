@@ -86,7 +86,7 @@ export default function ExpenseTracker({
       originalVat: '',
       originalGross: '',
       exchangeRate: 1,
-      vatRate: 0.23,
+      vatRate: 23,
       currency: 'PLN',
       category: 'Other',
       description: '',
@@ -608,6 +608,12 @@ export default function ExpenseTracker({
       grossAmount: Number(String(parsedData.grossAmount || 0).replace(',', '.')) || 0,
       vatRate: Number(String(parsedData.vatRate ?? 23).replace(',', '.')) || 0
     };
+    // The list shows original-currency amounts when present: an empty form value must not read as 0,00.
+    for (const [orig, pln] of [['originalNet', 'netAmount'], ['originalVat', 'vatAmount'], ['originalGross', 'grossAmount']]) {
+      if (normalizedExpense[orig] === '' || normalizedExpense[orig] === undefined || normalizedExpense[orig] === null) {
+        normalizedExpense[orig] = normalizedExpense[pln];
+      }
+    }
     onAddExpense(normalizedExpense);
     setParsedData(null);
     toast.success(lang === 'pl' ? 'Wydatek został pomyślnie dodany do kosztów!' : 'Expense confirmed and added to costs!');
@@ -1296,9 +1302,9 @@ export default function ExpenseTracker({
                       const originalIdx = expenses.indexOf(exp);
                       const expKey = getExpUniqueKey(exp, expIdx);
                       const isSelected = Boolean(selectedExpenses[expKey]);
-                      const displayNet = exp.originalNet !== undefined ? exp.originalNet : (exp.netAmount !== undefined ? exp.netAmount : exp.grossAmount);
-                      const displayVat = exp.originalVat !== undefined ? exp.originalVat : (exp.vatAmount !== undefined ? exp.vatAmount : (exp.grossAmount - displayNet));
-                      const displayGross = exp.originalGross !== undefined ? exp.originalGross : exp.grossAmount;
+                      const displayNet = (exp.originalNet ?? "") !== "" ? exp.originalNet : (exp.netAmount !== undefined ? exp.netAmount : exp.grossAmount);
+                      const displayVat = (exp.originalVat ?? "") !== "" ? exp.originalVat : (exp.vatAmount !== undefined ? exp.vatAmount : (exp.grossAmount - displayNet));
+                      const displayGross = (exp.originalGross ?? "") !== "" ? exp.originalGross : exp.grossAmount;
                       const currency = exp.currency || 'PLN';
 
                       return (

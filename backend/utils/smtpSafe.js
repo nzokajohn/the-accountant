@@ -29,11 +29,13 @@ export function isPrivateOrReservedIp(ipStr) {
   }
 
   if (version === 6) {
-    if (raw === '::' || raw === '::1') return true;
-    if (raw.startsWith('fc') || raw.startsWith('fd')) return true; // RFC 4193 ULA
-    if (/^fe[89ab]/.test(raw)) return true; // fe80::/10 link-local
-    if (raw.startsWith('ff')) return true; // multicast
-    if (raw.startsWith('2001:db8:')) return true; // documentation
+    // Allow only global unicast (2000::/3). Everything else — loopback, ULA, link-local, multicast and every
+    // IPv4-embedding form (::ffff:7f00:1, ::127.0.0.1, 64:ff9b::/96) — is rejected.
+    const groups = raw.split(':');
+    const first = groups[0] === '' ? 0 : parseInt(groups[0], 16);
+    if (!(first >= 0x2000 && first <= 0x3fff)) return true;
+    if (first === 0x2002) return true; // 6to4 embeds an IPv4 address
+    if (first === 0x2001 && (groups[1] === '' || parseInt(groups[1], 16) === 0 || parseInt(groups[1], 16) === 0xdb8)) return true; // Teredo, documentation
     return false;
   }
 
@@ -136,7 +138,12 @@ export async function resolvePinnedSmtpConfig({
       port,
       secure,
       auth: { user, pass },
-      tls: { servername: host }
+      // Never send credentials or mail unencrypted: port 587 must upgrade via STARTTLS.
+      requireTLS: !secure,
+      tls: { servername: host, minVersion: 'TLSv1.2' },
+      // Message fields are data, never paths or URLs to load.
+      disableFileAccess: true,
+      disableUrlAccess: true
     }
   };
 }

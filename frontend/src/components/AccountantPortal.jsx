@@ -392,7 +392,7 @@ export default function AccountantPortal({
   const [billingClientPrefill, setBillingClientPrefill] = useState(null);
   const [billingInvoiceToEdit, setBillingInvoiceToEdit] = useState(null);
 
-  // Close open modals on Escape
+  // Close open modals on Escape (UI_GUIDELINES §5)
   useEffect(() => {
     if (!showInviteModal && !showManagedModal) return;
     const onKeyDown = (e) => {
@@ -1010,7 +1010,7 @@ export default function AccountantPortal({
       if (!res.ok) throw new Error(data.error || `Failed to ${action} request`);
       toast.success(
         action === 'accept'
-          ? (isPl ? 'Klient JDG został zaakceptowany i dodany do Twojej listy!' : 'JDG client accepted and added to your active roster!')
+          ? (isPl ? 'Wysłano zaproszenie. Klient pojawi się na liście po zatwierdzeniu go w swoim koncie.' : 'Invitation sent. The client appears in your roster after approving it in their account.')
           : (isPl ? 'Zgłoszenie zostało odrzucone.' : 'Incoming client request declined.')
       );
       fetchRoster();
@@ -2370,7 +2370,7 @@ export default function AccountantPortal({
                               <span className={`badge-unified ${isClientFrozen(cs, selectedMonth) ? 'badge-unified-warning' : 'badge-unified-info'}`}>
                                 {isClientFrozen(cs, selectedMonth)
                                   ? (cs.ceidgStatus || (isPl ? 'ZAWIESZONA' : 'FROZEN / SUSPENDED'))
-                                  : (cs.ceidgStatus || (isPl ? 'AKTYWNY' : 'ACTIVE'))}
+                                  : (cs.ceidgStatus || (isPl ? 'NIESPRAWDZONY' : 'NOT VERIFIED'))}
                               </span>
                             </div>
                             <div>{isPl ? 'Adres' : 'Address'}: {fullAddress || '—'}</div>

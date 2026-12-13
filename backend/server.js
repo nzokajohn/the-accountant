@@ -32,11 +32,14 @@ import {
   readEncryptedJsonForUpdate,
   patchEncryptedJsonFile,
   isEncryptedEnvelope,
-  setStrictEncryptedReads
+  setStrictEncryptedReads,
+  writeEncryptedFile,
+  readEncryptedFile,
+  sendStoredFileAsAttachment,
+  encryptPlainFilesUnder
 } from './utils/cryptoVault.js';
 import { normalizeBankAccounts, formatPolishIban } from './utils/polishBanks.js';
 import { isObligationSettled, getWarsawDateParts } from './utils/taxBaseline.js';
-import QRCode from 'qrcode';
 import { isSellerPrepaid } from './utils/prepaidSellers.js';
 import { getCanonicalPaymentKey, lookupPaymentStatusEntry, getInvoiceDirection } from './utils/paymentKeys.js';
 import { resolvePinnedSmtpConfig } from './utils/smtpSafe.js';
@@ -106,9 +109,10 @@ function migratePlaintextVaultFiles() {
   }
 }
 import {
+  resolveKsefEnv,
+  getKsefQrHost,
   syncKsefInvoices,
   parseKsefXml,
-  aiCategorizeExpense,
   verifyKsefTokenOwnership,
   sendInvoiceToKsef,
   checkKsefSessionInvoice,
@@ -856,6 +860,14 @@ app.post('/api/demo/login', authLimiter, (req, res) => {
 });
 
 // Login Endpoint with Email/Username + 2FA check (supports Passwordless TOTP login)
+// Constant-time recovery-key check (hashing first makes the lengths equal).
+function recoveryKeyMatches(input, stored) {
+  const norm = (v) => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (!norm(stored)) return false;
+  const digest = (v) => crypto.createHash('sha256').update(norm(v)).digest();
+  return crypto.timingSafeEqual(digest(input), digest(stored));
+}
+
 app.post('/api/login', authLimiter, loginBruteForceGuard.middleware, (req, res) => {
   const { username, password, code, recoveryKey, passwordless } = req.body;
   if (!username) {
@@ -870,6 +882,7 @@ app.post('/api/login', authLimiter, loginBruteForceGuard.middleware, (req, res) 
   }
 
   const { username: foundUsername, user } = match;
+  if (loginBruteForceGuard.rejectIfAccountLocked(req, res, foundUsername)) return;
   const userRole = user.role === 'accountant' ? 'accountant' : 'jdg';
   const expectedRole = req.body?.expectedRole === 'accountant' ? 'accountant' : (req.body?.expectedRole === 'jdg' ? 'jdg' : '');
 
@@ -900,9 +913,7 @@ app.post('/api/login', authLimiter, loginBruteForceGuard.middleware, (req, res) 
       user.lastUsedTotpStep = stepRes.step;
       saveUsers(users);
     } else if (recoveryKey) {
-      const cleanInputKey = String(recoveryKey).toUpperCase().replace(/[^A-Z0-9]/g, '');
-      const cleanStoredKey = String(user.recoveryKey || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-      if (!cleanStoredKey || cleanInputKey !== cleanStoredKey) {
+      if (!recoveryKeyMatches(recoveryKey, user.recoveryKey)) {
         loginBruteForceGuard.recordFailure(req, foundUsername);
         return res.status(401).json({ error: 'Invalid emergency recovery key.' });
       }
@@ -961,9 +972,7 @@ app.post('/api/login', authLimiter, loginBruteForceGuard.middleware, (req, res) 
       user.lastUsedTotpStep = stepRes.step;
       saveUsers(users);
     } else if (recoveryKey) {
-      const cleanInputKey = String(recoveryKey).toUpperCase().replace(/[^A-Z0-9]/g, '');
-      const cleanStoredKey = String(user.recoveryKey || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-      if (!cleanStoredKey || cleanInputKey !== cleanStoredKey) {
+      if (!recoveryKeyMatches(recoveryKey, user.recoveryKey)) {
         loginBruteForceGuard.recordFailure(req, foundUsername);
         return res.status(401).json({ error: 'Invalid emergency recovery key.' });
       }
@@ -1009,6 +1018,10 @@ app.post('/api/2fa/generate', async (req, res) => {
   const user = users[targetUser];
   if (!user) {
     return res.status(404).json({ error: 'User not found.' });
+  }
+  // Replacing an active 2FA secret would silently take over the second factor: disable it first (needs password + code).
+  if (user.twoFactorEnabled) {
+    return res.status(409).json({ error: 'Two-factor authentication is already enabled. Disable it first to set up a new authenticator.' });
   }
 
   const secret = generateSecret(16);
@@ -1089,9 +1102,7 @@ app.post('/api/2fa/disable', (req, res) => {
         user.lastUsedTotpStep = stepRes.step;
       }
     } else if (recoveryKey) {
-      const cleanInputKey = String(recoveryKey).toUpperCase().replace(/[^A-Z0-9]/g, '');
-      const cleanStoredKey = String(user.recoveryKey || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-      if (cleanStoredKey && cleanInputKey === cleanStoredKey) {
+      if (recoveryKeyMatches(recoveryKey, user.recoveryKey)) {
         secondFactorOk = true;
       }
     }
@@ -1503,6 +1514,7 @@ app.post('/api/recover-password', authLimiter, loginBruteForceGuard.middleware, 
   }
 
   const { username: foundUsername, user } = match;
+  if (loginBruteForceGuard.rejectIfAccountLocked(req, res, foundUsername)) return;
   let verified = false;
 
   // 1. Verify via 6-digit TOTP code
@@ -1516,9 +1528,7 @@ app.post('/api/recover-password', authLimiter, loginBruteForceGuard.middleware, 
 
   // 2. Verify via Emergency Recovery Key
   if (!verified && recoveryKey) {
-    const cleanInputKey = String(recoveryKey).toUpperCase().replace(/[^A-Z0-9]/g, '');
-    const cleanStoredKey = String(user.recoveryKey || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-    if (cleanStoredKey && cleanInputKey === cleanStoredKey) {
+    if (recoveryKeyMatches(recoveryKey, user.recoveryKey)) {
       verified = true;
       user.recoveryKey = generateRecoveryKey();
     }
@@ -1596,6 +1606,10 @@ app.delete('/api/users/me', (req, res) => {
 
   const users = loadUsers();
   const lowerUser = username.toLowerCase();
+  // Permanent erasure needs the password too, so a stolen session alone cannot wipe an account.
+  if (!users[lowerUser] || typeof req.body?.password !== 'string' || !verifyPassword(req.body.password, users[lowerUser].password)) {
+    return res.status(401).json({ error: 'Incorrect password.' });
+  }
 
   let deletedUserNip = '';
   const settingsPath = resolveSafePath(__dirname, `settings_${lowerUser}.json`);
@@ -1685,11 +1699,6 @@ app.delete('/api/users/me', (req, res) => {
 
   clearSessionCookie(res);
   res.json({ success: true, message: 'Account and all associated records permanently deleted.' });
-});
-
-const upload = multer({
-  storage: multer.memoryStorage(),
-  limits: { fileSize: 25 * 1024 * 1024, files: 10 }
 });
 
 // Helper: Unescape XML entities
@@ -1842,145 +1851,6 @@ app.get('/api/rates', async (req, res) => {
   }
 });
 
-// 5. AI OCR Invoice Parsing Endpoint
-app.post('/api/ocr', upload.single('file'), async (req, res) => {
-  const apiKey = resolveUserSecret(req, req.headers['x-gemini-api-key'], 'geminiApiKey', process.env.GEMINI_API_KEY);
-
-  if (!req.file) {
-    return res.status(400).json({ error: 'No invoice file uploaded.' });
-  }
-
-  const mimeType = req.file.mimetype;
-  const base64Data = req.file.buffer.toString('base64');
-
-  const prompt = `Analyze this Polish invoice (faktura) or receipt document in detail and extract all data corresponding to Polish KSeF FA(2) / FA(3) electronic invoice standards.
-Return a clean, valid JSON object with the following fields:
-{
-  "sellerName": "Full name / company name of the seller.",
-  "sellerNip": "Full Tax ID / NIP of the seller (preserve country code prefix like 'PL' if present on the document, e.g. 'PL5263243205').",
-  "sellerAddress": "Full physical / registered address of the seller (street, postal code, city, country).",
-  "buyerName": "Full name or company name of the buyer / customer (e.g. 'Jan Kowalski' or 'ACME Sp. z o.o.').",
-  "buyerNip": "Tax ID / NIP of the buyer (preserve country code prefix like 'PL' if present, e.g. 'PL1234567890').",
-  "buyerAddress": "Billing address of the buyer.",
-  "deliveryAddress": "Delivery address or parcel locker if specified (e.g. InPost Paczkomat).",
-  "invoiceNumber": "Invoice / document number (e.g. 'PL601T8YDXVSJI').",
-  "orderNumber": "Order number / reference if mentioned.",
-  "orderDate": "Order date if mentioned (format YYYY-MM-DD).",
-  "paymentReference": "Payment reference number / transaction ID.",
-  "issueDate": "Date of issuance (format YYYY-MM-DD).",
-  "saleDate": "Date of delivery / supply / sale (format YYYY-MM-DD).",
-  "dueDate": "Payment due date (format YYYY-MM-DD).",
-  "isPaid": true (boolean: true if document states 'Zapłacono', 'Paid', or contains a completed payment transaction reference, else false),
-  "paidAmount": 2549.99 (amount paid if indicated, else grossAmount),
-  "paymentMethod": "Payment method (e.g. 'transfer', 'card', 'cash', 'blik').",
-  "bankAccount": "Bank account IBAN number for payment if present.",
-  "bankName": "Name of the bank if present.",
-  "swift": "SWIFT / BIC code if present.",
-  "splitPayment": false (boolean: true if document mentions 'mechanizm podzielonej płatności' / MPP),
-  "cashAccounting": false (boolean: true if document mentions 'metoda kasowa'),
-  "reverseCharge": false (boolean: true if document mentions 'odwrotne obciążenie'),
-  "currency": "Currency code (e.g. 'PLN', 'EUR', 'USD', 'GBP'). Default 'PLN'.",
-  "netAmount": 2073.16 (total invoice net amount as decimal number),
-  "vatAmount": 476.83 (total invoice VAT tax amount as decimal number),
-  "grossAmount": 2549.99 (total invoice gross amount as decimal number),
-  "vatRate": 23 (dominant VAT rate as integer percentage, e.g. 23, 8, 5, 0),
-  "category": "Recommend best match: 'Equipment' (hardware, computers, NAS, phones, electronics, servers), 'Software' (SaaS, cloud, IT licenses, hosting), 'Office' (supplies, furniture), 'Car' (fuel, repairs, parking), 'Utilities' (telecom, internet, electricity), 'Marketing' (advertising, ads), 'Services' (legal, consulting, accounting), 'Other'",
-  "items": [
-    {
-      "name": "Full description and name of the item / product / service (include brand, model, specifications, ASIN if listed)",
-      "qty": 1,
-      "unit": "szt.",
-      "netPrice": 2073.16,
-      "vatRate": 23,
-      "netAmount": 2073.16,
-      "vatAmount": 476.83,
-      "grossAmount": 2549.99,
-      "pkwiu": "PKWiU code if present or null"
-    }
-  ]
-}
-
-Do not wrap the JSON output in markdown code blocks like \`\`\`json. Return ONLY the raw JSON string. If you cannot parse an optional field, return null for it.`;
-
-  try {
-    const parsedInvoice = await callAiJson({
-      prompt,
-      geminiApiKey: apiKey,
-      inlineData: { mimeType, data: base64Data }
-    });
-
-    // Normalize vatRate
-    let cleanVatRate = 23;
-    if (parsedInvoice.vatRate !== undefined && parsedInvoice.vatRate !== null) {
-      const match = String(parsedInvoice.vatRate).match(/(\d+(?:\.\d+)?)/);
-      if (match) {
-        cleanVatRate = parseFloat(match[1]);
-      } else if (['zw', 'np', 'oo', '0', 'exempt', 'reverse charge'].includes(String(parsedInvoice.vatRate).toLowerCase())) {
-        cleanVatRate = 0;
-      }
-    } else if (parsedInvoice.netAmount > 0 && parsedInvoice.vatAmount !== undefined) {
-      cleanVatRate = Math.round((parsedInvoice.vatAmount / parsedInvoice.netAmount) * 100);
-    }
-    parsedInvoice.vatRate = cleanVatRate;
-    
-    // Automatically save cost invoice to the costs folder
-    try {
-      const invoicesPath = getUserInvoicesPath(req);
-      const targetFolder = path.join(invoicesPath, 'costs', 'accountant_payments');
-      fs.mkdirSync(targetFolder, { recursive: true });
-      const targetPath = path.join(targetFolder, req.file.originalname);
-      fs.writeFileSync(targetPath, req.file.buffer);
-      console.log(`Successfully saved uploaded cost invoice to ${targetPath}`);
-      parsedInvoice.filename = req.file.originalname;
-    } catch (saveError) {
-      console.error('Failed to save uploaded cost invoice:', saveError);
-    }
-
-    res.json(parsedInvoice);
-  } catch (error) {
-    console.error('Gemini OCR Error:', error);
-    res.status(500).json({ error: 'Failed to parse invoice using Gemini: ' + error.message });
-  }
-});
-
-// 5b. AI OCR PIT Parsing Endpoint
-app.post('/api/ocr-pit', upload.single('file'), async (req, res) => {
-  const apiKey = resolveUserSecret(req, req.headers['x-gemini-api-key'], 'geminiApiKey', process.env.GEMINI_API_KEY);
-
-  if (!req.file) {
-    return res.status(400).json({ error: 'No tax document file uploaded.' });
-  }
-
-  const mimeType = req.file.mimetype;
-  const base64Data = req.file.buffer.toString('base64');
-
-  const prompt = `Analyze this Polish tax declaration document (e.g., PIT-11, PIT-37, PIT-36) and extract key financial/taxpayer information.
-Return a clean, valid JSON object with the following fields:
-{
-  "taxpayerName": "First and last name of the taxpayer (podatnik).",
-  "documentType": "The type of document, e.g. 'PIT-11', 'PIT-37', 'PIT-36'.",
-  "year": "The tax year, e.g., 2025 or 2026.",
-  "grossRevenue": 123456.78 (total gross revenue / przychód from employment/activities as a decimal number),
-  "operatingCosts": 1234.56 (total deductible operating costs / koszty uzyskania przychodów as a decimal number),
-  "socialContributions": 12345.67 (total social contributions / składki na ubezpieczenia społeczne deducted as a decimal number),
-  "taxPaid": 12345.00 (total income tax advance paid / zaliczka pobrana as a decimal number)
-}
-
-Do not wrap the JSON output in markdown code blocks like \`\`\`json. Return ONLY the raw JSON string. If a field is not present or cannot be parsed, return null for it. Try your best to locate and sum these fields across all tables in the document.`;
-
-  try {
-    const parsedPit = await callAiJson({
-      prompt,
-      geminiApiKey: apiKey,
-      inlineData: { mimeType, data: base64Data }
-    });
-    res.json(parsedPit);
-  } catch (error) {
-    console.error('AI PIT OCR Error:', error);
-    res.status(500).json({ error: 'Failed to parse PIT document: ' + error.message });
-  }
-});
-
 // 5c. AI Service Wording Optimizer
 app.post('/api/optimize-wording', async (req, res) => {
   const apiKey = resolveUserSecret(req, req.headers['x-gemini-api-key'], 'geminiApiKey', process.env.GEMINI_API_KEY);
@@ -2079,6 +1949,12 @@ app.post('/api/send-email', async (req, res) => {
   if (!to || !subject || !body) {
     return res.status(400).json({ error: 'Recipient email, subject, and body are required.' });
   }
+  // Plain values only: nodemailer treats objects like { path } / { href } as content to load from disk or a URL.
+  const isAddressList = (v) => v === undefined || v === null || v === '' || typeof v === 'string' || (Array.isArray(v) && v.every(x => typeof x === 'string'));
+  if (typeof subject !== 'string' || typeof body !== 'string' || !isAddressList(to) || !isAddressList(cc) || !isAddressList(bcc) || !isAddressList(smtp?.bcc)
+    || (attachment && (typeof attachment.filename !== 'string' || typeof attachment.content !== 'string' || (attachment.contentType !== undefined && typeof attachment.contentType !== 'string')))) {
+    return res.status(400).json({ error: 'Invalid email fields.' });
+  }
 
   const countRecipients = (val) =>
     !val ? 0 : (Array.isArray(val) ? val.length : String(val).split(',').map(s => s.trim()).filter(Boolean).length);
@@ -2137,7 +2013,9 @@ app.post('/api/send-email', async (req, res) => {
       to,
       subject,
       text: body,
-      attachments
+      attachments,
+      disableFileAccess: true,
+      disableUrlAccess: true
     };
 
     // Add CC if configured
@@ -2280,7 +2158,7 @@ app.post('/api/save-invoice', (req, res) => {
   // 1. Save PDF file if provided
   if (pdfBase64) {
     try {
-      fs.writeFileSync(filePath, Buffer.from(pdfBase64, 'base64'));
+      writeEncryptedFile(filePath, Buffer.from(pdfBase64, 'base64'));
       console.log(`Saved PDF invoice to ${filePath}`);
     } catch (err) {
       console.error('Failed to save PDF:', err);
@@ -2423,9 +2301,7 @@ app.post('/api/send-to-ksef', async (req, res) => {
     if (fs.existsSync(settingsPath)) {
       loadedSettings = readEncryptedJsonFile(settingsPath, {}) || {};
       if (loadedSettings?.nip) nip = String(loadedSettings.nip).replace(/\D/g, '');
-      if (process.env.NODE_ENV !== 'production' && loadedSettings?.ksefEnv) {
-        ksefEnv = loadedSettings.ksefEnv;
-      }
+      ksefEnv = resolveKsefEnv(loadedSettings?.ksefEnv);
     }
   } catch (readErr) {
     return res.status(500).json({ success: false, error: 'Failed to read encrypted user settings: ' + readErr.message });
@@ -2487,7 +2363,7 @@ app.post('/api/send-to-ksef', async (req, res) => {
     : (invIssueParts.length === 3 && invIssueParts[0].length === 4
       ? `${invIssueParts[2]}-${invIssueParts[1]}-${invIssueParts[0]}`
       : '');
-  const qrHost = ksefEnv === 'test' ? 'https://qr-test.ksef.mf.gov.pl' : 'https://qr.ksef.mf.gov.pl';
+  const qrHost = getKsefQrHost(ksefEnv);
 
   try {
     const liveRes = await sendInvoiceToKsef({
@@ -2508,7 +2384,7 @@ app.post('/api/send-to-ksef', async (req, res) => {
       fs.mkdirSync(ksefDir, { recursive: true });
       const safeInvStem = path.basename(String(invoiceNumber).replace(/[^a-zA-Z0-9._-]/g, '_')) || 'invoice';
       const xmlOutPath = resolveSafePath(ksefDir, `${safeInvStem}_ksef.xml`);
-      fs.writeFileSync(xmlOutPath, xmlPayload, 'utf8');
+      writeEncryptedFile(xmlOutPath, xmlPayload);
     } catch (xmlSaveErr) {
       console.error('Failed to archive KSeF XML on backend:', xmlSaveErr.message);
     }
@@ -2548,7 +2424,7 @@ app.post('/api/send-to-ksef', async (req, res) => {
         const ksefDir = path.join(getUserInvoicesPath(req), 'sales', 'ksef_xmls');
         fs.mkdirSync(ksefDir, { recursive: true });
         const safeInvStem = path.basename(String(invoiceNumber).replace(/[^a-zA-Z0-9._-]/g, '_')) || 'invoice';
-        fs.writeFileSync(resolveSafePath(ksefDir, `${safeInvStem}_ksef.xml`), xmlPayload, 'utf8');
+        writeEncryptedFile(resolveSafePath(ksefDir, `${safeInvStem}_ksef.xml`), xmlPayload);
         patchEncryptedJsonFile(createdPath, [], (currentList) => (Array.isArray(currentList) ? currentList : []).map((item) => (
           item?.invoiceNumber === invoiceNumber
             ? { ...item, ksefStatus: 'pending_confirmation', isSendKsef: true, ksefSessionRef: err.sessionRef, invoiceHash: err.invoiceHash, ksefP1Date: formattedP1Date || '', ksefError: null }
@@ -2619,7 +2495,7 @@ app.get('/api/ksef/verify/:ksefNumber', async (req, res) => {
   } catch {}
 
   try {
-    const env = process.env.NODE_ENV === 'production' ? 'prod' : (settings.ksefEnv || 'prod');
+    const env = resolveKsefEnv(settings.ksefEnv);
     const remoteXml = String(await downloadKsefInvoiceForVerification({ nip, token, refreshToken: settings.ksefRefreshToken, ksefNumber, env }) || '');
     const remoteHash = crypto.createHash('sha256').update(Buffer.from(remoteXml, 'utf8')).digest('base64url');
     const pick = (re) => unescapeXml((remoteXml.match(re) || [])[1] || '');
@@ -2640,7 +2516,7 @@ app.get('/api/ksef/verify/:ksefNumber', async (req, res) => {
       invoiceNumberMatches: localNumber ? localNumber === remote.invoiceNumber : null,
       grossMatches: Number.isFinite(localGross) ? Math.abs(Math.abs(localGross) - Math.abs(remote.gross)) < 0.01 : null
     };
-    const qrHost = env === 'test' ? 'https://qr-test.ksef.mf.gov.pl' : 'https://qr.ksef.mf.gov.pl';
+    const qrHost = getKsefQrHost(env);
     const [y, m, d] = remote.issueDate.split('-');
     res.json({
       ksefNumber,
@@ -2672,7 +2548,7 @@ app.get('/api/ksef/upo/:invoiceNumber', async (req, res) => {
   const nip = String(settings.nip || '').replace(/\D/g, '');
   const token = settings.ksefToken && !String(settings.ksefToken).startsWith('ksef_session_') ? settings.ksefToken : '';
   try {
-    const env = process.env.NODE_ENV === 'production' ? 'prod' : (settings.ksefEnv || 'prod');
+    const env = resolveKsefEnv(settings.ksefEnv);
     const upoXml = String(await downloadKsefInvoiceUpo({ nip, token, refreshToken: settings.ksefRefreshToken, sessionRef: inv.ksefSessionRef, ksefNumber: inv.ksefNumber, env }) || '');
     if (!upoXml.trim()) throw new Error('empty UPO');
     const stem = invoiceNumber.replace(/[^a-zA-Z0-9._-]/g, '_') || 'invoice';
@@ -2692,7 +2568,8 @@ app.get('/api/ksef/sent-xml/:invoiceNumber', (req, res) => {
     const filePath = resolveSafePath(ksefDir, `${safeInvStem}_ksef.xml`);
     if (!fs.existsSync(filePath)) return res.status(404).json({ error: 'Sent KSeF XML not archived for this invoice.' });
     res.setHeader('Content-Type', 'application/xml; charset=utf-8');
-    res.download(filePath, `${safeInvStem}_ksef.xml`);
+    res.attachment(`${safeInvStem}_ksef.xml`);
+    res.send(readEncryptedFile(filePath));
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
@@ -2717,12 +2594,15 @@ app.post('/api/filings/upo', (req, res) => {
     if (!period || !filename || !contentBase64) {
       return res.status(400).json({ error: 'period, filename, and contentBase64 are required.' });
     }
+    if (typeof filename !== 'string' || !/\.(pdf|xml)$/i.test(filename)) {
+      return res.status(400).json({ error: 'Only .pdf or .xml UPO files are allowed.' });
+    }
     const safeName = `${String(period).replace(/[^0-9A-Za-z_-]/g, '_')}_${String(type).replace(/[^0-9A-Za-z_-]/g, '_')}_${path.basename(filename).replace(/[^0-9A-Za-z._-]/g, '_')}`;
     const upoDir = path.join(getUserInvoicesPath(req), 'filings_upo');
     fs.mkdirSync(upoDir, { recursive: true });
     const targetPath = resolveSafePath(upoDir, safeName);
     const cleanB64 = String(contentBase64).replace(/^data:[^;]+;base64,/, '');
-    fs.writeFileSync(targetPath, Buffer.from(cleanB64, 'base64'));
+    writeEncryptedFile(targetPath, Buffer.from(cleanB64, 'base64'));
 
     const indexPath = path.join(upoDir, 'upo_index.json');
     const entry = {
@@ -2749,7 +2629,7 @@ app.get('/api/filings/upo/:filename', (req, res) => {
     const upoDir = path.join(getUserInvoicesPath(req), 'filings_upo');
     const targetPath = resolveSafePath(upoDir, path.basename(req.params.filename || ''));
     if (!fs.existsSync(targetPath)) return res.status(404).json({ error: 'UPO file not found.' });
-    res.download(targetPath);
+    sendStoredFileAsAttachment(res, targetPath);
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
@@ -3387,67 +3267,6 @@ app.post('/api/payment-status', (req, res) => {
   }
 });
 
-// 7b. Reset Application Endpoint (Wipes all transaction data, PDFs and created invoices DB for specific user)
-app.post('/api/reset', (req, res) => {
-  try {
-    const settingsPath = path.join(__dirname, `settings_${(req.headers['x-user-username'] || req.query.username || 'default').toLowerCase()}.json`);
-    if (fs.existsSync(settingsPath)) {
-      fs.unlinkSync(settingsPath);
-    }
-    const invoicesPath = getUserInvoicesPath(req);
-    const createdInvoicesPath = getUserCreatedInvoicesPath(req);
-    const parsedDataPath = getUserParsedDataPath(req);
-    const username = (req.headers['x-user-username'] || req.query.username || 'default').toLowerCase();
-    const ksefSyncPath = path.join(__dirname, `ksef_sync_${username}.json`);
-    const dataPath = path.join(__dirname, 'data', username);
-
-    // Helper to delete all files/folders recursively
-    const deleteRecursive = (dir) => {
-      if (fs.existsSync(dir)) {
-        const files = fs.readdirSync(dir);
-        for (const file of files) {
-          const filePath = path.join(dir, file);
-          if (fs.statSync(filePath).isDirectory()) {
-            deleteRecursive(filePath);
-            fs.rmdirSync(filePath);
-          } else {
-            fs.unlinkSync(filePath);
-          }
-        }
-      }
-    };
-
-    deleteRecursive(invoicesPath);
-
-    // Recreate subfolders
-    fs.mkdirSync(path.join(invoicesPath, 'sales', 'buyer_invoices'), { recursive: true });
-    fs.mkdirSync(path.join(invoicesPath, 'costs', 'accountant_payments'), { recursive: true });
-    fs.mkdirSync(path.join(invoicesPath, 'Other'), { recursive: true });
-    fs.mkdirSync(path.join(invoicesPath, 'Office'), { recursive: true });
-    fs.mkdirSync(path.join(invoicesPath, 'Software'), { recursive: true });
-    fs.mkdirSync(path.join(invoicesPath, 'Car'), { recursive: true });
-    fs.mkdirSync(path.join(invoicesPath, 'Utilities'), { recursive: true });
-    fs.mkdirSync(path.join(invoicesPath, 'Marketing'), { recursive: true });
-
-    // Reset databases
-    writeEncryptedJsonFile(createdInvoicesPath, []);
-    writeEncryptedJsonFile(parsedDataPath, []);
-
-    // Clean up KSeF files
-    if (fs.existsSync(ksefSyncPath)) {
-      fs.unlinkSync(ksefSyncPath);
-    }
-    if (fs.existsSync(dataPath)) {
-      fs.rmSync(dataPath, { recursive: true, force: true });
-    }
-
-    console.log('Application transaction data wiped successfully for user.');
-    res.json({ success: true, message: 'All invoice files and parsed data have been wiped.' });
-  } catch (error) {
-    console.error('App Reset Error:', error);
-    res.status(500).json({ error: 'Failed to reset application data: ' + error.message });
-  }
-});
 
 function formatIBAN(iban) {
   if (!iban) return '';
@@ -3484,943 +3303,93 @@ function getFullCountryName(countryCode, isEn) {
   return countryCode;
 }
 
-function buildCleanAddress(rawAddress, rawCity, rawPostal, countryCode, isEn) {
-  const fullCountry = getFullCountryName(countryCode, isEn);
-  let addr = String(rawAddress || '').trim().replace(/^(PL|POL|Polska|Poland)[,\s\-\/]+/i, '').trim();
-  let city = String(rawCity || '').trim();
-  let postal = String(rawPostal || '').trim();
 
-  const postalMatch = (addr + ' ' + city).match(/(\d{2}-\d{3})/);
-  const foundPostal = postal || (postalMatch ? postalMatch[1] : '');
 
-  if (foundPostal && addr.includes(foundPostal)) {
-    const parts = addr.split(foundPostal);
-    const streetPart = parts[0].replace(/[,\s]+$/, '').trim();
-    const restPart = parts.slice(1).join(foundPostal).replace(/^[,\s]+/, '').trim();
-    const finalCity = restPart || city.replace(foundPostal, '').replace(/^[,\s]+/, '').trim();
-    const streetClean = streetPart || addr;
-    const cityClean = finalCity ? `${foundPostal} ${finalCity}` : foundPostal;
-    return [streetClean, cityClean, fullCountry].filter(Boolean).join(', ');
-  }
 
-  let cityLine = city;
-  if (foundPostal && !cityLine.includes(foundPostal)) {
-    cityLine = `${foundPostal} ${cityLine}`.trim();
-  }
 
-  if (city && addr.toLowerCase().includes(city.toLowerCase()) && addr.length > city.length + 3) {
-    return [addr, fullCountry].filter(Boolean).join(', ');
-  }
-
-  return [addr, cityLine, fullCountry].filter(Boolean).join(', ');
-}
-
-// Helper: Render record metadata to styled HTML
-function renderRecordToHtml(record, isIssued, settings = {}) {
-  const r = record.richData || record;
-  let items = r.items || [];
-  const isEn = (settings.language || '').toLowerCase() === 'en';
-  
-  const currency = record.currency || r.currency || 'PLN';
-  const formatPLN = (val) => {
-    return new Intl.NumberFormat('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(val || 0) + ' ' + currency;
-  };
-
-  const invoiceNum = record.invoice_num || record.invoiceNumber || r.invoiceNumber || record.number || '';
-  const dateIssued = record.date_issued || record.issueDate || r.issueDate || '';
-  const dateDelivery = record.date_delivery || record.saleDate || r.saleDate || dateIssued;
-  const dateDue = record.due_date || record.dueDate || r.dueDate || dateDelivery;
-  const paymentMethod = record.payment_method || record.paymentMethod || r.paymentMethod || 'Przelew';
-  
-  const sellerName = record.seller || record.sellerName || r.seller?.name || (typeof r.seller === 'string' ? r.seller : '') || r.sellerName || (isIssued ? settings.companyName || (isEn ? 'Seller' : 'Sprzedawca') : 'Sprzedawca');
-  const sellerNip = record.seller_nip || record.sellerNip || r.seller?.nip || r.sellerNip || (isIssued ? settings.nip || '' : '');
-  const sellerCountry = record.seller_country || r.seller?.country || r.sellerCountry || 'PL';
-  const rawSellerAddr = record.seller_address || record.sellerAddress || r.seller?.address || r.sellerAddress || (isIssued ? [settings.street].filter(Boolean).join(', ') : '');
-  const rawSellerCity = (typeof r.seller === 'object' ? `${r.seller?.postalCode || ''} ${r.seller?.city || ''}` : '') || (isIssued ? [settings.postalCode, settings.city].filter(Boolean).join(' ') : '');
-  const sellerAddress = buildCleanAddress(rawSellerAddr, rawSellerCity, '', sellerCountry, isEn);
-
-  const buyerName = record.buyer || record.buyerName || r.buyer?.name || (typeof r.buyer === 'string' ? r.buyer : '') || r.buyerName || (!isIssued ? settings.companyName || (isEn ? 'Buyer' : 'Nabywca') : 'Nabywca');
-  const buyerNip = record.buyer_nip || record.buyerNip || r.buyer?.nip || r.buyerNip || (!isIssued ? settings.nip || '' : '');
-  const buyerCountry = record.buyer_country || r.buyer?.country || r.buyerCountry || 'PL';
-  const rawBuyerAddr = record.buyer_address || record.buyerAddress || r.buyer?.address || r.buyerAddress || (!isIssued ? [settings.street].filter(Boolean).join(', ') : '');
-  const rawBuyerCity = (typeof r.buyer === 'object' ? `${r.buyer?.postalCode || ''} ${r.buyer?.city || ''}` : '') || (!isIssued ? [settings.postalCode, settings.city].filter(Boolean).join(' ') : '');
-  const buyerAddress = buildCleanAddress(rawBuyerAddr, rawBuyerCity, '', buyerCountry, isEn);
-
-  const netVal = r.summary?.net !== undefined ? r.summary.net : (record.net_val !== undefined ? record.net_val : (record.netAmount !== undefined ? record.netAmount : 0));
-  const vatVal = r.summary?.vat !== undefined ? r.summary.vat : (record.vat_val !== undefined ? record.vat_val : (record.vatAmount !== undefined ? record.vatAmount : 0));
-  const grossVal = r.summary?.gross !== undefined ? r.summary.gross : (record.gross_amount !== undefined ? record.gross_amount : (record.grossAmount !== undefined ? record.grossAmount : 0));
-
-  if (items.length === 0) {
-    items = [{
-      name: record.description || r.description || 'Usługa / Towar',
-      qty: 1,
-      unit: 'szt',
-      netPrice: netVal || (grossVal / 1.23),
-      netAmount: netVal || (grossVal / 1.23),
-      vatRate: vatVal === 0 ? '0' : '23',
-      vatAmount: vatVal || (grossVal - (grossVal / 1.23)),
-      grossAmount: grossVal
-    }];
-  }
-
-  const isPaid = record.isPaid !== undefined ? record.isPaid : true;
-  const paidAmount = isPaid ? grossVal : (record.paidAmount || 0);
-  const dueAmount = isPaid ? 0 : Math.max(0, grossVal - paidAmount);
-
-  const ksefRef = record.ksef_ref || record.ksefNumber || r.ksefNumber || record.ksef_id || '';
-  const isOfficialKsefRef = /^\d{10}-\d{8}-[0-9A-F]{12}-[0-9A-F]{2}$/i.test(String(ksefRef || '').trim());
-
-  const cleanSellerNip = String(sellerNip || settings?.nip || '').replace(/\D/g, '');
-  let formattedDate = '';
-  if (dateIssued) {
-    const parts = String(dateIssued).split('T')[0].split('-');
-    if (parts.length === 3) {
-      formattedDate = parts[0].length === 4 ? `${parts[2]}-${parts[1]}-${parts[0]}` : String(dateIssued);
-    }
-  }
-  // P2-18: Never fabricate QR hashes from (nip|date|num) or today's date, and never call external qrserver.com
-  const storedDigest = record.invoiceHash || r.invoiceHash || (record.rawXml ? crypto.createHash('sha256').update(record.rawXml, 'utf8').digest('base64url') : '');
-  const qrUrl = isOfficialKsefRef && storedDigest && cleanSellerNip && formattedDate
-    ? (record.ksefQrUrl || r.ksefQrUrl || `https://qr.ksef.mf.gov.pl/invoice/${cleanSellerNip}/${formattedDate}/${String(storedDigest).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}`)
-    : '';
-  let inlineQrSvg = '';
-  if (qrUrl) {
-    try {
-      const qr = QRCode.create(qrUrl, { errorCorrectionLevel: 'M' });
-      const size = qr.modules.size;
-      const margin = 2;
-      const total = size + margin * 2;
-      let paths = '';
-      for (let y = 0; y < size; y++) {
-        for (let x = 0; x < size; x++) {
-          if (qr.modules.get(x, y)) {
-            paths += `M${x + margin},${y + margin}h1v1h-1z`;
-          }
-        }
-      }
-      inlineQrSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" width="180" height="180" class="ksef-qr" role="img" aria-label="KSeF KOD I QR"><rect width="${total}" height="${total}" fill="#ffffff"/><path d="${paths}" fill="#000000"/></svg>`;
-    } catch {
-      inlineQrSvg = '';
-    }
-  }
-
-  const isCost = !isIssued;
-
-  if (isCost) {
-    // Determine annotations
-    const isCashAcc = record.isCashAccounting || r.isCashAccounting || false;
-    const isSelfBill = record.isSelfBilling || r.isSelfBilling || false;
-    const isRevCharge = record.isReverseCharge || r.isReverseCharge || false;
-    const isMpp = record.isSplitPayment || r.isSplitPayment || false;
-    const yesNo = (flag) => isEn ? (flag ? 'Yes' : 'No') : (flag ? 'Tak' : 'Nie');
-
-    // VAT Breakdown
-    const vatBreakdown = {};
-    items.forEach(it => {
-      const rateKey = String(it.vatRate || '23').replace('%', '').trim();
-      const rateLabel = (rateKey === '23' || rateKey === '22') ? '22% lub 23%' : `${rateKey}%`;
-      if (!vatBreakdown[rateLabel]) {
-        vatBreakdown[rateLabel] = { net: 0, vat: 0, gross: 0 };
-      }
-      const itNet = it.netAmount || it.net || (it.netPrice * it.qty) || 0;
-      const itVat = it.vatAmount || it.vat || (itNet * 0.23) || 0;
-      const itGross = it.grossAmount || it.gross || (itNet + itVat) || 0;
-      vatBreakdown[rateLabel].net += itNet;
-      vatBreakdown[rateLabel].vat += itVat;
-      vatBreakdown[rateLabel].gross += itGross;
-    });
-
-    const paymentDateStr = dateIssued || dateDelivery;
-    const paymentDesc = record.paymentDesc || r.paymentDesc || (paymentMethod.toLowerCase().includes('payu') ? 'PAYU' : '');
-
-    return `
-<!DOCTYPE html>
-<html lang="${isEn ? 'en' : 'pl'}">
-<head>
-  <meta charset="UTF-8">
-  <title>KSeF - ${invoiceNum}</title>
-  <style>
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      background-color: #f8fafc;
-      color: #0f172a;
-      margin: 0;
-      padding: 20px 10px;
-      font-size: 11px;
-      line-height: 1.35;
-      -webkit-font-smoothing: antialiased;
-    }
-    .ksef-container {
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-radius: 2px;
-      padding: 24px 30px;
-      max-width: 800px;
-      margin: 0 auto;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
-    }
-    .top-header-note {
-      text-align: center;
-      font-size: 11.5px;
-      color: #334155;
-      margin-bottom: 8px;
-    }
-    .badge {
-      color: #0f172a;
-      display: inline-block;
-    }
-    .divider {
-      height: 1px;
-      background-color: #cbd5e1;
-      margin: 10px 0;
-    }
-    .meta-grid {
-      display: grid;
-      grid-template-columns: 160px 1fr;
-      row-gap: 4px;
-      font-size: 11px;
-      margin-bottom: 10px;
-    }
-    .meta-label {
-      font-weight: 700;
-      color: #0f172a;
-    }
-    .parties-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 24px;
-      margin-bottom: 10px;
-    }
-    .party-title {
-      font-weight: 700;
-      font-size: 11.5px;
-      margin-bottom: 4px;
-    }
-    .party-addr-label {
-      text-decoration: underline;
-      margin-top: 4px;
-      font-weight: 600;
-    }
-    .table-section-title {
-      font-weight: 700;
-      font-size: 10.5px;
-      margin: 10px 0 4px 0;
-      text-transform: uppercase;
-    }
-    .ksef-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 10px;
-      margin-bottom: 12px;
-    }
-    .ksef-table th, .ksef-table td {
-      border: 1px solid #cbd5e1;
-      padding: 4px 6px;
-    }
-    .ksef-table th {
-      background-color: #ffffff;
-      font-weight: 700;
-      color: #0f172a;
-      text-align: left;
-    }
-    .total-due-row {
-      font-size: 14px;
-      font-weight: 700;
-      margin: 14px 0 10px 0;
-    }
-    .annotations-block {
-      margin-top: 8px;
-      font-size: 10.5px;
-      line-height: 1.5;
-    }
-    .annotations-title {
-      font-weight: 700;
-      margin-bottom: 2px;
-    }
-    .payments-header {
-      font-size: 13px;
-      font-weight: 700;
-      margin-top: 14px;
-      margin-bottom: 6px;
-    }
-  </style>
-</head>
-<body>
-  <div class="ksef-container">
-    <div class="top-header-note">
-      ${isEn ? 'Preview generated based on data retrieved from KSeF' : 'Podgląd wygenerowany na podstawie danych pobranych z KSeF'}
-    </div>
-    <div class="divider"></div>
-
-    <div class="meta-grid">
-      <div class="meta-label">${isEn ? 'VAT INVOICE' : 'FAKTURA VAT'}</div>
-      <div><span class="badge" style="font-weight: 700;">${invoiceNum}</span></div>
-
-      <div class="meta-label">${isEn ? 'Date and place of issue:' : 'Data i miejsce wystawienia:'}</div>
-      <div><span class="badge">${dateIssued}</span></div>
-
-      <div class="meta-label">${isEn ? 'KSeF Number:' : 'Numer KSeF:'}</div>
-      <div><span class="badge" style="font-family: monospace;">${isOfficialKsefRef ? ksefRef : '—'}</span></div>
-
-      <div class="meta-label">${isEn ? 'KSeF acquisition date:' : 'Data nadania w KSeF:'}</div>
-      <div><span class="badge">${isOfficialKsefRef ? (String(record.ksefAcquisitionDate || '').slice(0, 10) || '—') : '—'}</span></div>
-
-      <div class="meta-label">${isEn ? 'Date of delivery:' : 'Data dostawy:'}</div>
-      <div><span class="badge">${dateDelivery}</span></div>
-
-      <div class="meta-label">${isEn ? 'Invoice currency:' : 'Waluta faktury:'}</div>
-      <div><span class="badge" style="font-weight: 700;">${currency}</span></div>
-    </div>
-
-    <div class="divider"></div>
-
-    <div class="parties-row">
-      <div>
-        <div class="party-title">${isEn ? 'Seller:' : 'Sprzedawca:'}</div>
-        <div style="font-weight: 700; margin-bottom: 2px;"><span class="badge">${sellerName}</span></div>
-        ${sellerNip ? `<div>NIP: <span class="badge">${sellerNip}</span></div>` : ''}
-        ${(record.seller_email || r.sellerEmail) ? `<div>E-mail: ${record.seller_email || r.sellerEmail}</div>` : ''}
-        ${(record.seller_phone || r.sellerPhone) ? `<div>Nr tel.: ${record.seller_phone || r.sellerPhone}</div>` : ''}
-        <div class="party-addr-label">${isEn ? 'Address:' : 'Adres:'}</div>
-        <div>${sellerAddress}</div>
-      </div>
-
-      <div>
-        <div class="party-title">${isEn ? 'Buyer:' : 'Nabywca:'}</div>
-        <div style="font-weight: 700; margin-bottom: 2px;">${buyerName}</div>
-        ${buyerNip ? `<div>NIP: ${buyerNip}</div>` : ''}
-        <div class="party-addr-label">${isEn ? 'Address:' : 'Adres:'}</div>
-        <div>${buyerAddress}</div>
-      </div>
-    </div>
-
-    <div class="divider"></div>
-
-    <div style="margin: 8px 0; font-size: 11px;">
-      <span>${isPaid ? (isEn ? 'Paid:' : 'Zapłacono:') : (isEn ? 'Amount due:' : 'Do zapłaty:')}</span>
-      <span class="badge" style="font-weight: 700; margin-left: 4px;">${formatPLN(grossVal)}</span>
-      <span style="margin-left: 8px;">${paymentDateStr}</span>
-    </div>
-
-    <div class="table-section-title">${isEn ? 'INVOICE ITEMS' : 'POZYCJE FAKTURY'}</div>
-    <table class="ksef-table">
-      <thead>
-        <tr>
-          <th style="width: 25px; text-align: center;">${isEn ? 'No.' : 'Lp.'}</th>
-          <th>${isEn ? 'Description of goods/services' : 'Nazwa towaru/usługi'}</th>
-          <th style="width: 45px; text-align: center;">${isEn ? 'Unit' : 'Jdn.'}</th>
-          <th style="width: 45px; text-align: center;">${isEn ? 'Qty' : 'Ilość'}</th>
-          <th style="width: 85px; text-align: right;">${isEn ? 'Unit net price' : 'Cena jdn. netto'}</th>
-          <th style="width: 75px; text-align: right;">${isEn ? 'Discount [' + currency + ']' : 'Rabat [' + currency + ']'}</th>
-          <th style="width: 45px; text-align: center;">VAT</th>
-          <th style="width: 85px; text-align: right;">${isEn ? 'Net value' : 'Wartość netto'}</th>
-        </tr>
-      </thead>
-      <tbody>
-        ${items.map((it, idx) => {
-          const qty = it.qty || 1;
-          const unit = it.unit || 'szt';
-          const netP = it.netPrice || (it.netAmount / qty) || 0;
-          const netA = it.netAmount || it.net || (netP * qty);
-          const vatR = it.vatRate || '23';
-          return `
-            <tr>
-              <td style="text-align: center;">${idx + 1}</td>
-              <td>${it.name || 'Usługa / Towar'}</td>
-              <td style="text-align: center;">${unit}</td>
-              <td style="text-align: center;">${qty}</td>
-              <td style="text-align: right;">${new Intl.NumberFormat('pl-PL', { minimumFractionDigits: 2 }).format(netP)}</td>
-              <td style="text-align: right;">0,00</td>
-              <td style="text-align: center;">${vatR}</td>
-              <td style="text-align: right;">${new Intl.NumberFormat('pl-PL', { minimumFractionDigits: 2 }).format(netA)}</td>
-            </tr>
-          `;
-        }).join('')}
-      </tbody>
-    </table>
-
-    <div class="table-section-title">${isEn ? 'SUMMARY' : 'PODSUMOWANIE'}</div>
-    <table class="ksef-table" style="max-width: 500px;">
-      <thead>
-        <tr>
-          <th>VAT</th>
-          <th style="text-align: right;">${isEn ? 'Net value' : 'Wartość netto'}</th>
-          <th style="text-align: right;">${isEn ? 'VAT tax amount' : 'Kwota podatku VAT'}</th>
-          <th style="text-align: right;">${isEn ? 'Gross value' : 'Wartość brutto'}</th>
-        </tr>
-      </thead>
-      <tbody>
-        ${Object.entries(vatBreakdown).map(([rateLabel, row]) => `
-          <tr>
-            <td><span class="badge">${rateLabel}</span></td>
-            <td style="text-align: right;"><span class="badge">${new Intl.NumberFormat('pl-PL', { minimumFractionDigits: 2 }).format(row.net)}</span></td>
-            <td style="text-align: right;"><span class="badge">${new Intl.NumberFormat('pl-PL', { minimumFractionDigits: 2 }).format(row.vat)}</span></td>
-            <td style="text-align: right;"><span class="badge">${new Intl.NumberFormat('pl-PL', { minimumFractionDigits: 2 }).format(row.gross)}</span></td>
-          </tr>
-        `).join('')}
-      </tbody>
-    </table>
-
-    <div class="total-due-row">
-      ${isEn ? 'Total amount due:' : 'Kwota należności ogółem:'} <span class="badge" style="font-size: 15px;">${formatPLN(grossVal)}</span>
-    </div>
-
-    <div style="font-size: 11px; line-height: 1.5; margin-bottom: 8px;">
-      <div><strong>${isEn ? 'Payment method:' : 'Sposób zapłaty:'}</strong> ${paymentDesc || paymentMethod}</div>
-      ${(record.bank_account || r.bankAccount || settings.bankAccount) ? `<div><strong>${isEn ? 'Account number:' : 'Nr konta:'}</strong> ${record.bank_account || r.bankAccount || settings.bankAccount}</div>` : ''}
-      ${(record.bank_name || r.bankName) ? `<div><strong>Bank:</strong> ${record.bank_name || r.bankName}</div>` : ''}
-      ${(record.swift || r.swift) ? `<div><strong>SWIFT:</strong> ${record.swift || r.swift}</div>` : ''}
-    </div>
-
-    <div class="annotations-block">
-      <div class="annotations-title">${isEn ? 'Annotations:' : 'Adnotacje:'}</div>
-      <div>${isEn ? 'Cash accounting:' : 'Metoda kasowa:'} ${yesNo(isCashAcc)}</div>
-      <div>${isEn ? 'Self-billing:' : 'Samofakturowanie:'} ${yesNo(isSelfBill)}</div>
-      <div>${isEn ? 'Reverse charge:' : 'Odwrotne obciążenie:'} ${yesNo(isRevCharge)}</div>
-      <div>${isEn ? 'Split payment mechanism:' : 'Mechanizm podzielonej płatności:'} ${yesNo(isMpp)}</div>
-    </div>
-
-    <div class="divider"></div>
-
-    <div class="payments-header">${isEn ? 'Payments' : 'Płatności'}</div>
-    <div style="font-size: 11px; line-height: 1.5;">
-      <div><strong>${isEn ? 'Payment status:' : 'Informacja o płatności:'}</strong> ${isPaid ? (isEn ? 'Paid' : 'Zapłacono') : (isEn ? 'Due' : 'Do zapłaty')}</div>
-      <div><strong>${isEn ? 'Payment date:' : 'Data zapłaty:'}</strong> ${paymentDateStr}</div>
-      <div><strong>${isEn ? 'Payment form:' : 'Forma płatności:'}</strong> ${paymentDesc ? (isEn ? 'Other payment' : 'Płatność inna') : paymentMethod}</div>
-      ${paymentDesc ? `<div><strong>${isEn ? 'Description:' : 'Opis płatności innej:'}</strong> ${paymentDesc}</div>` : ''}
-    </div>
-    ${(record.notes || record.remarks || record.uwagi || r.notes || r.remarks || r.uwagi) ? `
-    <div class="divider"></div>
-    <div style="margin-top: 10px; font-size: 11px;">
-      <div style="font-weight: 700; margin-bottom: 4px;">${isEn ? 'Remarks / Additional Information:' : 'Uwagi / Dodatkowe informacje:'}</div>
-      <div style="white-space: pre-wrap; color: #334155;">${record.notes || record.remarks || record.uwagi || r.notes || r.remarks || r.uwagi}</div>
-    </div>
-    ` : ''}
-  </div>
-</body>
-</html>
-    `;
-  }
-
-  return `
-<!DOCTYPE html>
-<html lang="pl">
-<head>
-  <meta charset="UTF-8">
-  <title>Faktura ${invoiceNum}</title>
-  <style>
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      background-color: #f1f5f9;
-      color: #0f172a;
-      margin: 0;
-      padding: 24px 16px;
-      font-size: 13px;
-      line-height: 1.4;
-      -webkit-font-smoothing: antialiased;
-    }
-    .invoice-card {
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-radius: 4px;
-      padding: 40px;
-      max-width: 820px;
-      margin: 0 auto;
-      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
-      position: relative;
-      overflow: hidden;
-    }
-    .header-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-    }
-    .invoice-title {
-      font-size: 15px;
-      font-weight: 700;
-      color: #0f172a;
-      margin-bottom: 8px;
-    }
-    .meta-list {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      font-size: 12.5px;
-    }
-    .meta-item {
-      display: flex;
-      gap: 8px;
-    }
-    .meta-label {
-      font-weight: 700;
-      color: #1e293b;
-      min-width: 125px;
-    }
-    .divider {
-      height: 1px;
-      background-color: #cbd5e1;
-      margin: 20px 0;
-    }
-    .parties-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 30px;
-      margin-bottom: 24px;
-    }
-    .party-col h4 {
-      margin: 0 0 6px 0;
-      font-size: 13px;
-      font-weight: 700;
-      color: #0f172a;
-    }
-    .party-name {
-      font-weight: 600;
-      margin-bottom: 3px;
-    }
-    .party-text {
-      color: #334155;
-      font-size: 12px;
-      line-height: 1.45;
-    }
-    .items-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12px;
-      margin-bottom: 12px;
-    }
-    .items-table th, .items-table td {
-      border: 1px solid #cbd5e1;
-      padding: 6px 8px;
-    }
-    .items-table th {
-      background-color: #f8fafc;
-      font-weight: 700;
-      color: #334155;
-      font-size: 11px;
-    }
-    .summary-section {
-      display: flex;
-      justify-content: flex-end;
-      margin-bottom: 24px;
-    }
-    .summary-table {
-      font-size: 13px;
-      border-collapse: collapse;
-    }
-    .summary-table td {
-      padding: 3px 8px;
-    }
-    .summary-table .label {
-      font-weight: 700;
-      color: #334155;
-      text-align: left;
-    }
-    .summary-table .val {
-      text-align: right;
-      font-weight: 600;
-    }
-    .summary-table .grand {
-      font-weight: 700;
-      font-size: 14px;
-    }
-    .payment-summary {
-      font-size: 13px;
-      margin-bottom: 20px;
-    }
-    .payment-row {
-      display: flex;
-      gap: 15px;
-      margin-bottom: 5px;
-    }
-    .payment-label {
-      font-weight: 700;
-      min-width: 120px;
-    }
-    .payment-slownie {
-      color: #475569;
-      font-size: 12px;
-      margin-top: 4px;
-    }
-    .ksef-block {
-      margin-top: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .ksef-title {
-      font-size: 12px;
-      color: #334155;
-    }
-    .ksef-qr {
-      width: 90px;
-      height: 90px;
-      border: 1px solid #cbd5e1;
-      padding: 2px;
-      background: #fff;
-    }
-    .ksef-ref {
-      font-family: monospace;
-      font-size: 11px;
-      color: #1e293b;
-      word-break: break-all;
-      max-width: 140px;
-    }
-    .stamp-watermark {
-      position: absolute;
-      right: 120px;
-      bottom: 120px;
-      font-size: 44px;
-      font-weight: 900;
-      color: #16a34a;
-      opacity: 0.22;
-      transform: rotate(-18deg);
-      border: 4px solid #16a34a;
-      padding: 6px 20px;
-      border-radius: 8px;
-      letter-spacing: 2px;
-      pointer-events: none;
-      user-select: none;
-    }
-    .stamp-watermark-unpaid {
-      position: absolute;
-      right: 120px;
-      bottom: 120px;
-      font-size: 44px;
-      font-weight: 900;
-      color: #e11d48;
-      opacity: 0.22;
-      transform: rotate(-18deg);
-      border: 4px solid #e11d48;
-      padding: 6px 20px;
-      border-radius: 8px;
-      letter-spacing: 2px;
-      pointer-events: none;
-      user-select: none;
-    }
-    .footer-row {
-      display: flex;
-      justify-content: space-between;
-      margin-top: 40px;
-      font-size: 11px;
-      color: #94a3b8;
-    }
-  </style>
-</head>
-<body>
-  <div class="invoice-card">
-    ${isPaid ? '<div class="stamp-watermark">OPŁACONO</div>' : '<div class="stamp-watermark-unpaid">NIEOPŁACONO</div>'}
-    
-    <div class="header-row">
-      <div>
-        <div class="invoice-title">Faktura numer ${invoiceNum}</div>
-        <div class="meta-list">
-          <div class="meta-item">
-            <span class="meta-label">Data wystawienia:</span>
-            <span>${dateIssued}</span>
-          </div>
-          <div class="meta-item">
-            <span class="meta-label">Data sprzedaży:</span>
-            <span>${dateDelivery}</span>
-          </div>
-          <div class="meta-item">
-            <span class="meta-label">Płatność:</span>
-            <span>${paymentMethod}</span>
-          </div>
-          ${!isPaid && dateDue ? `
-            <div class="meta-item">
-              <span class="meta-label">Termin płatności:</span>
-              <span>${dateDue}</span>
-            </div>
-          ` : ''}
-        </div>
-      </div>
-      <div>
-        ${(isIssued && settings?.companyLogo) ? `<img src="${settings.companyLogo}" alt="Logo" style="max-height: 50px; max-width: 140px; object-fit: contain;" />` : ''}
-      </div>
-    </div>
-
-    <div class="divider"></div>
-
-    <div class="parties-grid">
-      <div class="party-col">
-        <h4>Sprzedawca</h4>
-        <div class="party-name">${sellerName}</div>
-        <div class="party-text">
-          <div>${sellerAddress}</div>
-          ${sellerNip ? `<div>NIP ${sellerNip}</div>` : ''}
-          ${(record.bank_account || r.bankAccount || settings?.bankAccount) ? `
-            <div style="margin-top: 8px; font-weight: 700;">Rachunek bankowy:</div>
-            <div>${record.bank_name || r.bankName || settings?.bankName || 'mBank Spółka Akcyjna'}</div>
-            <div style="font-family: monospace; font-size: 11.5px;">${record.bank_account || r.bankAccount || settings?.bankAccount} | ${currency}</div>
-          ` : ''}
-        </div>
-      </div>
-
-      <div class="party-col">
-        <h4>Nabywca</h4>
-        <div class="party-name">${buyerName}</div>
-        <div class="party-text">
-          <div>${buyerAddress}</div>
-          ${buyerNip ? `<div>NIP ${buyerNip}</div>` : ''}
-        </div>
-      </div>
-    </div>
-
-    <table class="items-table">
-      <thead>
-        <tr>
-          <th style="width: 25px; text-align: center;">LP</th>
-          <th style="text-align: left;">Nazwa towaru / usługi</th>
-          <th style="width: 60px; text-align: center;">Ilość (j.m.)</th>
-          <th style="width: 75px; text-align: right;">Cena netto</th>
-          <th style="width: 75px; text-align: right;">Wartość netto</th>
-          <th style="width: 45px; text-align: center;">VAT %</th>
-          <th style="width: 70px; text-align: right;">Wartość VAT</th>
-          <th style="width: 75px; text-align: right;">Wartość brutto</th>
-        </tr>
-      </thead>
-      <tbody>
-        ${items.map((item, idx) => {
-          const qty = item.qty || 1;
-          const unit = item.unit || 'szt';
-          const netP = item.netPrice || (item.netAmount / qty) || 0;
-          const netA = item.netAmount || (item.net) || (netP * qty);
-          const vatR = item.vatRate || '23';
-          const vatA = item.vatAmount || (item.vat) || (netA * 0.23);
-          const grossA = item.grossAmount || (item.gross) || (netA + vatA);
-          return `
-            <tr>
-              <td style="text-align: center;">${idx + 1}</td>
-              <td>${item.name || 'Usługa'}</td>
-              <td style="text-align: center;">${qty} (${unit})</td>
-              <td style="text-align: right;">${new Intl.NumberFormat('pl-PL', { minimumFractionDigits: 2 }).format(netP)}</td>
-              <td style="text-align: right;">${new Intl.NumberFormat('pl-PL', { minimumFractionDigits: 2 }).format(netA)}</td>
-              <td style="text-align: center;">${vatR}</td>
-              <td style="text-align: right;">${new Intl.NumberFormat('pl-PL', { minimumFractionDigits: 2 }).format(vatA)}</td>
-              <td style="text-align: right;">${new Intl.NumberFormat('pl-PL', { minimumFractionDigits: 2 }).format(grossA)}</td>
-            </tr>
-          `;
-        }).join('')}
-        <tr>
-          <td colspan="4" style="text-align: right; font-weight: 600;">W tym</td>
-          <td style="text-align: right; font-weight: 600;">${new Intl.NumberFormat('pl-PL', { minimumFractionDigits: 2 }).format(netVal)}</td>
-          <td style="text-align: center; font-weight: 600;">23</td>
-          <td style="text-align: right; font-weight: 600;">${new Intl.NumberFormat('pl-PL', { minimumFractionDigits: 2 }).format(vatVal)}</td>
-          <td style="text-align: right; font-weight: 600;">${new Intl.NumberFormat('pl-PL', { minimumFractionDigits: 2 }).format(grossVal)}</td>
-        </tr>
-        <tr style="background-color: #f8fafc; font-weight: 700;">
-          <td colspan="4" style="text-align: right;">Razem</td>
-          <td style="text-align: right;">${new Intl.NumberFormat('pl-PL', { minimumFractionDigits: 2 }).format(netVal)}</td>
-          <td></td>
-          <td style="text-align: right;">${new Intl.NumberFormat('pl-PL', { minimumFractionDigits: 2 }).format(vatVal)}</td>
-          <td style="text-align: right;">${new Intl.NumberFormat('pl-PL', { minimumFractionDigits: 2 }).format(grossVal)}</td>
-        </tr>
-      </tbody>
-    </table>
-
-    <div class="summary-section">
-      <table class="summary-table">
-        <tr>
-          <td class="label">Wartość netto</td>
-          <td class="val">${formatPLN(netVal)}</td>
-        </tr>
-        <tr>
-          <td class="label">Wartość VAT</td>
-          <td class="val">${formatPLN(vatVal)}</td>
-        </tr>
-        <tr class="grand">
-          <td class="label">Wartość brutto</td>
-          <td class="val">${formatPLN(grossVal)}</td>
-        </tr>
-      </table>
-    </div>
-
-    <div class="payment-summary" style="border-top: 1px solid #cbd5e1; border-bottom: 1px solid #cbd5e1; padding: 8px 0; margin-bottom: 20px;">
-      <div class="payment-row" style="margin-bottom: 8px;">
-        <span class="payment-label">Kwota opłacona</span>
-        <span style="font-weight: 700;">${formatPLN(paidAmount)}</span>
-      </div>
-      <div style="height: 1px; background-color: #cbd5e1; margin: 8px 0;"></div>
-      <div class="payment-row">
-        <span class="payment-label">Do zapłaty</span>
-        <span style="font-weight: 700;">${formatPLN(dueAmount)}</span>
-      </div>
-      <div class="payment-slownie">
-        Słownie: ${dueAmount === 0 ? 'zero ' + currency + ' zero gr' : formatPLN(dueAmount)}
-      </div>
-    </div>
-
-    ${isOfficialKsefRef ? `<div class="ksef-block">
-      <div class="ksef-title">Numer KSeF</div>
-      ${inlineQrSvg}
-      <div class="ksef-ref">${ksefRef}</div>
-    </div>` : ''}
-
-    <div class="footer-row">
-      <span>Strona 1 z 1</span>
-    </div>
-  </div>
-</body>
-</html>
-  `;
-}
-
-// Helper: Find record metadata by filename
-function findRecordByFilename(username, filename, settings = {}) {
-  const user = username.toLowerCase();
-  const jsonPath = path.join(__dirname, `parsed_data_${user}.json`);
-  const createdInvoicesPath = path.join(__dirname, `created_invoices_${user}.json`);
-
-  let parsedDocs = [];
-  let createdInvoices = [];
-
-  try {
-    if (fs.existsSync(jsonPath)) {
-      parsedDocs = readEncryptedJsonFile(jsonPath, []) || [];
-    }
-  } catch (e) {}
-
-  try {
-    if (fs.existsSync(createdInvoicesPath)) {
-      createdInvoices = readEncryptedJsonFile(createdInvoicesPath, []) || [];
-    }
-  } catch (e) {}
-
-  const cleanFilename = String(filename || '').trim();
-  const websiteSuffix = settings?.website ? `_${settings.website.replace(/^https?:\/\//, '').replace(/\/$/, '')}` : '';
-
-  const createdMatch = createdInvoices.find(c => {
-    const fn = c.filename || `${c.invoiceNumber.replace(/\//g, '_')}${websiteSuffix}.pdf`;
-    return fn === cleanFilename || 
-           c.invoiceNumber === cleanFilename || 
-           (c.invoiceNumber && cleanFilename.includes(c.invoiceNumber.replace(/\//g, '_')));
-  });
-  if (createdMatch) {
-    return { ...createdMatch, isIssued: true };
-  }
-
-  const parsedMatch = parsedDocs.find(d => {
-    return d.filename === cleanFilename || 
-           d.invoice_num === cleanFilename || 
-           (d.invoice_num && cleanFilename.includes(d.invoice_num)) ||
-           (d.filename && (cleanFilename.includes(d.filename) || d.filename.includes(cleanFilename)));
-  });
-  if (parsedMatch) {
-    const isIssued = parsedMatch.category === 'Buyer Invoice' || parsedMatch.filename?.includes('sales');
-    return { ...parsedMatch, isIssued };
-  }
-
-  return null;
-}
-
-// Helper: Render KSeF XML invoice to styled HTML
-function renderKsefXmlToHtml(xmlStr, ksefRef, subjectType, settings = {}) {
-  const record = parseKsefXml(xmlStr, ksefRef, subjectType);
-  if (!record) {
-    return `<html><body style="font-family:sans-serif; background:#0b0f19; color:#f3f4f6; padding:2rem; text-align:center;"><h3>Error parsing KSeF XML invoice.</h3></body></html>`;
-  }
-  const isIssued = subjectType.toLowerCase() === 'subject1';
-  return renderRecordToHtml(record, isIssued, settings);
-}
-
-// Serve buyer invoices PDFs dynamically from user folder
-app.get('/api/pdf/invoices/:filename', (req, res) => {
-  const filename = path.basename(req.params.filename || '');
-  const username = getReqUsername(req);
-  const invoicesPath = getUserInvoicesPath(req);
-  const ksefInvoicesPath = resolveSafePath(path.join(__dirname, 'data'), username, 'invoices');
-  const dataUserPath = resolveSafePath(path.join(__dirname, 'data'), username);
-
-  const settingsPath = resolveSafePath(__dirname, `settings_${username}.json`);
-  let settings = {};
-  try {
-    if (fs.existsSync(settingsPath)) {
-      settings = readEncryptedJsonFile(settingsPath, {}) || {};
-    }
-  } catch {}
-
-  try {
-    // 1. Try to serve HTML representation from metadata
-    const record = findRecordByFilename(username, filename, settings);
-    if (record) {
-      const html = renderRecordToHtml(record, record.isIssued, settings);
-      res.setHeader('Content-Type', 'text/html');
-      return res.send(html);
-    }
-
-    // 2. Search on disk (strictly isolated to user's own directories)
-    let filePath = resolveSafePath(invoicesPath, 'sales', 'buyer_invoices', filename);
-    if (!fs.existsSync(filePath)) filePath = findFileRecursively(invoicesPath, filename);
-    if (!filePath) filePath = findFileRecursively(ksefInvoicesPath, filename);
-    if (!filePath) filePath = findFileRecursively(dataUserPath, filename);
-
-    if (filePath && fs.existsSync(filePath)) {
-      if (filename.endsWith('.xml') || filePath.endsWith('.xml')) {
-        const xmlStr = fs.readFileSync(filePath, 'utf8');
-        const ksefRef = filename.replace(/^ksef_/, '').replace('.xml', '').replace(/_/g, '-');
-        const subjectType = (filePath.includes('sales') || filePath.includes('buyer_invoices')) ? 'Subject1' : 'Subject2';
-        const html = renderKsefXmlToHtml(xmlStr, ksefRef, subjectType, settings);
-        res.setHeader('Content-Type', 'text/html');
-        return res.send(html);
-      }
-      return res.sendFile(filePath);
-    }
-    res.status(404).send('Invoice file not found.');
-  } catch (err) {
-    console.error('[PDF Invoice Lookup Error]:', err);
-    res.status(500).send('Error searching for invoice file.');
-  }
-});
-
-// Serve payments PDFs from any subfolder inside user invoices/
-app.get('/api/pdf/payments/:filename', (req, res) => {
-  const filename = path.basename(req.params.filename || '');
-  const username = getReqUsername(req);
-  const invoicesPath = getUserInvoicesPath(req);
-  const ksefInvoicesPath = resolveSafePath(path.join(__dirname, 'data'), username, 'invoices');
-  const dataUserPath = resolveSafePath(path.join(__dirname, 'data'), username);
-
-  const settingsPath = resolveSafePath(__dirname, `settings_${username}.json`);
-  let settings = {};
-  try {
-    if (fs.existsSync(settingsPath)) {
-      settings = readEncryptedJsonFile(settingsPath, {}) || {};
-    }
-  } catch {}
-
-  try {
-    // 1. Try to serve HTML representation from metadata
-    const record = findRecordByFilename(username, filename, settings);
-    if (record) {
-      const html = renderRecordToHtml(record, record.isIssued, settings);
-      res.setHeader('Content-Type', 'text/html');
-      return res.send(html);
-    }
-
-    // 2. Search on disk (strictly isolated to user's own directories)
-    let filePath = findFileRecursively(invoicesPath, filename);
-    if (!filePath) filePath = findFileRecursively(ksefInvoicesPath, filename);
-    if (!filePath) filePath = findFileRecursively(dataUserPath, filename);
-
-    if (filePath && fs.existsSync(filePath)) {
-      if (filename.endsWith('.xml') || filePath.endsWith('.xml')) {
-        const xmlStr = fs.readFileSync(filePath, 'utf8');
-        const ksefRef = filename.replace(/^ksef_/, '').replace('.xml', '').replace(/_/g, '-');
-        const subjectType = (filePath.includes('sales') || filePath.includes('buyer_invoices')) ? 'Subject1' : 'Subject2';
-        const html = renderKsefXmlToHtml(xmlStr, ksefRef, subjectType, settings);
-        res.setHeader('Content-Type', 'text/html');
-        return res.send(html);
-      }
-      return res.sendFile(filePath);
-    }
-    res.status(404).send('Payment file not found.');
-  } catch (err) {
-    console.error('[PDF Payment Lookup Error]:', err);
-    res.status(500).send('Error searching for payment file.');
-  }
-});
 
 // GET endpoint to retrieve all parsed documents data (merged with created invoices DB to handle missing PDFs)
+// Manually entered cost invoices (no KSeF/PDF source): stored in the user's encrypted parsed_data vault like synced costs.
+const toNum = (v) => { const n = Number(String(v ?? '').replace(',', '.')); return Number.isFinite(n) ? Math.round(n * 100) / 100 : 0; };
+function manualExpenseToDoc(e, manualId) {
+  const str = (v, max = 300) => String(v ?? '').trim().slice(0, max);
+  const currency = /^[A-Z]{3}$/.test(String(e.currency || '').toUpperCase()) ? String(e.currency).toUpperCase() : 'PLN';
+  const net = toNum(e.netAmount), vat = toNum(e.vatAmount), gross = toNum(e.grossAmount);
+  const origNet = e.originalNet === '' || e.originalNet == null ? net : toNum(e.originalNet);
+  const origVat = e.originalVat === '' || e.originalVat == null ? vat : toNum(e.originalVat);
+  const origGross = e.originalGross === '' || e.originalGross == null ? gross : toNum(e.originalGross);
+  const category = ['Software', 'Equipment', 'Office', 'Car', 'Utilities', 'Services', 'Marketing', 'Other'].includes(e.category) ? e.category : 'Other';
+  return {
+    manualId,
+    source: 'manual',
+    invoice_num: str(e.invoiceNumber, 120),
+    invoice_type: e.isCorrection ? 'KOR' : 'VAT',
+    seller: str(e.sellerName),
+    seller_nip: str(e.sellerNip, 20).replace(/[^0-9A-Za-z]/g, ''),
+    seller_address: str(e.sellerAddress),
+    sellerCountry: str(e.sellerCountry || 'PL', 2).toUpperCase(),
+    date_issued: str(e.issueDate, 10),
+    date_delivery: str(e.saleDate || e.issueDate, 10),
+    due_date: str(e.dueDate || e.issueDate, 10),
+    currency,
+    net_val: origNet,
+    vat_val: origVat,
+    gross_amount: origGross,
+    net_pln: net,
+    vat_pln: vat,
+    gross_amount_pln: gross,
+    category,
+    expense_category: category,
+    description: str(e.description, 1000),
+    items: Array.isArray(e.items) ? e.items.slice(0, 200) : [],
+    payment_method: str(e.paymentMethod || 'transfer', 40),
+    bank_account: str(e.bankAccount, 60),
+    splitPayment: Boolean(e.splitPayment),
+    cashAccounting: Boolean(e.cashAccounting),
+    reverseCharge: Boolean(e.reverseCharge),
+    vatExempt: Boolean(e.vatExempt),
+    vatDeductibility: e.vatDeductibility,
+    vehicleDeduction: str(e.vehicleDeduction, 20),
+    carUsageMode: str(e.carUsageMode, 20),
+    carExpenseType: str(e.carExpenseType, 40),
+    isPaid: Boolean(e.isPaid),
+    paymentDate: e.paymentDate ? str(e.paymentDate, 10) : null,
+    paidAmount: e.paidAmount == null ? null : toNum(e.paidAmount)
+  };
+}
+
+app.post('/api/expenses/manual', (req, res) => {
+  const e = req.body?.expense;
+  if (!e || typeof e !== 'object' || !String(e.invoiceNumber || '').trim() || !String(e.sellerName || '').trim()) {
+    return res.status(400).json({ error: 'Invoice number and seller are required.' });
+  }
+  const manualId = /^m_[a-f0-9]{16}$/.test(String(e.manualId || '')) ? e.manualId : `m_${crypto.randomBytes(8).toString('hex')}`;
+  try {
+    const doc = { ...manualExpenseToDoc(e, manualId), updatedAt: new Date().toISOString() };
+    patchEncryptedJsonFile(getUserParsedDataPath(req), [], (docs) => {
+      const list = Array.isArray(docs) ? [...docs] : [];
+      const i = list.findIndex(d => d?.manualId === manualId);
+      if (i >= 0) list[i] = { ...list[i], ...doc };
+      else list.push({ ...doc, createdAt: doc.updatedAt });
+      return list;
+    });
+    res.json({ success: true, manualId });
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to save expense: ' + err.message });
+  }
+});
+
+app.delete('/api/expenses/manual/:manualId', (req, res) => {
+  const manualId = String(req.params.manualId || '');
+  if (!/^m_[a-f0-9]{16}$/.test(manualId)) return res.status(400).json({ error: 'Invalid expense id.' });
+  try {
+    patchEncryptedJsonFile(getUserParsedDataPath(req), [], (docs) => (Array.isArray(docs) ? docs : []).filter(d => d?.manualId !== manualId));
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to delete expense: ' + err.message });
+  }
+});
+
 app.get('/api/documents', (req, res) => {
   const jsonPath = getUserParsedDataPath(req);
   const createdInvoicesPath = getUserCreatedInvoicesPath(req);
@@ -4513,7 +3482,7 @@ app.get('/api/documents', (req, res) => {
         const needsBackfill = d.isPaid === undefined || (d.isPaid && !d.paymentTimestamp) || !d.items || d.items.some(item => item.grossUnitPrice === undefined || item.netAmount === null || item.netAmount === undefined);
         if (filePath && fs.existsSync(filePath) && needsBackfill) {
           try {
-            const xmlStr = fs.readFileSync(filePath, 'utf8');
+            const xmlStr = readEncryptedFile(filePath).toString('utf8');
             const ksefRef = d.filename.replace(/^ksef_/, '').replace('.xml', '').replace(/_/g, '-');
             const subjectType = (filePath.includes('sales') || filePath.includes('buyer_invoices')) ? 'Subject1' : 'Subject2';
             const parsed = parseKsefXml(xmlStr, ksefRef, subjectType);
@@ -4813,7 +3782,27 @@ app.post('/api/refresh', (req, res) => {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'acc-parse-'));
   fs.chmodSync(tmpDir, 0o700);
   const tempParsedPath = path.join(tmpDir, 'parsed.json');
-  execFile(pythonExecutable, [scriptPath, invoicesPath, tempParsedPath], (error) => {
+  // Stored PDFs are encrypted at rest: give the parser decrypted copies inside the private temp dir only.
+  const plainInvoicesPath = path.join(tmpDir, path.basename(invoicesPath));
+  const copyDecryptedPdfs = (src, dst) => {
+    if (!fs.existsSync(src)) return;
+    for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
+      const from = path.join(src, entry.name);
+      const to = path.join(dst, entry.name);
+      if (entry.isDirectory()) copyDecryptedPdfs(from, to);
+      else if (entry.isFile() && /\.pdf$/i.test(entry.name)) {
+        fs.mkdirSync(dst, { recursive: true, mode: 0o700 });
+        fs.writeFileSync(to, readEncryptedFile(from), { mode: 0o600 });
+      }
+    }
+  };
+  try {
+    copyDecryptedPdfs(invoicesPath, plainInvoicesPath);
+  } catch (copyErr) {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+    return res.status(500).json({ error: 'Failed to read stored invoices: ' + copyErr.message });
+  }
+  execFile(pythonExecutable, [scriptPath, plainInvoicesPath, tempParsedPath], (error) => {
     try {
       if (error) {
         console.error(`Error executing parser script: ${error.message}`);
@@ -4891,7 +3880,7 @@ function archiveToNipVault(nip, typeFolder, filename, rawXml, env = 'prod') {
   try {
     fs.mkdirSync(vaultDir, { recursive: true });
     const safeName = path.basename(filename);
-    fs.writeFileSync(path.join(vaultDir, safeName), rawXml, 'utf8');
+    writeEncryptedFile(path.join(vaultDir, safeName), rawXml);
   } catch (err) {
     console.warn(`[KSeF NIP Vault] Archive failed for ${maskNip(nip)}:`, err.message);
   }
@@ -4918,7 +3907,7 @@ function hasVerifiedNipVaultGrant(username, settings, cleanNip) {
     try {
       const signedXmlPath = resolveSafePath(path.join(__dirname, '..', 'invoices', 'users'), username, 'ksef_auth_signed.xml');
       if (fs.existsSync(signedXmlPath)) {
-        const xmlText = fs.readFileSync(signedXmlPath, 'utf8');
+        const xmlText = readEncryptedFile(signedXmlPath).toString('utf8');
         if (xmlText.includes(`<Nip>${cleanNip}</Nip>`)) return true;
       }
     } catch {}
@@ -4954,9 +3943,9 @@ function restoreFromNipVault(username, nip, env = 'prod') {
       if (existingRefs.has(ksefRefKey(ref))) continue;
 
       try {
-        const xmlStr = fs.readFileSync(path.join(vaultDir, file), 'utf8');
+        const xmlStr = readEncryptedFile(path.join(vaultDir, file)).toString('utf8');
         const userXmlPath = path.join(userXmlDir, file);
-        if (!fs.existsSync(userXmlPath)) fs.writeFileSync(userXmlPath, xmlStr, 'utf8');
+        if (!fs.existsSync(userXmlPath)) writeEncryptedFile(userXmlPath, xmlStr);
         const parsed = parseKsefXml(xmlStr, ref, subjectType);
         if (parsed) {
           const cleanRecord = { ...parsed };
@@ -4991,7 +3980,7 @@ app.get('/api/ksef/challenge-xml', async (req, res) => {
   const settingsPath = resolveSafePath(__dirname, `settings_${username}.json`);
   const requestedNip = String(req.query.nip || '').replace(/[^0-9]/g, '');
   let userNip = requestedNip;
-  let ksefEnv = process.env.NODE_ENV === 'test' ? String(req.query.env || 'prod').trim() : 'prod';
+  let savedKsefEnv = '';
 
   if (fs.existsSync(settingsPath)) {
     try {
@@ -5009,10 +3998,10 @@ app.get('/api/ksef/challenge-xml', async (req, res) => {
         }
         userNip = savedNip;
       }
-      if (!ksefEnv) ksefEnv = s.ksefEnv || 'prod';
+      savedKsefEnv = s.ksefEnv || '';
     } catch {}
   }
-  if (!['prod', 'test', 'demo'].includes(ksefEnv)) ksefEnv = 'prod';
+  const ksefEnv = resolveKsefEnv(String(req.query.env || '').trim(), savedKsefEnv);
 
   if (!userNip || userNip.length !== 10) {
     return res.status(400).json({ error: 'Valid 10-digit NIP is required to generate KSeF challenge.' });
@@ -5085,9 +4074,7 @@ app.post('/api/ksef/upload-signed', async (req, res) => {
     }
     const nip = signedNip;
 
-    const ksefEnv = process.env.NODE_ENV === 'test' && ['prod', 'test', 'demo'].includes(req.body?.env)
-      ? req.body.env
-      : 'prod';
+    const ksefEnv = resolveKsefEnv(req.body?.env);
 
     // Submit directly to live Ministry of Finance KSeF 2.0 XAdES endpoint & auto-mint permanent encrypted token
     const mfAuth = await authorizeXadesAndMintToken({
@@ -5187,7 +4174,7 @@ app.post('/api/ksef/upload-signed', async (req, res) => {
     }));
 
     const userDir = getUserInvoicesPath(req);
-    fs.writeFileSync(path.join(userDir, 'ksef_auth_signed.xml'), xmlContent, 'utf8');
+    writeEncryptedFile(path.join(userDir, 'ksef_auth_signed.xml'), xmlContent);
 
     const restoredCount = restoreFromNipVault(username, nip, ksefEnv);
     const safeSettings = maskSettingsSecrets(updatedSettings);
@@ -5261,7 +4248,7 @@ app.post('/api/ksef/verify-token', async (req, res) => {
   const token = rawTokenInput === MASKED_SECRET
     ? resolveUserSecret(req, '', 'ksefToken', '')
     : rawTokenInput;
-  const env = process.env.NODE_ENV === 'test' && ['prod', 'test', 'demo'].includes(body.env) ? body.env : 'prod';
+  const env = resolveKsefEnv(body.env);
 
   if (!/^\d{10}$/.test(cleanNip) || !token) {
     return res.status(400).json({ error: 'Valid 10-digit NIP and KSeF token are required.' });
@@ -5400,7 +4387,7 @@ app.post('/api/ksef-sync', async (req, res) => {
   }
 
   // Only restore from shared NIP vault if user holds a server-verified ksefVaultGrant (or verified pre-hotfix XAdES proof) in prod
-  const activeKsefEnv = process.env.NODE_ENV === 'test' ? (settings.ksefEnv || 'prod') : 'prod';
+  const activeKsefEnv = resolveKsefEnv(settings.ksefEnv);
   let vaultRestoredCount = 0;
   if (activeKsefEnv === 'prod' && /^\d{10}$/.test(cleanUserNip) && hasVerifiedNipVaultGrant(username, settings, cleanUserNip)) {
     vaultRestoredCount = restoreFromNipVault(username, cleanUserNip, activeKsefEnv);
@@ -5507,7 +4494,6 @@ app.post('/api/ksef-sync', async (req, res) => {
       dateTo,
       existingRefs: existingKsefRefs,
       env: activeKsefEnv,
-      geminiApiKey: settings.geminiApiKey || process.env.GEMINI_API_KEY,
       syncCosts,
       syncSales,
       onRecordSynced: (record) => {
@@ -5535,7 +4521,7 @@ app.post('/api/ksef-sync', async (req, res) => {
             const ksefDir = path.join(__dirname, 'data', username, 'invoices', typeFolder, 'ksef_xmls');
             fs.mkdirSync(ksefDir, { recursive: true });
             const filename = path.basename(r.filename || `${r.ksef_ref}.xml`);
-            fs.writeFileSync(resolveSafePath(ksefDir, filename), record.rawXml, 'utf8');
+            writeEncryptedFile(resolveSafePath(ksefDir, filename), record.rawXml);
             archiveToNipVault(cleanUserNip, typeFolder, filename, record.rawXml, activeKsefEnv);
           }
 
@@ -5618,7 +4604,7 @@ app.post('/api/ksef-sync', async (req, res) => {
           nip: cleanUserNip, token: ksefToken, refreshToken: ksefRefreshToken, sessionRef: pinv.ksefSessionRef, env: activeKsefEnv
         });
         if (!chk.ksefNumber && !chk.rejected) continue;
-        const qrHost = activeKsefEnv === 'test' ? 'https://qr-test.ksef.mf.gov.pl' : 'https://qr.ksef.mf.gov.pl';
+        const qrHost = getKsefQrHost(activeKsefEnv);
         patchEncryptedJsonFile(createdInvoicesPath, [], (cur) => (Array.isArray(cur) ? cur : []).map((item) => {
           if (item?.invoiceNumber !== pinv.invoiceNumber || item?.ksefStatus !== 'pending_confirmation') return item;
           if (chk.rejected) return { ...item, ksefStatus: 'failed', ksefError: `KSeF rejected invoice (${chk.rejected.code}): ${chk.rejected.description}` };
@@ -6456,71 +5442,6 @@ function isValidPolishNip(nip) {
   }
   return (sum % 11) === parseInt(clean[9], 10);
 }
-// -------------------------------------------------------------
-// AI Expense Auto-Categorization Batch Endpoint (Tier 2 AI Fallback)
-// -------------------------------------------------------------
-app.post('/api/expenses/ai-categorize-batch', async (req, res) => {
-  const username = (req.headers['x-user-username'] || req.query.username || 'default').toLowerCase();
-  const apiKey = resolveUserSecret(req, req.headers['x-gemini-api-key'], 'geminiApiKey', process.env.GEMINI_API_KEY);
-
-  const parsedDataPath = getUserParsedDataPath(req);
-  if (!fs.existsSync(parsedDataPath)) {
-    return res.json({ success: true, updatedCount: 0, expenses: [] });
-  }
-
-  let docs = [];
-  try {
-    docs = readEncryptedJsonForUpdate(parsedDataPath, []) || [];
-  } catch (e) {
-    return res.status(500).json({ error: 'Could not read expense records: ' + e.message });
-  }
-
-  const categoryPatches = new Map();
-  for (const doc of docs) {
-    const isExpense = doc.category === 'Accountant Payment' || (doc.category !== 'Buyer Invoice');
-    const isUnclassified = !doc.expense_category || doc.expense_category === 'Other';
-
-    if (isExpense && isUnclassified) {
-      const detected = await aiCategorizeExpense({
-        vendor: doc.seller,
-        description: doc.description,
-        items: doc.items || [],
-        apiKey
-      });
-
-      if (detected && detected !== 'Other') {
-        const docKey = doc.ksef_ref || doc.filename || `${doc.invoice_num}|${doc.seller_nip || doc.seller || ''}`;
-        categoryPatches.set(docKey, detected);
-      }
-    }
-  }
-
-  let updatedCount = 0;
-  let totalLen = docs.length;
-  if (categoryPatches.size > 0) {
-    try {
-      const nextDocs = patchEncryptedJsonFile(parsedDataPath, [], (latest) => {
-        const arr = Array.isArray(latest) ? [...latest] : [];
-        return arr.map((d) => {
-          const docKey = d.ksef_ref || d.filename || `${d.invoice_num}|${d.seller_nip || d.seller || ''}`;
-          const detected = categoryPatches.get(docKey);
-          if (detected && (!d.expense_category || d.expense_category === 'Other')) {
-            updatedCount++;
-            return { ...d, expense_category: detected, category: detected };
-          }
-          return d;
-        });
-      });
-      totalLen = nextDocs.length;
-    } catch (saveErr) {
-      console.error('Failed to save AI categorized expenses:', saveErr);
-      return res.status(500).json({ error: 'Failed to persist categorized expenses.' });
-    }
-  }
-
-  res.json({ success: true, updatedCount, totalExpenses: totalLen });
-});
-
 /**
  * Automatically categorizes unclassified expenses in a parsed_data JSON file in the background.
  */
@@ -6785,41 +5706,6 @@ app.get('/api/eureka/interpretation/:id', async (req, res) => {
   }
 });
 
-app.post('/api/eureka/ask', async (req, res) => {
-  try {
-    const body = req.body && typeof req.body === 'object' ? req.body : {};
-    const q = String(body.question || '').trim().slice(0, 300);
-    if (!q) return res.status(400).json({ error: 'Question is required' });
-    const lang = body.lang === 'en' ? 'en' : 'pl';
-    const allowedSchemes = new Set(['ryczalt', 'flat', 'scale']);
-    const taxScheme = allowedSchemes.has(body.taxScheme) ? body.taxScheme : 'ryczalt';
-
-    const searchResult = await searchEureka({ query: q, page: 0, pageSize: 5 });
-    const citationsText = searchResult.items.map((it, idx) =>
-      `[${idx + 1}] Sygnatura: ${it.signature || 'N/A'} | Data: ${it.issueDate || 'N/A'} | Teza: ${it.thesis}`
-    ).join('\n');
-
-    const prompt = lang === 'en'
-      ? `You are a Polish JDG tax assistant. Answer the user's question (${taxScheme} tax regime) based ONLY on the official KIS interpretations from MF EUREKA below. Cite exact signatures (e.g. [0112-KDIL3...]). Respond in strict JSON: {"summary":"...","keyTakeaways":["..."]}.\n\nQuestion: ${q}\n\nEUREKA KIS hits:\n${citationsText || 'No direct hits found.'}`
-      : `Jesteś asystentem podatkowym JDG w Polsce (forma opodatkowania: ${taxScheme}). Odpowiedz na pytanie wyłącznie na podstawie poniższych interpretacji KIS z systemu EUREKA MF, podając dokładne sygnatury. Odpowiedz w ścisłym JSON: {"summary":"...","keyTakeaways":["..."]}.\n\nPytanie: ${q}\n\nWyniki EUREKA KIS:\n${citationsText || 'Brak bezpośrednich wyników.'}`;
-
-    let answer = null;
-    let aiError = null;
-    try {
-      answer = await callAiJson({
-        prompt,
-        geminiApiKey: process.env.GEMINI_API_KEY || '',
-        temperature: 0.2
-      });
-    } catch (aiErr) {
-      aiError = aiErr.message || 'AI synthesis unavailable';
-    }
-
-    res.json({ answer, aiError, ...searchResult });
-  } catch (err) {
-    res.status(502).json({ error: err.message || 'EUREKA AI synthesis failed' });
-  }
-});
 
 const zusEzlaLimiter = createRateLimiter({ windowMs: 15 * 60 * 1000, max: 30 });
 const ezlaUpload = multer({
@@ -7056,6 +5942,15 @@ app.use((err, req, res, _next) => {
 if (process.env.NODE_ENV !== 'test') {
   migratePlaintextVaultFiles();
   setStrictEncryptedReads(true);
+  // Encrypt any invoice XML/PDF, UPO or upload still stored as plain bytes (idempotent; new files are written encrypted).
+  for (const root of [path.join(__dirname, 'data'), path.resolve(__dirname, '..', 'invoices')]) {
+    try {
+      const n = encryptPlainFilesUnder(root);
+      if (n) console.log(`[vault] Encrypted ${n} stored document file(s) under ${path.basename(root)}/`);
+    } catch (err) {
+      console.error('[vault] Document file encryption failed:', err?.message || err);
+    }
+  }
   try { resetDemoAccountIfStale(__dirname); } catch (err) { console.error('[demo] reset failed:', err?.message || err); }
 
   // Non-reentrant background tax & cyclic invoice scheduler (P2-19)
@@ -7079,7 +5974,9 @@ if (process.env.NODE_ENV !== 'test') {
   setTimeout(runSchedulerSafely, 60 * 1000).unref();
   setInterval(runSchedulerSafely, SCHEDULER_INTERVAL_MS).unref();
 
-  app.listen(port, () => {
-    console.log('Backend server running at http://localhost:3001');
+  // Loopback only: nginx is the single public entry point (rate limits, TLS, real client IP).
+  const host = process.env.BIND_HOST || '127.0.0.1';
+  app.listen(port, host, () => {
+    console.log(`Backend server running at http://${host}:${port}`);
   });
 }

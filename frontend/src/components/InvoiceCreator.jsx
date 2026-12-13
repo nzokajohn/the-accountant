@@ -1115,6 +1115,12 @@ ${settings?.companyName || 'Your Company'}`;
       return;
     }
 
+    // Art. 106e ust. 1 pkt 1 VAT: issue date is mandatory; without it the invoice drops out of JPK and PIT periods.
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(issueDate || '')) || !/^\d{4}-\d{2}-\d{2}$/.test(String(saleDate || issueDate || ''))) {
+      toast.error(lang === 'pl' ? 'Podaj datę wystawienia i datę sprzedaży.' : 'Issue date and sale date are required.');
+      return;
+    }
+
     if (!buyerName) {
       toast.error(lang === 'pl' ? 'Nazwa nabywcy jest wymagana.' : 'Buyer Name is required.');
       return;

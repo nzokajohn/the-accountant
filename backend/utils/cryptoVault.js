@@ -188,3 +188,86 @@ export function getSystemSecret(secretName, vaultFilePath) {
     return envVal;
   }
 }
+
+// ─── Encrypted binary files (invoice XML/PDF, UPO, uploads) ───────────────────
+// Layout: "TAENCF1" magic | 12-byte IV | 16-byte GCM tag | ciphertext. AES-256-GCM, same key as the JSON vault.
+const FILE_MAGIC = Buffer.from('TAENCF1');
+
+export function isEncryptedFileBuffer(buf) {
+  return Buffer.isBuffer(buf) && buf.length >= FILE_MAGIC.length + 28 && buf.subarray(0, FILE_MAGIC.length).equals(FILE_MAGIC);
+}
+
+export function encryptBuffer(data, key = getEncryptionKey()) {
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv(ALGORITHM, key, iv);
+  const ct = Buffer.concat([cipher.update(Buffer.isBuffer(data) ? data : Buffer.from(String(data), 'utf8')), cipher.final()]);
+  return Buffer.concat([FILE_MAGIC, iv, cipher.getAuthTag(), ct]);
+}
+
+export function decryptBuffer(buf, key = getEncryptionKey()) {
+  if (!isEncryptedFileBuffer(buf)) return buf; // legacy plaintext file (encrypted by the boot migration)
+  const o = FILE_MAGIC.length;
+  try {
+    const decipher = crypto.createDecipheriv(ALGORITHM, key, buf.subarray(o, o + 12));
+    decipher.setAuthTag(buf.subarray(o + 12, o + 28));
+    return Buffer.concat([decipher.update(buf.subarray(o + 28)), decipher.final()]);
+  } catch {
+    throw makeVaultError('Encrypted file failed integrity check.');
+  }
+}
+
+/** Atomically writes `data` (Buffer or string) encrypted, mode 0600. */
+export function writeEncryptedFile(filePath, data, key = getEncryptionKey()) {
+  const dir = path.dirname(filePath);
+  fs.mkdirSync(dir, { recursive: true });
+  const tmpPath = path.join(dir, `.vault.${process.pid}.${Date.now()}.${crypto.randomBytes(4).toString('hex')}.tmp`);
+  const fd = fs.openSync(tmpPath, 'w', 0o600);
+  try {
+    fs.writeFileSync(fd, encryptBuffer(data, key));
+    fs.fsyncSync(fd);
+  } finally {
+    fs.closeSync(fd);
+  }
+  fs.renameSync(tmpPath, filePath);
+}
+
+/** Reads a file written by writeEncryptedFile (or a legacy plaintext one) and returns the plain Buffer. */
+export function readEncryptedFile(filePath, key = getEncryptionKey()) {
+  return decryptBuffer(fs.readFileSync(filePath), key);
+}
+
+/**
+ * Encrypts every plaintext file under `rootDir` whose name matches `pattern` (idempotent), mode 0600.
+ * Returns the number of files converted.
+ */
+export function encryptPlainFilesUnder(rootDir, pattern = /\.(xml|pdf|png|jpe?g|webp|heic|txt|zip)$/i, key = getEncryptionKey()) {
+  if (!fs.existsSync(rootDir)) return 0;
+  let count = 0;
+  for (const entry of fs.readdirSync(rootDir, { withFileTypes: true })) {
+    const full = path.join(rootDir, entry.name);
+    if (entry.isSymbolicLink()) continue;
+    if (entry.isDirectory()) { count += encryptPlainFilesUnder(full, pattern, key); continue; }
+    if (!entry.isFile() || !pattern.test(entry.name)) continue;
+    const buf = fs.readFileSync(full);
+    if (isEncryptedFileBuffer(buf)) continue;
+    writeEncryptedFile(full, buf, key);
+    count++;
+  }
+  return count;
+}
+
+const SAFE_DOWNLOAD_TYPES = { '.pdf': 'application/pdf', '.xml': 'application/xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp' };
+
+/**
+ * Sends a stored (encrypted) file to the browser as a download, never rendered inline:
+ * a fixed safe content type, `attachment` disposition and a sandbox CSP, so a user-uploaded
+ * .html/.js/.svg can never run as this site.
+ */
+export function sendStoredFileAsAttachment(res, filePath, downloadName = path.basename(filePath)) {
+  const type = SAFE_DOWNLOAD_TYPES[path.extname(filePath).toLowerCase()] || 'application/octet-stream';
+  res.setHeader('Content-Type', type);
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Content-Security-Policy', 'sandbox');
+  res.attachment(downloadName);
+  return res.send(readEncryptedFile(filePath));
+}

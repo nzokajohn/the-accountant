@@ -176,11 +176,14 @@ test('two-step termination and CEIDG auto-handoff match by NIP, email, or Polish
     assert.equal(autoReq2.id, autoReq.id);
     assert.equal(listIncomingRequestsForAccountant(tmpDir, 'acc_b').length, 1);
 
-    // 7. Accountant B accepts -> JDG1 appears in B's active roster (ceidgVerified only true on NIP match)
-    const newLink = acceptIncomingRequestByAccountant(tmpDir, {
+    // 7. Accountant B accepts -> only an invitation; no access until JDG1 approves it
+    const pending = acceptIncomingRequestByAccountant(tmpDir, {
       requestId: autoReq.id,
       accountantUsername: 'acc_b'
     });
+    assert.equal(pending.status, 'pending_client_approval');
+    assert.equal(listActiveClientsForAccountant(tmpDir, 'acc_b').length, 0);
+    const newLink = acceptClientInvite(tmpDir, { token: pending.inviteToken, clientUsername: pending.clientUsername });
     assert.equal(newLink.accountantUsername, 'acc_b');
     assert.equal(newLink.ceidgVerified, false);
     assert.equal(listActiveClientsForAccountant(tmpDir, 'acc_b').length, 1);
@@ -432,7 +435,18 @@ test('HTTP E2E: strict isolation across 3 JDGs & 2 Accountants, live data sharin
       user: 'acc_two'
     });
     assert.equal(acceptTwo.status, 200);
-    assert.equal(acceptTwo.json.linked.accountantUsername, 'acc_two');
+    assert.equal(acceptTwo.json.linked.status, 'pending_client_approval');
+
+    // No access until jdg_alpha approves the invitation in their own account
+    const wsTwoBefore = await apiJson(baseUrl, '/api/accountant/clients/jdg_alpha/workspace', { user: 'acc_two' });
+    assert.equal(wsTwoBefore.status, 403);
+    const approve = await apiJson(baseUrl, '/api/client/accountant/accept', {
+      method: 'POST',
+      user: 'jdg_alpha',
+      body: { token: acceptTwo.json.linked.inviteToken }
+    });
+    assert.equal(approve.status, 200);
+    assert.equal(approve.json.linked.accountantUsername, 'acc_two');
 
     const wsTwo = await apiJson(baseUrl, '/api/accountant/clients/jdg_alpha/workspace', { user: 'acc_two' });
     assert.equal(wsTwo.status, 200);

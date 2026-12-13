@@ -3,7 +3,7 @@ import path from 'path';
 import crypto from 'crypto';
 import nodemailer from 'nodemailer';
 import { requireRole, sanitizeUsername, resolveSafePath } from '../middleware/security.js';
-import { readEncryptedJsonFile, patchEncryptedJsonFile } from '../utils/cryptoVault.js';
+import { readEncryptedJsonFile, patchEncryptedJsonFile, writeEncryptedFile, sendStoredFileAsAttachment } from '../utils/cryptoVault.js';
 import { getCanonicalPaymentKey } from '../utils/paymentKeys.js';
 import { resolvePinnedSmtpConfig } from '../utils/smtpSafe.js';
 import { sendPlatformEmail } from '../utils/emailProvider.js';
@@ -342,6 +342,9 @@ export function registerAccountantRoutes(app, {
           logger.warn('Office SMTP failed for client removal email, trying platform mailer', { error: smtpErr.message });
         }
       }
+      // Off-app (managed) clients have an address the office typed itself: never send those through
+      // the platform mailer, or any free office account could mail anyone from our domain.
+      if (!linked) return false;
       const result = await sendPlatformEmail({ to: toEmail, ...tpl, ...(replyTo ? { replyTo } : {}) });
       return Boolean(result?.delivered);
     } catch (err) {
@@ -963,7 +966,7 @@ export function registerAccountantRoutes(app, {
       const upoDir = resolveSafePath(invoicesBaseDir, 'users', client, 'filings_upo');
       if (!fs.existsSync(upoDir)) fs.mkdirSync(upoDir, { recursive: true });
       const target = resolveSafePath(upoDir, rawName);
-      fs.writeFileSync(target, buf);
+      writeEncryptedFile(target, buf);
       res.json({ success: true, filename: rawName, upoFiles: listClientUpoFiles(invoicesBaseDir, client) });
     } catch (err) {
       res.status(err?.status || 500).json({ error: err.message || 'Failed to upload UPO.' });
@@ -1023,7 +1026,7 @@ export function registerAccountantRoutes(app, {
         }
       }
       if (!target) return res.status(404).json({ error: 'Document not found.' });
-      res.sendFile(target);
+      sendStoredFileAsAttachment(res, target);
     } catch (err) {
       res.status(err?.status || 400).json({ error: err.message || 'Failed to retrieve document.' });
     }

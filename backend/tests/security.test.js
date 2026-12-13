@@ -223,6 +223,21 @@ describe('API auth, IDOR, and secret masking', () => {
     assert.ok(headerSet['Retry-After']);
   });
 
+  it('brute-force lock follows the account when the attacker types its e-mail instead', async () => {
+    const { createBruteForceGuard } = await import('../middleware/security.js');
+    const guard = createBruteForceGuard({ maxFailures: 3, windowMs: 60000, blockMs: 60000 });
+    // 6 failures (account limit = 2x) typed as e-mails from rotating IPs, all resolving to "victim"
+    for (let i = 0; i < 6; i++) guard.recordFailure({ ip: `203.0.113.${i}`, body: { username: 'victim@example.com' } }, 'victim');
+    let status = 0;
+    const res = { setHeader() {}, status: (s) => { status = s; return { json() {} }; } };
+    const fresh = { ip: '198.51.100.7', body: { username: 'victim@example.com' } };
+    let passed = false;
+    guard.middleware(fresh, res, () => { passed = true; });
+    assert.equal(passed, true); // typed identifier alone is not locked...
+    assert.equal(guard.rejectIfAccountLocked(fresh, res, 'victim'), true); // ...but the resolved account is
+    assert.equal(status, 429);
+  });
+
   it('blocks live hacker attacks: cross-account 2FA body IDOR, path traversal, passwordless 2FA disable, and login brute-force', async () => {
     const attUser = `hacker_${Date.now()}`;
     const vicUser = `victim_${Date.now()}`;
@@ -382,10 +397,16 @@ describe('API auth, IDOR, and secret masking', () => {
     });
     assert.equal(fbRes.status, 200);
 
-    // Clean up test user via GDPR delete endpoint
-    const delRes = await fetch(`${baseUrl}/api/users/me`, {
+    // GDPR delete needs the password, not just the session
+    const delNoPass = await fetch(`${baseUrl}/api/users/me`, {
       method: 'DELETE',
       headers: { Cookie: cookieHeader }
+    });
+    assert.equal(delNoPass.status, 401);
+    const delRes = await fetch(`${baseUrl}/api/users/me`, {
+      method: 'DELETE',
+      headers: { Cookie: cookieHeader, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: 'SaveInvoicePass1!' })
     });
     assert.equal(delRes.status, 200);
   });

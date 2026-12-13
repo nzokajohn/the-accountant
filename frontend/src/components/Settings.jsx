@@ -296,6 +296,8 @@ export default function Settings({
     defaultEmailInvoiceToContractor: true,
     invoiceTemplate: 'modern_blue' // 'modern_blue' | 'minimal_slate' | 'classic_tabular' | 'executive_dark'
   });
+  // Form defaults, so a field the server never stores (e.g. ksefEnv) is not mistaken for an unsaved edit.
+  const formDefaultsRef = useRef(formData);
 
   const [validationErrors, setValidationErrors] = useState({});
   const [newBankEntry, setNewBankEntry] = useState({
@@ -326,6 +328,7 @@ export default function Settings({
   const [showVatRModal, setShowVatRModal] = useState(false);
   const [showDeleteAccountModal, setShowDeleteAccountModal] = useState(false);
   const [deleteConfirmText, setDeleteConfirmText] = useState('');
+  const [deletePassword, setDeletePassword] = useState('');
 
 
   const [saveSuccess, setSaveSuccess] = useState(false);
@@ -896,7 +899,8 @@ export default function Settings({
     const isDirty = Object.keys(formData).some(key => {
       const original = settings ? settings[key] : undefined;
       const current = formData[key];
-      if (original === undefined && (current === '' || current === false || current === null)) {
+      if (original === undefined && (current === '' || current === false || current === null
+        || JSON.stringify(current) === JSON.stringify(formDefaultsRef.current[key]))) {
         return false;
       }
       return JSON.stringify(original) !== JSON.stringify(current);
@@ -1181,7 +1185,8 @@ export default function Settings({
     try {
       const res = await fetch(`${API_BASE_URL}/api/users/me`, {
         method: 'DELETE',
-        headers: { 'x-user-username': targetUsername }
+        headers: { 'x-user-username': targetUsername, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: deletePassword })
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
@@ -5966,6 +5971,17 @@ export default function Settings({
                 autoFocus
                 value={deleteConfirmText}
                 onChange={e => setDeleteConfirmText(e.target.value)}
+                required
+              />
+              <input
+                type="password"
+                placeholder={isPl ? 'Hasło do konta' : 'Account password'}
+                aria-label={isPl ? 'Hasło do konta' : 'Account password'}
+                className="form-input"
+                autoComplete="current-password"
+                style={{ marginTop: '0.6rem' }}
+                value={deletePassword}
+                onChange={e => setDeletePassword(e.target.value)}
                 required
               />
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', marginTop: '1.25rem' }}>

@@ -4,7 +4,7 @@ const maskId = (val, prefix = 'user') => `${prefix}#${crypto.createHash('sha256'
 import path from 'path';
 import { fileURLToPath } from 'url';
 import nodemailer from 'nodemailer';
-import { readEncryptedJsonFile, patchEncryptedJsonFile } from './utils/cryptoVault.js';
+import { readEncryptedJsonFile, patchEncryptedJsonFile, writeEncryptedFile } from './utils/cryptoVault.js';
 import { isObligationSettled, getShiftedStatutoryDeadlineYmd, getWarsawDateParts } from './utils/taxBaseline.js';
 import { resolvePinnedSmtpConfig } from './utils/smtpSafe.js';
 import {
@@ -407,7 +407,7 @@ function getEmailTheme(templateType = 'modern_blue') {
 }
 
 function buildEmailSignature({ t }) {
-  const appUrl = String(process.env.APP_PUBLIC_URL || 'http://localhost:5173').trim().replace(/\/+$/, '');
+  const appUrl = String(process.env.APP_PUBLIC_URL || 'https://your-domain.example').trim().replace(/\/+$/, '');
   const displayUrl = appUrl.replace(/^https?:\/\//i, '');
   return `<div style="padding: 20px 28px; border-top: 1px solid ${t.borderColor}; font-size: 13px; color: ${t.mutedColor}; line-height: 1.65;">
       Best Regards,<br/>
@@ -1019,7 +1019,7 @@ export async function checkCyclicInvoicesForUser(username) {
             const ksefDir = path.join(invoicesPath, 'sales', 'ksef_xmls');
             fs.mkdirSync(ksefDir, { recursive: true });
             const xmlFilename = `${newInvoiceNumber.replace(/\//g, '_')}_ksef.xml`;
-            fs.writeFileSync(path.join(ksefDir, xmlFilename), xmlContent, 'utf8');
+            writeEncryptedFile(path.join(ksefDir, xmlFilename), xmlContent);
 
             const hasLiveKsefCreds = Boolean(
               settings?.nip &&

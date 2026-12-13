@@ -206,10 +206,11 @@ const DEMO_ALLOWED_WRITES = new Set(['POST /api/eureka/search']);
 
 /** Read-only guard for the demo workspace. Returns true when the request must be refused. */
 // Reads that call government registries or KSeF on our keys and quotas (Biała Lista allows ~100 searches a day).
-const DEMO_BLOCKED_READS = /^\/api\/(gus-lookup|registry\/|whitelist\/|vies\/|ksef\/|admin\/|account\/export-bundle)/;
+// Case-insensitive: Express routes match /api/GUS-lookup the same as /api/gus-lookup.
+const DEMO_BLOCKED_READS = /^\/api\/(gus-lookup|registry\/|whitelist\/|vies\/|ksef\/|admin\/|account\/export-bundle)/i;
 
 export function isBlockedDemoRequest(method, apiPath) {
   const m = String(method).toUpperCase();
   if (m === 'GET' || m === 'HEAD' || m === 'OPTIONS') return DEMO_BLOCKED_READS.test(apiPath);
-  return !DEMO_ALLOWED_WRITES.has(`${m} ${apiPath}`);
+  return !DEMO_ALLOWED_WRITES.has(`${m} ${String(apiPath).toLowerCase()}`);
 }

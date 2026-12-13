@@ -173,7 +173,7 @@ export default function TaxOptimizer({ settings, invoices = [], expenses = [], o
       />
 
       {subTab === 'kis' ? (
-        <EurekaKisPanel lang={lang} settings={settings} />
+        <EurekaKisPanel lang={lang} />
       ) : subTab === 'wealth' ? (() => {
         const activeScheme = settings?.taxScheme || 'ryczalt';
         const activeRes = results.find(r =>
@@ -191,7 +191,8 @@ export default function TaxOptimizer({ settings, invoices = [], expenses = [], o
           ryczaltRate: Number(settings?.ryczaltRate) || 0.085,
           annualTaxableIncome: Math.max(0, simRevenue - simExpenses),
           reinvestIkzeRefund: reinvestRefund,
-          hasJdg: isNonAgriculturalIkze
+          hasJdg: isNonAgriculturalIkze,
+          annualPitDue: activeRes ? activeRes.tax : null
         });
 
         const ikzeEnabled = Boolean(settings?.ikzeEnabled);

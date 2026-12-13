@@ -1,4 +1,4 @@
-// Shared online AI helper: tries configured APIs (Gemini -> Groq -> OpenRouter) then keyless Pollinations fallback.
+// Shared online AI helper: tries only providers configured with a key (Gemini -> Groq -> OpenRouter). No keyless third-party fallback.
 
 export const parseAiJsonText = (rawText) => {
   const cleaned = String(rawText || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
@@ -15,9 +15,9 @@ export async function callAiJson({ prompt, geminiApiKey = '', inlineData = null,
       if (inlineData) parts.push({ inlineData });
       const generationConfig = { responseMimeType: 'application/json' };
       if (temperature !== undefined) generationConfig.temperature = temperature;
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiApiKey}`, {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': geminiApiKey },
         body: JSON.stringify({ contents: [{ parts }], generationConfig })
       });
       if (res.ok) {
@@ -79,33 +79,6 @@ export async function callAiJson({ prompt, geminiApiKey = '', inlineData = null,
       errors.push(`OpenRouter ${res.status}`);
     } catch (err) {
       errors.push(`OpenRouter: ${err.message}`);
-    }
-  }
-
-  // 4. Pollinations free keyless online fallback (text & image OCR, Docker-ready)
-  if (!inlineData || inlineData.mimeType?.startsWith('image/')) {
-    try {
-      const content = inlineData
-        ? [{ type: 'text', text: prompt }, { type: 'image_url', image_url: { url: `data:${inlineData.mimeType};base64,${inlineData.data}` } }]
-        : prompt;
-      const res = await fetch('https://text.pollinations.ai/openai', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          model: 'openai',
-          messages: [{ role: 'user', content }],
-          response_format: { type: 'json_object' },
-          ...(temperature !== undefined ? { temperature } : {})
-        })
-      });
-      if (res.ok) {
-        const data = await res.json();
-        const text = data.choices?.[0]?.message?.content;
-        if (text) return parseAiJsonText(text);
-      }
-      errors.push(`Pollinations ${res.status}`);
-    } catch (err) {
-      errors.push(`Pollinations: ${err.message}`);
     }
   }
 

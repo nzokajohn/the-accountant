@@ -46,6 +46,16 @@ const DEFAULT_INVOICE_UI_PREFS = {
   showFiltersPanel: false
 };
 
+// Balance in the invoice's own currency (the column shows that currency), net of partial payments.
+const getRemainingToPay = (inv) => {
+  if (inv.isPaid) return 0;
+  const gross = Number(inv.summary?.gross ?? inv.summaryPln?.gross ?? 0) || 0;
+  const paid = Array.isArray(inv.payments) && inv.payments.length
+    ? inv.payments.reduce((sum, p) => sum + (Number(p.amount) || 0), 0)
+    : (Number(inv.paidAmount) || 0);
+  return Math.max(0, Math.round((gross - paid) * 100) / 100);
+};
+
 export default function InvoiceList({ 
   invoices = [], 
   recipientLang = null, // (inv) => 'pl' | 'en' | null — null keeps the bilingual PL/EN emails
@@ -470,8 +480,8 @@ export default function InvoiceList({
         comparison = normalizeDateToYmd(a.dueDate || a.issueDate || '').localeCompare(normalizeDateToYmd(b.dueDate || b.issueDate || ''));
         break;
       case 'remainingToPay':
-        const remA = a.isPaid ? 0 : (a.summaryPln?.gross || a.summary?.gross || 0);
-        const remB = b.isPaid ? 0 : (b.summaryPln?.gross || b.summary?.gross || 0);
+        const remA = getRemainingToPay(a);
+        const remB = getRemainingToPay(b);
         comparison = remA - remB;
         break;
       case 'payment':
@@ -896,7 +906,7 @@ export default function InvoiceList({
         inv.isPaid || 
         inv.paymentStatus === 'paid' || 
         inv.status === 'paid' ||
-        (inv.paidAmount && Number(inv.paidAmount) >= (inv.summaryPln?.gross || inv.summary?.gross || 0)) ||
+        (inv.paidAmount && Number(inv.paidAmount) >= (inv.summary?.gross || inv.summaryPln?.gross || 0)) ||
         (inv.paymentDate && String(inv.paymentDate).trim() !== '')
       );
 
@@ -912,7 +922,8 @@ export default function InvoiceList({
           isPaid: true,
           paymentDate: `${y}-${m}-${d}`,
           paymentTimestamp: timestamp,
-          paidAmount: inv.summaryPln?.gross || inv.summary?.gross || 0,
+          // Paid amount is kept in the invoice currency (same unit as the payment dialog).
+          paidAmount: inv.summary?.gross || inv.summaryPln?.gross || 0,
           paymentSource: 'manual',
           history: [
             ...(inv.history || []),
@@ -924,7 +935,18 @@ export default function InvoiceList({
       } else {
         // Mark as unpaid
         if (isAlreadyPaid) {
-          onTogglePayment?.(invoiceNumber);
+          onUpdateInvoice?.({
+            ...inv,
+            isPaid: false,
+            paymentDate: null,
+            paymentTimestamp: null,
+            paidAmount: 0,
+            payments: [],
+            history: [
+              ...(inv.history || []),
+              { action: `Marked as unpaid: ${timestamp}`, date: new Date().toLocaleString() }
+            ]
+          });
           updatedCount++;
         } else {
           skippedCount++;
@@ -2009,7 +2031,7 @@ export default function InvoiceList({
                   const todayYmd = getWarsawDateParts(new Date()).ymd;
                   const isOverdue = !inv.isPaid && dueDateYmd && dueDateYmd < todayYmd;
                   
-                  const remainingAmount = inv.isPaid ? 0 : (inv.summaryPln?.gross || inv.summary?.gross || 0);
+                  const remainingAmount = getRemainingToPay(inv);
 
                   return (
                     <tr key={inv.invoiceNumber || index}>
@@ -3156,7 +3178,7 @@ export default function InvoiceList({
                       </div>
                       <div>
                         <span style={{ color: '#64748b' }}>{lang === 'pl' ? 'Data kursu:' : 'Rate Date:'} </span>
-                        <strong>{formatDate(previewModalInvoice.exchangeRateDate || previewModalInvoice.saleDate || previewModalInvoice.issueDate)}</strong>
+                        <strong>{formatDate(previewModalInvoice.exchangeRateDate || previewModalInvoice.exchangeDate || previewModalInvoice.saleDate || previewModalInvoice.issueDate)}</strong>
                       </div>
                       <div style={{ color: '#1d4ed8', fontWeight: 700, fontSize: '0.92rem', marginTop: '0.2rem', paddingTop: '0.3rem', borderTop: '1px dashed #bfdbfe' }}>
                         1 {previewModalInvoice.currency} = {Number(previewModalInvoice.exchangeRate || (previewModalInvoice.summaryPln?.gross && previewModalInvoice.summary?.gross ? (previewModalInvoice.summaryPln.gross / previewModalInvoice.summary.gross) : 1)).toFixed(4)} PLN

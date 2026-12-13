@@ -71,7 +71,11 @@ export async function sendPlatformEmail({
       secure: String(process.env.PLATFORM_SMTP_SECURE || 'false').toLowerCase() === 'true',
       auth: process.env.PLATFORM_SMTP_USER
         ? { user: process.env.PLATFORM_SMTP_USER, pass: process.env.PLATFORM_SMTP_PASS || '' }
-        : undefined
+        : undefined,
+      requireTLS: String(process.env.PLATFORM_SMTP_SECURE || 'false').toLowerCase() !== 'true',
+      tls: { minVersion: 'TLSv1.2' },
+      disableFileAccess: true,
+      disableUrlAccess: true
     });
     const info = await transporter.sendMail({
       from,

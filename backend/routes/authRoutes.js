@@ -19,7 +19,7 @@ function getPublicBaseUrl() {
     .split(',')
     .map(s => s.trim().replace(/\/$/, ''))
     .find(s => /^https?:\/\//i.test(s));
-  return allowed || 'http://localhost:5173';
+  return allowed || 'https://your-domain.example';
 }
 
 export async function dispatchVerificationEmail({ baseDir, req, username, email, lang = 'en' }) {
@@ -88,6 +88,8 @@ export function registerAuthRoutes(app, { baseDir, loadUsers, patchUsers, authLi
   });
 
   // POST /api/auth/resend-verification — Authenticated resend
+  // ponytail: in-memory per-account daily cap (resets on restart); enough to stop one account mailing strangers in bulk.
+  const resendCounts = new Map();
   app.post('/api/auth/resend-verification', authLimiter, async (req, res) => {
     try {
       const username = req.authUser;
@@ -102,6 +104,14 @@ export function registerAuthRoutes(app, { baseDir, loadUsers, patchUsers, authLi
       if (user.emailVerified === true && String(user.email || '').trim().toLowerCase() === targetEmail) {
         return res.json({ success: true, alreadyVerified: true });
       }
+
+      const dayKey = `${username}|${new Date().toISOString().slice(0, 10)}`;
+      const sentToday = resendCounts.get(dayKey) || 0;
+      if (sentToday >= 5) {
+        return res.status(429).json({ error: 'Too many verification emails today. Try again tomorrow.' });
+      }
+      if (resendCounts.size > 5000) resendCounts.clear();
+      resendCounts.set(dayKey, sentToday + 1);
 
       const lang = req.body?.language === 'pl' ? 'pl' : 'en';
       await dispatchVerificationEmail({ baseDir, req, username, email: targetEmail, lang });

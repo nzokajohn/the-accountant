@@ -13,7 +13,6 @@ import crypto from 'crypto';
 import https from 'https';
 import zlib from 'zlib';
 import { XMLParser } from 'fast-xml-parser';
-import { callAiJson } from './aiClient.js';
 import { fetchNbpRateBeforeDate } from '../frontend/src/utils/nbpRates.js';
 
 const KSEF_BASE_PATH = '/v2';
@@ -26,6 +25,21 @@ export function getKsefHostname(env = 'prod') {
   if (env === 'test') return KSEF_HOSTNAME_TEST;
   if (env === 'demo') return KSEF_HOSTNAME_DEMO;
   return KSEF_HOSTNAME_PROD;
+}
+
+/**
+ * The one rule for which KSeF environment a request uses.
+ * Production always talks to the real KSeF. Elsewhere the first valid candidate wins
+ * (an explicit request value, then the environment saved with the user's KSeF connection).
+ */
+export function resolveKsefEnv(...candidates) {
+  if (process.env.NODE_ENV === 'production') return 'prod';
+  return candidates.find(c => c === 'prod' || c === 'test' || c === 'demo') || 'prod';
+}
+
+export function getKsefQrHost(env = 'prod') {
+  const e = resolveKsefEnv(env);
+  return e === 'prod' ? 'https://qr.ksef.mf.gov.pl' : `https://qr-${e}.ksef.mf.gov.pl`;
 }
 
 export function setKsefEnvironment(env = 'prod') {
@@ -1270,7 +1284,7 @@ export async function verifyKsefTokenOwnership({ nip, token, env = 'prod' }) {
   return { verified: true, nip: cleanNip, limits };
 }
 
-async function processSyncedXml({ xml, ref, subjectType, geminiApiKey, results, onRecordSynced }) {
+async function processSyncedXml({ xml, ref, subjectType, results, onRecordSynced }) {
   const record = parseKsefXml(xml, ref, subjectType);
   if (!record) {
     // Unparseable FA XML: keep the window open so it is retried rather than silently dropped.
@@ -1308,18 +1322,13 @@ async function processSyncedXml({ xml, ref, subjectType, geminiApiKey, results, 
 
   if (subjectType === 'Subject2' && record.expense_category === 'Other') {
     try {
-      const aiCat = await aiCategorizeExpense({
-        vendor: record.seller,
-        description: record.description,
-        items: record.items,
-        apiKey: geminiApiKey
-      });
-      if (aiCat && aiCat !== 'Other') {
-        record.expense_category = aiCat;
-        record.category = aiCat;
+      const cat = categorizeExpense({ vendor: record.seller, description: record.description, items: record.items });
+      if (cat !== 'Other') {
+        record.expense_category = cat;
+        record.category = cat;
       }
     } catch (catErr) {
-      console.warn(`[KSeF] AI categorization skipped for ${ref}:`, catErr.message);
+      console.warn(`[KSeF] Categorization skipped for ${ref}:`, catErr.message);
     }
   }
   const fullRecord = { ...record, rawXml: xml };
@@ -1329,7 +1338,7 @@ async function processSyncedXml({ xml, ref, subjectType, geminiApiKey, results, 
   }
 }
 
-export async function syncKsefInvoices({ nip, token, refreshToken, dateFrom, dateTo, existingRefs = [], onRecordSynced, env = 'prod', geminiApiKey, syncCosts = true, syncSales = true }) {
+export async function syncKsefInvoices({ nip, token, refreshToken, dateFrom, dateTo, existingRefs = [], onRecordSynced, env = 'prod', syncCosts = true, syncSales = true }) {
   const cleanNip = String(nip || '').replace(/\D/g, '');
   const nipLabel = cleanNip ? `nip#${crypto.createHash('sha256').update(cleanNip).digest('hex').slice(0, 8)}` : 'nip#none';
   console.log(`[KSeF] Syncing ${nipLabel} (${getKsefHostname(env)}) | ${dateFrom} → ${dateTo} | Sales: ${syncSales}, Costs: ${syncCosts}`);
@@ -1387,7 +1396,7 @@ export async function syncKsefInvoices({ nip, token, refreshToken, dateFrom, dat
             const ref = refMatch ? refMatch[1] : entry.filename.replace(/\.xml$/i, '');
             if (existingSet.has(ref)) continue;
             existingSet.add(ref);
-            await processSyncedXml({ xml: entry.xml, ref, subjectType, geminiApiKey, results, onRecordSynced });
+            await processSyncedXml({ xml: entry.xml, ref, subjectType, results, onRecordSynced });
           }
         } catch (bulkErr) {
           console.warn(`[KSeF] Bulk export unavailable (${bulkErr.message}). Falling back to rate-limited single-XML queue.`);
@@ -1402,7 +1411,7 @@ export async function syncKsefInvoices({ nip, token, refreshToken, dateFrom, dat
           try {
             const xml = await downloadInvoiceXml(sessionToken, ref, env);
             existingSet.add(ref);
-            await processSyncedXml({ xml, ref, subjectType, geminiApiKey, results, onRecordSynced });
+            await processSyncedXml({ xml, ref, subjectType, results, onRecordSynced });
           } catch (dlErr) {
             const isRateLimit = dlErr.statusCode === 429 || dlErr.statusCode === 490 || String(dlErr.message).includes('429') || String(dlErr.message).includes('490');
             results.incomplete = true; // caller must not advance lastSync past undownloaded invoices
@@ -1565,7 +1574,6 @@ export function isAutoBilledCloudVendor(vendorName = '') {
   return AUTO_BILLED_CLOUD_VENDOR_RE.test(String(vendorName || ''));
 }
 
-const vendorCategoryCache = new Map();
 
 function matchDeterministicExpenseCategory(vendor = '', description = '', items = []) {
   const v = String(vendor || '');
@@ -1581,49 +1589,9 @@ function matchDeterministicExpenseCategory(vendor = '', description = '', items 
 }
 
 /**
- * Tier 2: AI Expense Categorizer (deterministic rules + per-vendor cache first -> zero unnecessary Gemini calls)
+ * Expense category from deterministic rules only (no AI, no data leaves the server).
  */
-export async function aiCategorizeExpense({ vendor, description, items = [], apiKey }) {
-  const deterministic = matchDeterministicExpenseCategory(vendor, description, items);
-  if (deterministic) return deterministic;
-
-  const cacheKey = String(vendor || '').trim().toLowerCase();
-  if (cacheKey && vendorCategoryCache.has(cacheKey)) {
-    return vendorCategoryCache.get(cacheKey);
-  }
-
-  const effectiveKey = apiKey || process.env.GEMINI_API_KEY || '';
-
-  try {
-    const linesSummary = (items || []).slice(0, 10).map(i => `${i.name || i.description || ''} ${i.pkwiu ? `(PKWiU: ${i.pkwiu})` : ''} ${i.gtu ? `(GTU: ${i.gtu})` : ''}`).join('; ');
-    const prompt = `You are an expert Polish accountant classifying an incoming purchase expense for a Polish JDG (sole proprietorship) into exactly ONE of these 7 tax accounting categories:
-- "Software" (IT subscriptions, cloud hosting, SaaS, domains, dev licenses, software tools)
-- "Equipment" (electronics, computers, hardware, drives, storage, cables, networking, cameras, studio gear, phones)
-- "Office" (office supplies, paper, stationery, furnishings, interior fixtures)
-- "Car" (fuel, vehicle repair, car wash, parking, tolls, tires, maintenance)
-- "Utilities" (telecommunications, internet, phone subscriptions, electricity, heating, water)
-- "Services" (consulting, legal, courier, training, accounting, translation, maintenance, subcontractors)
-- "Marketing" (advertising, Google Ads, Meta Ads, SEO, business cards, promotional material)
-- "Other" (only if it cannot fit any category above)
-
-Invoice details:
-Vendor/Seller: ${vendor || 'N/A'}
-Description: ${description || 'N/A'}
-Line Items: ${linesSummary || 'N/A'}
-
-Return ONLY a valid JSON object matching this schema:
-{"category": "Software|Equipment|Office|Car|Utilities|Services|Marketing|Other", "reason": "brief explanation"}`;
-
-    const parsed = await callAiJson({ prompt, geminiApiKey: effectiveKey, temperature: 0.1 });
-    const valid = ['Software', 'Equipment', 'Office', 'Car', 'Utilities', 'Services', 'Marketing', 'Other'];
-    if (parsed?.category && valid.includes(parsed.category)) {
-      if (cacheKey) vendorCategoryCache.set(cacheKey, parsed.category);
-      return parsed.category;
-    }
-    return 'Other';
-  } catch (err) {
-    console.warn('[aiCategorizeExpense] Error categorizing expense:', err.message);
-    return 'Other';
-  }
+export function categorizeExpense({ vendor, description, items = [] }) {
+  return matchDeterministicExpenseCategory(vendor, description, items) || 'Other';
 }
 

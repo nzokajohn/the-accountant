@@ -1701,6 +1701,7 @@ export default function App() {
             reverseCharge: doc.reverseCharge || doc.richData?.reverseCharge || false,
             vatExempt: doc.vatExempt || doc.richData?.vatExempt || false,
             filename: doc.filename,
+            manualId: doc.manualId || undefined,
             rawXml: doc.rawXml || doc.richData?.rawXml || "",
             richData: doc.richData || null,
             ksef_ref: doc.ksef_ref || doc.ksefNumber || "",
@@ -2238,6 +2239,8 @@ export default function App() {
       buyer: originalInvoice.buyer,
       currency: originalInvoice.currency || 'PLN',
       paymentMethod: originalInvoice.paymentMethod || 'transfer',
+      issueDate: new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Warsaw' }),
+      saleDate: originalInvoice.saleDate || originalInvoice.issueDate || '',
       dueDate: originalInvoice.dueDate,
       items: (originalInvoice.items || []).map(item => ({ ...item })),
       notes: notesTemplate,
@@ -2628,11 +2631,30 @@ export default function App() {
         fetchDocuments();
       })
       .catch(err => console.error('Failed to organize expense PDF:', err));
+    } else {
+      persistManualExpense(newExpense, true);
     }
 
     const updated = [newExpense, ...expenses];
     setExpenses(updated);
     if (currentUser) localStorage.setItem(`expenses_${currentUser}`, JSON.stringify(updated));
+  };
+
+  // Manual costs have no source file: save them in the server vault so JPK, PIT and the accountant see them after reload.
+  const persistManualExpense = (expense, refreshAfter = false) => {
+    fetch(`${API_BASE_URL}/api/expenses/manual`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ expense })
+    })
+      .then(async res => {
+        if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || `HTTP ${res.status}`);
+        if (refreshAfter) fetchDocuments();
+      })
+      .catch(err => {
+        if (currentUser === 'demo') return;
+        toast.error(settings?.language === 'pl' ? `Nie zapisano kosztu na serwerze: ${err.message}` : `Expense not saved on the server: ${err.message}`);
+      });
   };
 
   const handleUpdateExpenseCategory = (idx, newCategory) => {
@@ -2678,6 +2700,8 @@ export default function App() {
       .catch(err => console.error('Failed to organize expense PDF:', err));
     }
 
+    if (exp.manualId) persistManualExpense({ ...updatedExpense, manualId: exp.manualId });
+
     setExpenses(prev => {
       const prevList = prev;
       const updated = prev.map((item, i) => i === idx ? updatedExpense : item);
@@ -2712,6 +2736,11 @@ export default function App() {
   };
 
   const handleDeleteExpense = (idx) => {
+    const target = expenses[idx];
+    if (target?.manualId) {
+      fetch(`${API_BASE_URL}/api/expenses/manual/${encodeURIComponent(target.manualId)}`, { method: 'DELETE' })
+        .catch(err => console.error('Failed to delete manual expense:', err));
+    }
     setExpenses(prev => {
       const updated = prev.filter((_, i) => i !== idx);
       if (currentUser) localStorage.setItem(`expenses_${currentUser}`, JSON.stringify(updated));

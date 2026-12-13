@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Search, BookOpen, ExternalLink, Sparkles, Copy, X, AlertTriangle, Loader2 } from 'lucide-react';
+import { Search, BookOpen, ExternalLink, Copy, X, AlertTriangle, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { API_BASE_URL } from '../utils/config';
 
@@ -11,15 +11,13 @@ const QUICK_TOPICS = [
   { labelPl: 'KSeF odliczenie VAT', labelEn: 'KSeF VAT', query: 'KSeF odliczenie podatku VAT termin' }
 ];
 
-export default function EurekaKisPanel({ lang = 'pl', settings = {} }) {
+export default function EurekaKisPanel({ lang = 'pl' }) {
   const isEn = lang === 'en';
   const [query, setQuery] = useState('');
   const [signature, setSignature] = useState('');
   const [loading, setLoading] = useState(false);
-  const [aiLoading, setAiLoading] = useState(false);
   const [results, setResults] = useState([]);
   const [total, setTotal] = useState(null);
-  const [aiAnswer, setAiAnswer] = useState(null);
   const [selectedDoc, setSelectedDoc] = useState(null);
   const [detailLoading, setDetailLoading] = useState(false);
 
@@ -32,7 +30,6 @@ export default function EurekaKisPanel({ lang = 'pl', settings = {} }) {
     }
     if (overrideQuery !== null) setQuery(overrideQuery);
     setLoading(true);
-    setAiAnswer(null);
     try {
       const res = await fetch(`${API_BASE_URL}/api/eureka/search`, {
         method: 'POST',
@@ -48,41 +45,6 @@ export default function EurekaKisPanel({ lang = 'pl', settings = {} }) {
       toast.error(err.message || (isEn ? 'Failed to query EUREKA MF' : 'Błąd zapytania do EUREKA MF'));
     } finally {
       setLoading(false);
-    }
-  };
-
-  const runAiSummary = async () => {
-    const q = query.trim();
-    if (!q) {
-      toast.error(isEn ? 'Enter a tax question first' : 'Wpisz pytanie podatkowe');
-      return;
-    }
-    setAiLoading(true);
-    try {
-      const res = await fetch(`${API_BASE_URL}/api/eureka/ask`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({
-          question: q,
-          lang,
-          taxScheme: settings?.taxScheme || 'ryczalt'
-        })
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'EUREKA AI failed');
-      setAiAnswer(data.answer || null);
-      if (data.aiError && !data.answer) {
-        toast.info(isEn ? 'Showing KIS citations (AI summary unavailable)' : 'Wyświetlono interpretacje KIS (podsumowanie AI niedostępne)');
-      }
-      if (Array.isArray(data.items) && data.items.length > 0) {
-        setResults(data.items);
-        setTotal(data.total ?? data.items.length);
-      }
-    } catch (err) {
-      toast.error(err.message || (isEn ? 'AI synthesis unavailable' : 'Podsumowanie AI niedostępne'));
-    } finally {
-      setAiLoading(false);
     }
   };
 
@@ -128,7 +90,7 @@ export default function EurekaKisPanel({ lang = 'pl', settings = {} }) {
           </a>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(220px, 2fr) minmax(160px, 1fr) auto auto', gap: '0.5rem', alignItems: 'center' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(220px, 2fr) minmax(160px, 1fr) auto', gap: '0.5rem', alignItems: 'center' }}>
           <input
             type="text"
             className="form-input"
@@ -156,17 +118,6 @@ export default function EurekaKisPanel({ lang = 'pl', settings = {} }) {
           >
             {loading ? <Loader2 size={14} className="spin" /> : <Search size={14} />}
             {isEn ? 'Search KIS' : 'Szukaj'}
-          </button>
-          <button
-            type="button"
-            className="btn btn-secondary"
-            onClick={runAiSummary}
-            disabled={aiLoading || loading}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.82rem', padding: '0.48rem 0.85rem', borderColor: 'hsla(var(--accent-primary) / 0.4)', color: 'hsl(var(--accent-primary))' }}
-            title={isEn ? 'Summarize top KIS rulings with AI + citations' : 'Podsumuj interpretacje KIS przez AI z cytatami'}
-          >
-            {aiLoading ? <Loader2 size={14} className="spin" /> : <Sparkles size={14} />}
-            {isEn ? 'AI + Citations' : 'AI + Cytaty'}
           </button>
         </div>
 
@@ -200,22 +151,6 @@ export default function EurekaKisPanel({ lang = 'pl', settings = {} }) {
           </span>
         </div>
       </div>
-
-      {aiAnswer && (
-        <div className="glass-panel" style={{ padding: '1.1rem 1.25rem', borderLeft: '3px solid hsl(var(--accent-primary))' }}>
-          <div style={{ fontWeight: 700, fontSize: '0.88rem', marginBottom: '0.4rem', display: 'flex', alignItems: 'center', gap: '0.4rem', color: 'hsl(var(--accent-primary))' }}>
-            <Sparkles size={14} /> {isEn ? 'AI Synthesis Grounded in EUREKA KIS Rulings' : 'Podsumowanie AI na podstawie interpretacji EUREKA KIS'}
-          </div>
-          <div style={{ fontSize: '0.84rem', lineHeight: 1.55, color: 'hsl(var(--text-primary))', whiteSpace: 'pre-wrap' }}>
-            {aiAnswer.summary}
-          </div>
-          {Array.isArray(aiAnswer.keyTakeaways) && aiAnswer.keyTakeaways.length > 0 && (
-            <ul style={{ margin: '0.5rem 0 0 1.1rem', padding: 0, fontSize: '0.8rem', color: 'hsl(var(--text-secondary))' }}>
-              {aiAnswer.keyTakeaways.map((pt, i) => <li key={i}>{pt}</li>)}
-            </ul>
-          )}
-        </div>
-      )}
 
       {total !== null && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>

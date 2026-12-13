@@ -2071,7 +2071,7 @@ export default function PartnersTab({
               <button 
                 className="btn btn-secondary" 
                 onClick={() => {
-                  setEditingSection('basic');
+                  startEditingSection('basic');
                   document.getElementById('sec-basic')?.scrollIntoView({ behavior: 'smooth' });
                 }}
                 style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.85rem' }}

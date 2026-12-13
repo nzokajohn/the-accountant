@@ -199,21 +199,34 @@ export function createBruteForceGuard({ maxFailures = 5, windowMs = 15 * 60 * 10
     return keys;
   };
 
+  const rejectIfLocked = (res, keys) => {
+    const now = Date.now();
+    for (const key of keys) {
+      const rec = attempts.get(key);
+      if (rec?.blockedUntil && now < rec.blockedUntil) {
+        const retrySec = Math.max(1, Math.ceil((rec.blockedUntil - now) / 1000));
+        res.setHeader('Retry-After', String(retrySec));
+        res.status(429).json({
+          error: `Account temporarily locked due to too many failed attempts. Try again in ${Math.ceil(retrySec / 60)} min.`,
+          retryAfterSec: retrySec
+        });
+        return true;
+      }
+    }
+    return false;
+  };
+
   return {
     middleware(req, res, next) {
-      const now = Date.now();
-      for (const key of makeKeys(req)) {
-        const rec = attempts.get(key);
-        if (rec?.blockedUntil && now < rec.blockedUntil) {
-          const retrySec = Math.max(1, Math.ceil((rec.blockedUntil - now) / 1000));
-          res.setHeader('Retry-After', String(retrySec));
-          return res.status(429).json({
-            error: `Account temporarily locked due to too many failed attempts. Try again in ${Math.ceil(retrySec / 60)} min.`,
-            retryAfterSec: retrySec
-          });
-        }
-      }
-      next();
+      if (!rejectIfLocked(res, makeKeys(req))) next();
+    },
+    /**
+     * Call after the typed identifier (username OR e-mail) is resolved to the account:
+     * the lock belongs to the account, whichever identifier the attacker types.
+     * Returns true when it has already sent the 429 response.
+     */
+    rejectIfAccountLocked(req, res, resolvedUser) {
+      return rejectIfLocked(res, makeKeys(req, resolvedUser));
     },
     recordFailure(req, explicitUser = '') {
       const now = Date.now();

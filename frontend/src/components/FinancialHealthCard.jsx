@@ -16,9 +16,10 @@ export default function FinancialHealthCard({
 }) {
   const isEn = lang === 'en';
 
-  const netIncome = Math.max(0, totalRevenue - totalCosts);
   // VAT is a pass-through for a VAT payer, not a cost of the business.
   const totalTaxBurden = totalPit + totalZus;
+  // What is really left after costs, ZUS and PIT (negative = loss).
+  const netIncome = totalRevenue - totalCosts - totalTaxBurden;
   
   // Ratios
   const operatingMarginPct = totalRevenue > 0 ? ((netIncome / totalRevenue) * 100).toFixed(1) : '0.0';
@@ -40,8 +41,9 @@ export default function FinancialHealthCard({
   const calcOtherCosts = otherCostsSum !== undefined ? otherCostsSum : totalCosts;
   const calcTaxes = taxesSum !== undefined ? taxesSum : totalPit;
   const calcZus = zusSum !== undefined ? zusSum : totalZus;
-  const calcProfit = profitSum !== undefined ? profitSum : Math.max(0, totalRevenue - totalCosts - calcTaxes - calcZus);
-  const calcPieTotal = pieTotal !== undefined ? pieTotal : (calcOtherCosts + calcTaxes + calcZus + calcProfit || totalRevenue || 1);
+  // Show the real result (a loss is negative); the pie share below uses the clamped value.
+  const calcProfit = profitSum !== undefined && profitSum > 0 ? profitSum : totalRevenue - totalCosts - calcTaxes - calcZus;
+  const calcPieTotal = pieTotal !== undefined ? pieTotal : (calcOtherCosts + calcTaxes + calcZus + Math.max(0, calcProfit) || totalRevenue || 0);
 
   // Generate plain-language executive commentary
   let healthStatus = isEn ? 'Excellent' : 'Doskonała';
@@ -57,7 +59,17 @@ export default function FinancialHealthCard({
         ? 'Ryczałt ewidencjonowany'
         : (settings?.taxScheme === 'flat' ? 'Podatek liniowy (19%)' : 'Skala podatkowa (12%/32%)'));
 
-  if (numMargin > 70) {
+  if (totalRevenue <= 0) {
+    healthStatus = isEn ? 'No data yet' : 'Brak danych';
+    healthColor = 'hsl(var(--text-muted))';
+    commentary = isEn ? 'Add sales invoices to see your margin and tax burden.' : 'Dodaj faktury sprzedaży, aby zobaczyć marżę i obciążenia.';
+  } else if (netIncome < 0) {
+    healthStatus = isEn ? 'Loss' : 'Strata';
+    healthColor = 'hsl(var(--accent-danger))';
+    commentary = isEn
+      ? `Costs, ZUS and PIT (${formatPLN(totalCosts + totalTaxBurden)}) exceed revenue (${formatPLN(totalRevenue)}) by ${formatPLN(-netIncome)}.`
+      : `Koszty, ZUS i PIT (${formatPLN(totalCosts + totalTaxBurden)}) przewyższają przychód (${formatPLN(totalRevenue)}) o ${formatPLN(-netIncome)}.`;
+  } else if (numMargin > 70) {
     commentary = isEn
       ? `High net operating margin of ${operatingMarginPct}%. Tax burden (${effectiveTaxRatePct}%) is well-optimized under ${localizedSchemeName} scheme.`
       : `Bardzo wysoka marża operacyjna netto (${operatingMarginPct}%). Łączne obciążenie podatkowo-składkowe (${effectiveTaxRatePct}%) jest optymalne dla formy: ${localizedSchemeName}.`;
@@ -212,7 +224,7 @@ export default function FinancialHealthCard({
               {formatPLN(calcProfit)}
             </div>
             <div style={{ fontSize: '0.7rem', color: 'hsl(var(--text-muted))', marginTop: '0.15rem' }}>
-              {calcPieTotal > 0 ? ((calcProfit / calcPieTotal) * 100).toFixed(2) : '0.00'}% {isEn ? 'share' : 'udziału'}
+              {calcPieTotal > 0 ? ((Math.max(0, calcProfit) / calcPieTotal) * 100).toFixed(2) : '0.00'}% {isEn ? 'share' : 'udziału'}
             </div>
           </div>
         </div>

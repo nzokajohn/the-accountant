@@ -1586,7 +1586,8 @@ export function projectRetirementWealth({
   ryczaltRate = 0.085,
   annualTaxableIncome = 150000,
   reinvestIkzeRefund = true,
-  hasJdg = true
+  hasJdg = true,
+  annualPitDue = null
 } = {}) {
   const safeYears = Math.max(1, Math.min(50, Math.round(Number(years) || 30)));
   const r = Math.max(0, Math.min(0.25, Number(annualReturnRate) || 0));
@@ -1603,7 +1604,9 @@ export function projectRetirementWealth({
     marginalPitRate = Number(annualTaxableIncome) > SCALE_THRESHOLD ? 0.32 : 0.12;
   }
 
-  const annualIkzeTaxRefund = Math.round(ikzeAnnual * marginalPitRate * 100) / 100;
+  // The IKZE deduction can only give back tax that is actually due (no income or a loss → no refund).
+  const pitCap = annualPitDue === null || annualPitDue === undefined ? Infinity : Math.max(0, Number(annualPitDue) || 0);
+  const annualIkzeTaxRefund = Math.round(Math.min(ikzeAnnual * marginalPitRate, pitCap) * 100) / 100;
 
   let ikzeGross = 0;
   let ikeGross = 0;

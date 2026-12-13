@@ -1461,7 +1461,7 @@ export const generateInvoicePdf = (inv, settings, langOverride) => {
     // Foreign currency and exchange rate variables (Art. 31a / 106e)
     const isForeign = currency && currency !== 'PLN';
     const exchangeRate = parseFloat(inv.exchangeRate || inv.kursWaluty || 1) || 1;
-    const exchangeRateDate = inv.exchangeRateDate || inv.kursWalutyData || saleDate || issueDate || 'NBP';
+    const exchangeRateDate = inv.exchangeRateDate || inv.exchangeDate || inv.kursWalutyData || saleDate || issueDate || 'NBP';
 
     // Initialize jsPDF document (A4 Portrait)
     const doc = new jsPDF({
