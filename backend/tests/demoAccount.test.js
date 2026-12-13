@@ -57,3 +57,13 @@ test('demo reset refuses to take over a real account named "demo"', async () => 
   assert.equal(loadUsers(path.join(dir, 'users.json')).demo.sessionVersion, 3);
   assert.equal(fs.existsSync(path.join(dir, `settings_${DEMO_USERNAME}.json`)), false);
 });
+
+test('demo visits are counted per day without visitor data', async () => {
+  const { recordDemoVisit, readDemoVisits } = await import('../utils/demoAccount.js');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'demo-visits-'));
+  assert.deepEqual(readDemoVisits(dir), { total: 0, byDay: {} });
+  recordDemoVisit(dir, '2026-12-13');
+  recordDemoVisit(dir, '2026-12-13');
+  recordDemoVisit(dir, '2026-12-14');
+  assert.deepEqual(readDemoVisits(dir), { total: 3, byDay: { '2026-12-13': 2, '2026-12-14': 1 } });
+});

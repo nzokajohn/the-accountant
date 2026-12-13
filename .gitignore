@@ -25,6 +25,7 @@ backend/created_invoices_*.json
 backend/custom_partners_*.json
 backend/payment_status_*.json
 backend/ksef_sync_*.json
+backend/demo_stats.json
 backend/accountant_links.json
 backend/monthly_closing_*.json
 backend/feedback_reports.json

@@ -7,7 +7,7 @@ import crypto from 'crypto';
 import { generateKsefXml } from '../../frontend/src/utils/ksefXml.js';
 import { parseKsefXml } from '../ksef.js';
 import { hashPassword } from '../totp.js';
-import { writeEncryptedJsonFile, readEncryptedJsonFile } from './cryptoVault.js';
+import { writeEncryptedJsonFile, readEncryptedJsonFile, patchEncryptedJsonFile } from './cryptoVault.js';
 import { patchUsers, loadUsers } from './userStore.js';
 import { getWarsawDateParts } from '../../frontend/src/utils/taxBaseline.js';
 
@@ -183,6 +183,22 @@ export function resetDemoAccountIfStale(baseDir) {
   } catch { /* missing or unreadable: rebuild */ }
   resetDemoAccount(baseDir);
   return true;
+}
+
+// Demo visits per Warsaw day. One number per day; nothing about the visitor is stored.
+const demoStatsPath = (baseDir) => path.join(baseDir, 'demo_stats.json');
+
+export function recordDemoVisit(baseDir, day = getWarsawDateParts(new Date()).ymd) {
+  patchEncryptedJsonFile(demoStatsPath(baseDir), {}, (s = {}) => {
+    const visits = { ...(s.visits || {}) };
+    visits[day] = (visits[day] || 0) + 1;
+    return { ...s, visits };
+  });
+}
+
+export function readDemoVisits(baseDir) {
+  const visits = (readEncryptedJsonFile(demoStatsPath(baseDir), {}) || {}).visits || {};
+  return { total: Object.values(visits).reduce((a, b) => a + b, 0), byDay: visits };
 }
 
 // Writes the demo may still make: KIS search (public data, no AI cost).

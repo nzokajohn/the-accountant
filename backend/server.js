@@ -121,7 +121,7 @@ import {
 import { callAiJson } from './aiClient.js';
 import { lookupPkdByNip, enrichPkdCodes, hasCeidgApiToken } from './pkdHelper.js';
 import { exportCredentials } from './export_credentials.js';
-import { DEMO_USERNAME, isDemoEnabled, isBlockedDemoRequest, resetDemoAccountIfStale } from './utils/demoAccount.js';
+import { DEMO_USERNAME, isDemoEnabled, isBlockedDemoRequest, resetDemoAccountIfStale, recordDemoVisit, readDemoVisits } from './utils/demoAccount.js';
 import { checkTaxAlertsForUser, checkCyclicInvoicesForUser, sendTestAlert, sendTestCyclicNotice, sendMail, runDailyCheck } from './taxScheduler.js';
 import { generateSecret, generateRecoveryKey, verifyTOTPWithStep, generateQrCodeDataUrl, hashPassword, verifyPassword } from './totp.js';
 import {
@@ -337,7 +337,7 @@ app.get('/api/admin/overview', (req, res) => {
   }
   try {
     const users = loadUsers() || {};
-    const activeUsers = Object.entries(users).map(([uname, u]) => ({
+    const activeUsers = Object.entries(users).filter(([, u]) => !u?.isDemo).map(([uname, u]) => ({
       username: uname,
       role: u?.role || 'jdg',
       createdAt: u?.createdAt || null,
@@ -359,6 +359,7 @@ app.get('/api/admin/overview', (req, res) => {
         openBugReports: Array.isArray(feedbackReports) ? feedbackReports.filter(r => r.status !== 'resolved').length : 0,
         currentAppVersion: resolveCurrentAppVersion(__dirname)
       },
+      demoVisits: readDemoVisits(__dirname),
       maintenance: getMaintenanceBanner(__dirname),
       activeUsers,
       events
@@ -846,6 +847,7 @@ app.post('/api/demo/login', authLimiter, (req, res) => {
     const demoUser = loadUsers()[DEMO_USERNAME];
     if (!demoUser?.isDemo) return res.status(503).json({ error: 'Demo is not available.' });
     setSessionCookie(res, DEMO_USERNAME, undefined, Number(demoUser.sessionVersion) || 1);
+    try { recordDemoVisit(__dirname); } catch (err) { logger.warn('Demo visit count failed (non-fatal)', { err }); }
     return res.json({ success: true, username: DEMO_USERNAME, role: 'jdg', hasNip: true, isDemo: true });
   } catch (err) {
     logger.error('Demo login failed', { requestId: req.requestId, err });
