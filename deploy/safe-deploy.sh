@@ -37,6 +37,9 @@ fi
 RSYNC_FILTERS=(
   --exclude='.git/'
   --exclude='.codegraph/'
+  --exclude='.github/context-mode/'
+  --exclude='__pycache__/'
+  --exclude='*.log'
   --exclude='.DS_Store'
   --exclude='node_modules/'
   --exclude='backend/node_modules/'
