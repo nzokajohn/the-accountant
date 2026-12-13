@@ -6,11 +6,17 @@ set -euo pipefail
 # Usage:
 #   ./deploy/safe-deploy.sh --dry-run
 #   DEPLOY_HOST=ubuntu@your-server-ip ./deploy/safe-deploy.sh
+#   DEPLOY_HOST=ubuntu@your-server-ip ./deploy/safe-deploy.sh --frontend-only   # UI change: no backend install/restart
 
 DRY_RUN=0
-if [[ "${1:-}" == "--dry-run" ]]; then
-  DRY_RUN=1
-fi
+FRONTEND_ONLY=0
+for arg in "$@"; do
+  case "$arg" in
+    --dry-run) DRY_RUN=1 ;;
+    --frontend-only) FRONTEND_ONLY=1 ;;
+    *) echo "ERROR: unknown option $arg" >&2; exit 1 ;;
+  esac
+done
 
 DEPLOY_HOST="${DEPLOY_HOST:-}"
 DEPLOY_SSH_KEY="${DEPLOY_SSH_KEY:-}"
@@ -30,6 +36,7 @@ fi
 
 RSYNC_FILTERS=(
   --exclude='.git/'
+  --exclude='.codegraph/'
   --exclude='.DS_Store'
   --exclude='node_modules/'
   --exclude='backend/node_modules/'
@@ -113,23 +120,31 @@ rsync -a --delete \
 REMOTE_SNAP
 
 echo "[safe-deploy] Step 3/5: Syncing code & atomic frontend dist.next swap..."
-rsync -avz --delete -e "$RSYNC_RSH" "${RSYNC_FILTERS[@]}" ./ "$DEPLOY_HOST:$DEPLOY_DIR/"
+if [[ "$FRONTEND_ONLY" -eq 1 ]]; then
+  rsync -avz --delete -e "$RSYNC_RSH" --exclude='node_modules/' --exclude='dist/' --exclude='dist.prev/' --exclude='dist.next/' --exclude='.DS_Store' \
+    ./frontend/ "$DEPLOY_HOST:$DEPLOY_DIR/frontend/"
+else
+  rsync -avz --delete -e "$RSYNC_RSH" "${RSYNC_FILTERS[@]}" ./ "$DEPLOY_HOST:$DEPLOY_DIR/"
+fi
 ssh "${SSH_OPTS[@]}" "$DEPLOY_HOST" "rm -rf '$DEPLOY_DIR/frontend/dist.next' && mkdir -p '$DEPLOY_DIR/frontend/dist.next'"
 rsync -avz --delete -e "$RSYNC_RSH" ./frontend/dist/ "$DEPLOY_HOST:$DEPLOY_DIR/frontend/dist.next/"
 
 echo "[safe-deploy] Step 4/5: Installing prod deps, swapping dist, restarting $SERVICE_NAME..."
-ssh "${SSH_OPTS[@]}" "$DEPLOY_HOST" bash -s -- "$DEPLOY_DIR" "$SERVICE_NAME" <<'REMOTE_RESTART'
+ssh "${SSH_OPTS[@]}" "$DEPLOY_HOST" bash -s -- "$DEPLOY_DIR" "$SERVICE_NAME" "$FRONTEND_ONLY" <<'REMOTE_RESTART'
 set -euo pipefail
 DEPLOY_DIR="$1"
 SERVICE_NAME="$2"
+FRONTEND_ONLY="$3"
 cd "$DEPLOY_DIR"
-npm --prefix backend ci --omit=dev
+[ "$FRONTEND_ONLY" = 1 ] || npm --prefix backend ci --omit=dev
 rm -rf frontend/dist.prev
 if [ -d frontend/dist ]; then mv frontend/dist frontend/dist.prev; fi
 mv frontend/dist.next frontend/dist
-sudo systemctl restart "$SERVICE_NAME"
-sleep 2
-sudo systemctl is-active --quiet "$SERVICE_NAME"
+if [ "$FRONTEND_ONLY" != 1 ]; then
+  sudo systemctl restart "$SERVICE_NAME"
+  sleep 2
+  sudo systemctl is-active --quiet "$SERVICE_NAME"
+fi
 REMOTE_RESTART
 
 echo "[safe-deploy] Step 5/5: Running live smoke checks against $LIVE_URL..."
@@ -139,10 +154,11 @@ if ./deploy/smoke-check.sh "$LIVE_URL"; then
 fi
 
 echo "[safe-deploy] Smoke check FAILED — executing automatic rollback from backups/app.prev & dist.prev!" >&2
-ssh "${SSH_OPTS[@]}" "$DEPLOY_HOST" bash -s -- "$DEPLOY_DIR" "$SERVICE_NAME" <<'REMOTE_ROLLBACK'
+ssh "${SSH_OPTS[@]}" "$DEPLOY_HOST" bash -s -- "$DEPLOY_DIR" "$SERVICE_NAME" "$FRONTEND_ONLY" <<'REMOTE_ROLLBACK'
 set -euo pipefail
 DEPLOY_DIR="$1"
 SERVICE_NAME="$2"
+FRONTEND_ONLY="$3"
 rsync -a --delete \
   --exclude='node_modules/' --exclude='backend/node_modules/' --exclude='frontend/node_modules/' \
   --exclude='backend/.venv/' --exclude='backend/.env' --exclude='backend/.env.*' \
@@ -154,7 +170,9 @@ if [ -d "$DEPLOY_DIR/frontend/dist.prev" ]; then
   rm -rf "$DEPLOY_DIR/frontend/dist"
   mv "$DEPLOY_DIR/frontend/dist.prev" "$DEPLOY_DIR/frontend/dist"
 fi
-npm --prefix "$DEPLOY_DIR/backend" ci --omit=dev
-sudo systemctl restart "$SERVICE_NAME"
+if [ "$FRONTEND_ONLY" != 1 ]; then
+  npm --prefix "$DEPLOY_DIR/backend" ci --omit=dev
+  sudo systemctl restart "$SERVICE_NAME"
+fi
 REMOTE_ROLLBACK
 exit 1

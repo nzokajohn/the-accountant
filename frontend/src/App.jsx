@@ -118,6 +118,7 @@ import { t } from './utils/translations';
 import { normalizeDateToYmd } from './utils/accountantExport';
 import { useNetworkStatus } from './utils/useNetworkStatus';
 import { getCanonicalPaymentKey } from './utils/paymentKeys';
+import { withViewTransition } from './utils/viewTransition';
 
 
 // Helper for generating unique canonical identity key for each document (P1-19)
@@ -425,6 +426,9 @@ export default function App() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const saveSettingsRef = useRef(null);
   const isPopStateRef = useRef(false);
+  // Latest values for the popstate listener (registered once)
+  const navStateRef = useRef({ currentTab, isSettingsDirty });
+  navStateRef.current = { currentTab, isSettingsDirty };
   // Kept fresh by the effect placed after the `settings` state declaration below (avoids TDZ on first render).
   const settingsRef = useRef(null);
 
@@ -457,12 +461,19 @@ export default function App() {
         return;
       }
     }
-    if (currentTab !== 'settings') {
-      setPreviousTab(currentTab);
-    }
-    setCurrentTab(targetTab);
-    setSettingsNavTarget(null);
-    if (extraActions) extraActions();
+    commitTabSwitch(targetTab, extraActions, skipPush);
+  };
+
+  // Switch without the unsaved-settings check (used after the user answered the prompt)
+  const commitTabSwitch = (targetTab, extraActions, skipPush = false) => {
+    withViewTransition(() => {
+      if (currentTab !== 'settings') {
+        setPreviousTab(currentTab);
+      }
+      setCurrentTab(targetTab);
+      setSettingsNavTarget(null);
+      if (extraActions) extraActions();
+    });
 
     // Push new history state so browser Back/Forward buttons and mobile swipe gestures work naturally
     if (!skipPush && !isPopStateRef.current && typeof window !== 'undefined') {
@@ -590,7 +601,16 @@ export default function App() {
 
       if (targetTab && VALID_TABS.includes(targetTab)) {
         setMobileNavOpen(false);
-        setCurrentTab(targetTab);
+        const { currentTab: fromTab, isSettingsDirty: dirty } = navStateRef.current;
+        if (fromTab === 'settings' && dirty && targetTab !== 'settings') {
+          // Back/Forward must not silently drop unsaved settings: stay on #settings and ask first
+          window.history.pushState({ tab: 'settings' }, '', '#settings');
+          setPendingTab({ tab: targetTab });
+          setShowUnsavedPrompt(true);
+          setTimeout(() => { isPopStateRef.current = false; }, 50);
+          return;
+        }
+        withViewTransition(() => setCurrentTab(targetTab));
         try {
           localStorage.setItem('polish_accountant_active_tab', targetTab);
         } catch {}
@@ -2952,7 +2972,7 @@ export default function App() {
               setInvoiceToEdit(null);
               setSelectedPartnerForInvoice(partner);
               setInvoiceSubView('creator');
-              setCurrentTab('invoice');
+              handleTabSwitch('invoice');
             }} 
             themeToggle={topBarActions}
           />
@@ -4172,8 +4192,10 @@ export default function App() {
   const activeSidebarTab = userRole === 'accountant' ? accountantTab : currentTab;
   const switchSidebarTab = (tabId, afterFn) => {
     if (userRole === 'accountant') {
-      setAccountantTab(tabId);
-      if (typeof afterFn === 'function') afterFn();
+      withViewTransition(() => {
+        setAccountantTab(tabId);
+        if (typeof afterFn === 'function') afterFn();
+      });
       return;
     }
     handleTabSwitch(tabId, afterFn);
@@ -4914,7 +4936,7 @@ export default function App() {
                     <button
                       type="button"
                       className="sidebar-btn"
-                      style={{ padding: sidebarExpanded ? '0.45rem 0.65rem' : 0 }}
+                      style={sidebarExpanded ? { paddingTop: '0.45rem', paddingBottom: '0.45rem' } : undefined}
                       onMouseEnter={(e) => {
                         setHoveredNavTab('profile');
                         updateSidebarHoverPill(e.currentTarget);
@@ -5004,7 +5026,7 @@ export default function App() {
             }}
           />
         )}
-        <div key={userRole === 'accountant' ? `acc-${accountantTab}` : `${currentTab}-${invoiceSubView}`} className="animate-tab-enter">
+        <div key={userRole === 'accountant' ? `acc-${accountantTab}` : currentTab === 'invoice' ? `invoice-${invoiceSubView}` : currentTab} className="animate-tab-enter">
           <ErrorBoundary>
             <Suspense fallback={<div style={{ padding: '2.5rem', textAlign: 'center', color: 'hsl(var(--text-secondary))', fontSize: '0.9rem' }}>Loading workspace...</div>}>
               {userRole === 'accountant' ? (
@@ -5126,8 +5148,7 @@ export default function App() {
                   setIsSettingsDirty(false);
                   setShowUnsavedPrompt(false);
                   setPendingTab(null);
-                  setCurrentTab(dest);
-                  if (extra) extra();
+                  commitTabSwitch(dest, extra);
                   toast.info(settings?.language === 'pl' ? 'Odrzucono niezapisane zmiany' : 'Changes discarded');
                 }}
                 className="btn btn-secondary"
@@ -5152,8 +5173,7 @@ export default function App() {
                   setIsSettingsDirty(false);
                   setShowUnsavedPrompt(false);
                   setPendingTab(null);
-                  setCurrentTab(dest);
-                  if (extra) extra();
+                  commitTabSwitch(dest, extra);
                   toast.success(settings?.language === 'pl' ? 'Ustawienia zostały zapisane' : 'Settings saved successfully');
                 }}
                 className="btn btn-primary"

@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, ZoomIn, ZoomOut, Download, X, List, Info, Mo
 import PdfCanvasViewer from './PdfCanvasViewer';
 import { getInvoicePdfBlob } from '../utils/pdfGenerator';
 import { downloadInvoicePdf } from '../utils/accountantExport';
+import { withViewTransition } from '../utils/viewTransition';
 
 /**
  * One document viewer for the whole app (Invoices, Expenses, Operational Ledger).
@@ -62,7 +63,7 @@ export default function DocumentViewer({
   const hasPeriods = sortedPeriods.length > 0 && Boolean(onPeriodChange);
   const goMonth = (delta) => {
     const next = sortedPeriods[periodIdx + delta];
-    if (next) onPeriodChange(next.value);
+    if (next) withViewTransition(() => onPeriodChange(next.value));
   };
 
   useEffect(() => {

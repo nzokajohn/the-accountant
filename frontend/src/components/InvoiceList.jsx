@@ -15,6 +15,8 @@ import { compareLocaleStrings } from '../utils/invoiceSort';
 import { guardNumericKeyDown, sanitizeDecimalInput, parseStrictNumber } from '../utils/inputValidation';
 import { toSingleLanguageEmail } from '../utils/mailLanguage'; import { buildInvoiceEmail, getInvoicePaidTotal, getInvoiceRemaining } from '../utils/invoiceEmails';
 import EmailPreview from './EmailPreview';
+import { withViewTransition } from '../utils/viewTransition';
+import { formatPLN } from '../utils/formatMoney';
 
 const DEFAULT_VISIBLE_COLUMNS = {
   no: true,
@@ -303,9 +305,6 @@ export default function InvoiceList({
   ];
 
   // Formatting helpers
-  const formatPLN = (val) => {
-    return new Intl.NumberFormat('pl-PL', { style: 'currency', currency: 'PLN' }).format(val || 0);
-  };
 
   const formatPolishAmount = (val) => {
     return new Intl.NumberFormat('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(val || 0);
@@ -390,23 +389,23 @@ export default function InvoiceList({
     setDropdownOpenInvoice(inv);
   };
 
-  const handlePrevMonth = () => {
+  const handlePrevMonth = () => withViewTransition(() => {
     if (activeMonth === 1) {
       setActiveMonth(12);
       setActiveYear(prev => prev - 1);
     } else {
       setActiveMonth(prev => prev - 1);
     }
-  };
+  });
 
-  const handleNextMonth = () => {
+  const handleNextMonth = () => withViewTransition(() => {
     if (activeMonth === 12) {
       setActiveMonth(1);
       setActiveYear(prev => prev + 1);
     } else {
       setActiveMonth(prev => prev + 1);
     }
-  };
+  });
 
   const activeMonthStr = `${activeYear}-${activeMonth.toString().padStart(2, '0')}`;
 

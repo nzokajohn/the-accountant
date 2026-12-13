@@ -11,7 +11,7 @@
 
 > 🇵🇱 [Po polsku](#-po-polsku) · 🇬🇧 [In English](#-in-english) · [Licencja / License](#licencja--license)
 
-> **▶ Wypróbuj bez instalacji / Try it online: [theaccountant.nzokajohn.com](https://theaccountant.nzokajohn.com)** — wersja hostowana przez autora projektu, bez konfiguracji serwera / hosted by the project author, no setup needed.
+> **▶ Wypróbuj bez instalacji / Try it online: [theaccountant.nzokajohn.com](https://theaccountant.nzokajohn.com)** — wersja hostowana przez autora projektu, bez konfiguracji serwera; przycisk „Wypróbuj demo” otwiera wersję tylko do odczytu z fikcyjną firmą, bez rejestracji / hosted by the project author, no setup needed; “Try the demo” opens a read-only workspace with a fictional business, no sign-up.
 
 ---
 
@@ -34,7 +34,7 @@ Dla kogo:
 - **Kursy NBP (tabela A, dzień roboczy poprzedzający)** dla faktur w EUR, USD, GBP.
 - **Integracje z rejestrami**: CEIDG, Biała Lista VAT, GUS REGON, VIES.
 - **Płatności i windykacja**: wpłaty częściowe, przypomnienia, wezwanie do zapłaty, podziękowanie za wpłatę — z podglądem e-maili.
-- **Faktury cykliczne**, skanowanie kosztów (OCR), kontrahenci, eksport ZIP dla księgowej.
+- **Faktury cykliczne**, rejestr kosztów (ręcznie lub z KSeF), kontrahenci, eksport ZIP dla księgowej.
 - **Bezpieczeństwo**: szyfrowanie danych (AES-256-GCM), logowanie 2FA (TOTP) i klucze dostępu (passkeys).
 - **Darmowe kalkulatory i poradniki (statyczne strony SEO)** — składka zdrowotna, ryczałt, ZUS, B2B netto; KSeF, terminy JPK_V7, mikrorachunek. Katalogi `frontend/kalkulatory/` i `frontend/poradniki/`.
 
@@ -88,7 +88,7 @@ Built for Polish sole traders, accounting offices and foreigners running a busin
 - Tax micro-account and bank-transfer QR codes for VAT / PIT / ZUS
 - CEIDG, VAT White List, GUS REGON and VIES lookups
 - Partial payments, reminders, payment demands, thank-you emails with previews
-- Recurring invoices, expense OCR, partners, accountant portal and ZIP export
+- Recurring invoices, expense register (manual or from KSeF), partners, accountant portal and ZIP export
 - Encrypted at rest (AES-256-GCM), 2FA (TOTP) and passkeys
 
 ### Tech stack

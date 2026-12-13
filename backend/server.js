@@ -126,6 +126,7 @@ import { callAiJson } from './aiClient.js';
 import { lookupPkdByNip, enrichPkdCodes, hasCeidgApiToken } from './pkdHelper.js';
 import { exportCredentials } from './export_credentials.js';
 import { DEMO_USERNAME, isDemoEnabled, isBlockedDemoRequest, resetDemoAccountIfStale, recordDemoVisit, readDemoVisits } from './utils/demoAccount.js';
+import { claimSchedulerLock, releaseSchedulerLock } from './utils/schedulerLock.js';
 import { checkTaxAlertsForUser, checkCyclicInvoicesForUser, sendTestAlert, sendTestCyclicNotice, sendMail, runDailyCheck } from './taxScheduler.js';
 import { generateSecret, generateRecoveryKey, verifyTOTPWithStep, generateQrCodeDataUrl, hashPassword, verifyPassword } from './totp.js';
 import {
@@ -5955,11 +5956,18 @@ if (process.env.NODE_ENV !== 'test') {
 
   // Non-reentrant background tax & cyclic invoice scheduler (P2-19)
   // Defaults to log-only mode unless SCHEDULER_LIVE_SEND=true so first boot cannot spam users.
+  // SCHEDULER_ENABLED=false turns it off (local previews); the lock keeps it to one backend per data folder.
+  const schedulerEnabled = process.env.SCHEDULER_ENABLED !== 'false';
+  const schedulerLockPath = path.join(__dirname, 'data', '.scheduler.lock');
   let schedulerRunning = false;
   const runSchedulerSafely = async () => {
     if (schedulerRunning) return;
     schedulerRunning = true;
     try {
+      if (!claimSchedulerLock(schedulerLockPath)) {
+        console.log('[taxScheduler] Another backend holds the scheduler lock; skipping this run.');
+        return;
+      }
       resetDemoAccountIfStale(__dirname);
       await runDailyCheck();
       await syncMonthlyCeidgForAllUsers();
@@ -5971,8 +5979,17 @@ if (process.env.NODE_ENV !== 'test') {
     }
   };
   const SCHEDULER_INTERVAL_MS = 6 * 60 * 60 * 1000;
-  setTimeout(runSchedulerSafely, 60 * 1000).unref();
-  setInterval(runSchedulerSafely, SCHEDULER_INTERVAL_MS).unref();
+  if (schedulerEnabled) {
+    setTimeout(runSchedulerSafely, 60 * 1000).unref();
+    setInterval(runSchedulerSafely, SCHEDULER_INTERVAL_MS).unref();
+    // Heartbeat so a live holder's lock never looks stale between 6-hour runs
+    setInterval(() => {
+      try { claimSchedulerLock(schedulerLockPath); } catch (err) { console.error('[taxScheduler] Lock heartbeat failed:', err?.message || err); }
+    }, 5 * 60 * 1000).unref();
+    process.once('exit', () => releaseSchedulerLock(schedulerLockPath));
+  } else {
+    console.log('[taxScheduler] Disabled (SCHEDULER_ENABLED=false).');
+  }
 
   // Loopback only: nginx is the single public entry point (rate limits, TLS, real client IP).
   const host = process.env.BIND_HOST || '127.0.0.1';

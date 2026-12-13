@@ -1,9 +1,6 @@
 import React, { useState } from 'react';
 import { PieChart } from 'lucide-react';
-
-const formatPLN = (val) => {
-  return new Intl.NumberFormat('pl-PL', { style: 'currency', currency: 'PLN' }).format(val || 0);
-};
+import { formatPLN } from '../utils/formatMoney';
 
 export default function TaxDistributionDonut({ targetMonth, yearTotals, settings: _settings, lang = 'en' }) {
   const [period, setPeriod] = useState('month'); // 'month' | 'year'

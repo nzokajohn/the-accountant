@@ -6,7 +6,6 @@ import { createPortal } from 'react-dom';
 import { toast } from 'sonner';
 import { FileText, CheckCircle, Trash2, AlertTriangle, ArrowLeft, Check, ChevronLeft, ChevronRight, Search, Clock, X, Calendar, CheckCircle2, Plus, Maximize2, Minimize2, MoreVertical, ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react';
 
-
 import { normalizeDateToYmd } from '../utils/accountantExport';
 import { explainBookkeepingStatus } from '../utils/handoffPreflight';
 import { formatIBAN } from '../utils/validation';
@@ -16,6 +15,8 @@ import { defaultVehicleDeduction } from '../utils/taxCalculator';
 import { getCanonicalPaymentKey } from '../utils/paymentKeys';
 import { sortExpensesList } from '../utils/invoiceSort';
 import { guardNumericKeyDown, sanitizeDecimalInput, validateExpenseAmounts } from '../utils/inputValidation';
+import { withViewTransition } from '../utils/viewTransition';
+import { formatPLN } from '../utils/formatMoney';
 
 
 export default function ExpenseTracker({ 
@@ -328,23 +329,23 @@ export default function ExpenseTracker({
     { num: 12, name: 'December', namePl: 'Grudzień' }
   ];
 
-  const handlePrevMonth = () => {
+  const handlePrevMonth = () => withViewTransition(() => {
     if (activeMonth === 1) {
       setActiveMonth(12);
       setActiveYear(prev => prev - 1);
     } else {
       setActiveMonth(prev => prev - 1);
     }
-  };
+  });
 
-  const handleNextMonth = () => {
+  const handleNextMonth = () => withViewTransition(() => {
     if (activeMonth === 12) {
       setActiveMonth(1);
       setActiveYear(prev => prev + 1);
     } else {
       setActiveMonth(prev => prev + 1);
     }
-  };
+  });
 
   const handleOpenPaymentModal = (exp) => {
     if (!exp) return;
@@ -619,9 +620,6 @@ export default function ExpenseTracker({
     toast.success(lang === 'pl' ? 'Wydatek został pomyślnie dodany do kosztów!' : 'Expense confirmed and added to costs!');
   };
 
-  const formatPLN = (val) => {
-    return new Intl.NumberFormat('pl-PL', { style: 'currency', currency: 'PLN' }).format(val || 0);
-  };
 
   const formatCurrency = (val, curr) => {
     return new Intl.NumberFormat('pl-PL', { style: 'currency', currency: curr || 'PLN' }).format(val || 0);

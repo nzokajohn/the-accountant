@@ -66,6 +66,7 @@ import { generateTaxMicroaccount, generateZusAccount, formatIBAN } from '../util
 import { getCanonicalPaymentKey } from '../utils/paymentKeys';
 import { getWarsawDateParts } from '../utils/taxBaseline';
 import { isClientFrozen } from '../utils/accountantNotifications';
+import { withViewTransition } from '../utils/viewTransition';
 
 const InvoiceCreator = lazy(() => import('./InvoiceCreator'));
 const EurekaKisPanel = lazy(() => import('./EurekaKisPanel'));
@@ -1132,13 +1133,13 @@ export default function AccountantPortal({
             </div>
             <div className="tab-header-actions" style={{ flexWrap: 'wrap', justifyContent: 'flex-end' }}>
               <div className="period-selector-pill">
-                <button type="button" onClick={() => setSelectedMonth(m => shiftMonth(m, -1))} aria-label="Previous month">
+                <button type="button" onClick={() => withViewTransition(() => setSelectedMonth(m => shiftMonth(m, -1)))} aria-label="Previous month">
                   <ChevronLeft size={15} />
                 </button>
                 <span style={{ minWidth: '115px', textAlign: 'center', fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
                   {formatMonthLabel(selectedMonth, isPl)}
                 </span>
-                <button type="button" onClick={() => setSelectedMonth(m => shiftMonth(m, 1))} aria-label="Next month">
+                <button type="button" onClick={() => withViewTransition(() => setSelectedMonth(m => shiftMonth(m, 1)))} aria-label="Next month">
                   <ChevronRight size={15} />
                 </button>
               </div>
@@ -1786,13 +1787,13 @@ export default function AccountantPortal({
 
               <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.45rem' }}>
                 <div className="period-selector-pill">
-                  <button type="button" onClick={() => setSelectedMonth(m => shiftMonth(m, -1))} aria-label="Previous month">
+                  <button type="button" onClick={() => withViewTransition(() => setSelectedMonth(m => shiftMonth(m, -1)))} aria-label="Previous month">
                     <ChevronLeft size={15} />
                   </button>
                   <span style={{ minWidth: '115px', textAlign: 'center', fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
                     {formatMonthLabel(selectedMonth, isPl)}
                   </span>
-                  <button type="button" onClick={() => setSelectedMonth(m => shiftMonth(m, 1))} aria-label="Next month">
+                  <button type="button" onClick={() => withViewTransition(() => setSelectedMonth(m => shiftMonth(m, 1)))} aria-label="Next month">
                     <ChevronRight size={15} />
                   </button>
                 </div>
@@ -1856,7 +1857,7 @@ export default function AccountantPortal({
                         key={st.id}
                         type="button"
                         className={`segmented-pill-btn${reviewSubTab === st.id ? ' active' : ''}`}
-                        onClick={() => setReviewSubTab(st.id)}
+                        onClick={() => withViewTransition(() => setReviewSubTab(st.id))}
                       >
                         <Icon size={14} className="pill-icon" />
                         <span>{isPl ? st.pl : st.en}</span>
@@ -2610,10 +2611,10 @@ export default function AccountantPortal({
               </div>
               <div className="tab-header-actions" style={{ flexWrap: 'wrap', justifyContent: 'flex-end' }}>
                 <div className="segmented-pill-container">
-                  <button type="button" className={`segmented-pill-btn${billingSubView === 'list' ? ' active' : ''}`} onClick={() => setBillingSubView('list')}>
+                  <button type="button" className={`segmented-pill-btn${billingSubView === 'list' ? ' active' : ''}`} onClick={() => withViewTransition(() => setBillingSubView('list'))}>
                     {isPl ? 'Lista faktur' : 'Invoice List'}
                   </button>
-                  <button type="button" className={`segmented-pill-btn${billingSubView === 'create' ? ' active' : ''}`} onClick={() => setBillingSubView('create')}>
+                  <button type="button" className={`segmented-pill-btn${billingSubView === 'create' ? ' active' : ''}`} onClick={() => withViewTransition(() => setBillingSubView('create'))}>
                     {isPl ? '+ Wystaw fakturę' : '+ Issue Invoice'}
                   </button>
                 </div>

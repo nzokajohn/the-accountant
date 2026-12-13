@@ -9,6 +9,7 @@ import {
   getEffectiveExpenseTaxAmounts,
 } from '../utils/taxCalculator';
 import { t } from '../utils/translations';
+import { formatPLN } from '../utils/formatMoney';
 
 const normalizeDateToYmd = (dStr) => {
   if (!dStr) return '';
@@ -22,10 +23,6 @@ const normalizeDateToYmd = (dStr) => {
 
 export default function JointPitCalculator({ settings, invoices = [], expenses = [], themeToggle }) {
   const lang = settings?.language || 'en';
-  const formatPLN = (val) => {
-    const num = parseFloat(val) || 0;
-    return new Intl.NumberFormat('pl-PL', { style: 'currency', currency: 'PLN' }).format(num);
-  };
 
   const getJdgSummary = (taxYear = 2026) => {
     const targetYearStr = String(taxYear);

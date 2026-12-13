@@ -1,5 +1,6 @@
 import React from 'react';
 import { Activity, ShieldCheck, Zap, PieChart } from 'lucide-react';
+import { formatPLN } from '../utils/formatMoney';
 
 export default function FinancialHealthCard({ 
   totalRevenue = 0, 
@@ -32,10 +33,6 @@ export default function FinancialHealthCard({
   const runwayFormatted = rawRunway > 36 
     ? (isEn ? `> 36+ mo` : `> 36+ mies.`) 
     : `~${rawRunway.toFixed(1)} ${isEn ? 'mo' : 'mies.'}`;
-
-  const formatPLN = (val) => {
-    return new Intl.NumberFormat('pl-PL', { style: 'currency', currency: 'PLN' }).format(val || 0);
-  };
 
   // Breakdown values
   const calcOtherCosts = otherCostsSum !== undefined ? otherCostsSum : totalCosts;

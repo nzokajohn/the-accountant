@@ -6,6 +6,7 @@ import { t } from '../utils/translations';
 import { formatIBAN } from '../utils/validation';
 import { API_BASE_URL } from '../utils/config';
 import { getWarsawDateParts } from '../utils/taxBaseline';
+import { formatPLN } from '../utils/formatMoney';
 
 const isEuCountry = (countryName) => {
   if (!countryName) return false;
@@ -572,10 +573,6 @@ export default function PartnersTab({
 
     return false;
   });
-
-  const formatPLN = (val) => {
-    return new Intl.NumberFormat('pl-PL', { style: 'currency', currency: 'PLN' }).format(val);
-  };
 
   // Perform NIP lookups via backend
   const handleNipLookup = async (nipToLookup) => {

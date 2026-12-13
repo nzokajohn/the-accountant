@@ -15,6 +15,8 @@ import InfoTooltip from './InfoTooltip';
 import FinancialHealthCard from './FinancialHealthCard';
 import TaxDistributionDonut from './TaxDistributionDonut';
 import { getObligationSettlementState, canManuallyVerifyPeriod, buildUnmarkedPaidStatus } from '../utils/taxBaseline';
+import { withViewTransition } from '../utils/viewTransition';
+import { formatPLN } from '../utils/formatMoney';
 
 // Shared month switcher (period-selector-pill)
 function MonthPill({ months, value, onSelect, lang, year }) {
@@ -22,9 +24,9 @@ function MonthPill({ months, value, onSelect, lang, year }) {
   const cur = months[i];
   return (
     <div className="period-selector-pill">
-      <button type="button" disabled={i <= 0} onClick={() => onSelect(months[i - 1])} aria-label={lang === 'pl' ? 'Poprzedni miesiąc' : 'Previous month'}><ChevronLeft size={18} /></button>
+      <button type="button" disabled={i <= 0} onClick={() => withViewTransition(() => onSelect(months[i - 1]))} aria-label={lang === 'pl' ? 'Poprzedni miesiąc' : 'Previous month'}><ChevronLeft size={18} /></button>
       <span className="dv-period-label">{cur ? `${lang === 'pl' ? cur.monthNamePl : cur.monthName} ${year}` : '—'}</span>
-      <button type="button" disabled={i < 0 || i >= months.length - 1} onClick={() => onSelect(months[i + 1])} aria-label={lang === 'pl' ? 'Następny miesiąc' : 'Next month'}><ChevronRight size={18} /></button>
+      <button type="button" disabled={i < 0 || i >= months.length - 1} onClick={() => withViewTransition(() => onSelect(months[i + 1]))} aria-label={lang === 'pl' ? 'Następny miesiąc' : 'Next month'}><ChevronRight size={18} /></button>
     </div>
   );
 }
@@ -49,7 +51,6 @@ const normalizeDateToYmd = (dStr) => {
   }
   return clean;
 };
-
 
 const getDeadlineDate = (monthStr, targetDay) => {
   if (!monthStr) return '';
@@ -310,10 +311,6 @@ export default function Dashboard({
       .catch(err => console.error('Failed to get host IP:', err));
   }, []);
 
-  const formatPLN = (val) => {
-    const num = Number(val);
-    return new Intl.NumberFormat('pl-PL', { style: 'currency', currency: 'PLN' }).format(Number.isFinite(num) ? num : 0);
-  };
 
   const formatCurrency = (val, currency) => {
     if (!currency || currency === 'PLN') return formatPLN(val);
@@ -1162,7 +1159,7 @@ export default function Dashboard({
           <div className="segmented-pill-container">
             <button
               className={`segmented-pill-btn ${dashboardMode === 'settlement' ? 'active' : ''}`}
-              onClick={() => setDashboardMode('settlement')}
+              onClick={() => withViewTransition(() => setDashboardMode('settlement'))}
               data-tooltip={lang === 'pl' ? 'Miesięczne i roczne zobowiązania PIT, VAT oraz ZUS' : 'Monthly & annual PIT, VAT, and ZUS settlement summary'}
               data-tooltip-pos="bottom"
             >
@@ -1172,7 +1169,7 @@ export default function Dashboard({
             </button>
             <button
               className={`segmented-pill-btn ${dashboardMode === 'ledger' ? 'active' : ''}`}
-              onClick={() => setDashboardMode('ledger')}
+              onClick={() => withViewTransition(() => setDashboardMode('ledger'))}
               data-tooltip={lang === 'pl' ? 'Szczegółowa księga przychodów, kosztów i przepływów pieniężnych' : 'Detailed ledger of revenues, expenses, and cash flow'}
               data-tooltip-pos="bottom"
             >

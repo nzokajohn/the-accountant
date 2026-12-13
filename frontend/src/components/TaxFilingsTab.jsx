@@ -18,6 +18,7 @@ import TemplatesVaultModal from './TemplatesVaultModal';
 import IconDockTabs from './IconDockTabs';
 
 import { calculateZusAnnualReconciliation, computePriorDecemberSeed, computeMonthlyZusBreakdown, getStatutoryParams, getPitRevenueDateYmd, getPitExpenseDateYmd, getZusScheme as getZusSchemeCore, getMonthSuspensionInfo, isMonthFullySuspended, isInvoiceRecognizedForPit, getEffectiveExpenseTaxAmounts, getVatLockStatus, getIkzeAnnualSummary } from '../utils/taxCalculator';
+import { withViewTransition } from '../utils/viewTransition';
 
 export default function TaxFilingsTab({ invoices = [], expenses = [], settings = {}, onSaveSettings, onTogglePayment, onToggleExpensePayment, themeToggle, initialSubTab }) {
   const lang = settings?.language || 'en';
@@ -338,7 +339,7 @@ export default function TaxFilingsTab({ invoices = [], expenses = [], settings =
     openingMinYear && openingMinMonth && selectedYear === openingMinYear && selectedMonth <= openingMinMonth
   );
 
-  const handlePrevMonth = () => {
+  const handlePrevMonth = () => withViewTransition(() => {
     if (isAtMinPeriod) return;
     if (selectedMonth === 1) {
       if (isBeforeOpening(selectedYear - 1, 12)) return;
@@ -348,16 +349,16 @@ export default function TaxFilingsTab({ invoices = [], expenses = [], settings =
       if (isBeforeOpening(selectedYear, selectedMonth - 1)) return;
       setSelectedMonth(prev => prev - 1);
     }
-  };
+  });
 
-  const handleNextMonth = () => {
+  const handleNextMonth = () => withViewTransition(() => {
     if (selectedMonth === 12) {
       setSelectedMonth(1);
       setSelectedYear(prev => prev + 1);
     } else {
       setSelectedMonth(prev => prev + 1);
     }
-  };
+  });
 
   // Helper for localized labels: pure English in EN mode, pure Polish in PL mode
   const biLabel = (en, pl) => {
