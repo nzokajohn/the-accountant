@@ -8,7 +8,7 @@ const here = fileURLToPath(new URL('.', import.meta.url));
 import { HEAD, HEADER, FOOTER, CTA, DISCLAIMER } from './src/seo/partials.js';
 
 // Static SEO pages: every <section>/<slug>/index.html (plus each section's own index.html) is a build entry.
-const seoEntries = Object.fromEntries(['kalkulatory', 'poradniki', 'en/calculators', 'en/guides'].flatMap((dir) => {
+const seoEntries = Object.fromEntries(['kalkulatory', 'poradniki', 'en/calculators', 'en/guides', 'program-do-ksiegowosci-jdg'].flatMap((dir) => {
   const root = resolve(here, dir);
   if (!existsSync(root)) return [];
   const slugs = readdirSync(root, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);

@@ -16,7 +16,10 @@ const PAGES = {
       ['/poradniki/jak-wystawic-fakture-w-ksef/', 'Jak wystawić fakturę w KSeF'],
       ['/poradniki/terminy-jpk-v7/', 'Terminy JPK_V7M i JPK_V7K'],
       ['/poradniki/mikrorachunek-podatkowy/', 'Mikrorachunek podatkowy'],
-      ['/poradniki/ksef-dla-cudzoziemca-jdg/', 'KSeF i JDG dla cudzoziemca']
+      ['/poradniki/ksef-dla-cudzoziemca-jdg/', 'KSeF i JDG dla cudzoziemca'],
+      ['/poradniki/ksef-od-kiedy-obowiazkowy/', 'KSeF – od kiedy obowiązkowy'],
+      ['/poradniki/faktura-korygujaca-w-ksef/', 'Faktura korygująca w KSeF'],
+      ['/poradniki/zwolnienie-z-vat-limit-2026/', 'Zwolnienie z VAT – limit 240 000 zł']
     ]
   },
   en: {
@@ -31,14 +34,17 @@ const PAGES = {
       ['/en/guides/ksef-invoice/', 'How to issue an invoice in KSeF'],
       ['/en/guides/jpk-v7-deadlines/', 'JPK_V7M and JPK_V7K deadlines'],
       ['/en/guides/tax-micro-account/', 'Tax micro-account (mikrorachunek)'],
-      ['/en/guides/ksef-for-foreigners/', 'KSeF and a JDG for foreigners']
+      ['/en/guides/ksef-for-foreigners/', 'KSeF and a JDG for foreigners'],
+      ['/en/guides/ksef-mandatory-dates/', 'When KSeF becomes mandatory'],
+      ['/en/guides/ksef-correction-invoice/', 'Correction invoices in KSeF'],
+      ['/en/guides/vat-exemption-limit-2026/', 'VAT exemption limit 2026 (PLN 240,000)']
     ]
   }
 };
 
 const T = {
   pl: {
-    home: '/?lang=pl', calcs: '/kalkulatory/', guides: '/poradniki/', calcsLabel: 'Kalkulatory', guidesLabel: 'Poradniki',
+    home: '/?lang=pl', appHref: '/program-do-ksiegowosci-jdg/', calcs: '/kalkulatory/', guides: '/poradniki/', calcsLabel: 'Kalkulatory', guidesLabel: 'Poradniki',
     start: 'Zacznij', nav: 'Główna', switchLabel: 'EN', switchAria: 'Switch to English',
     notice: 'Uwaga',
     disclaimer: 'Kalkulatory i poradniki przygotowano z pomocą sztucznej inteligencji (AI), więc mogą zawierać błędy lub nieaktualne dane. Wyniki są szacunkowe, mają charakter wyłącznie informacyjny i nie są doradztwem podatkowym. Przed podjęciem decyzji lub złożeniem deklaracji potwierdź wszystko z księgową, biurem rachunkowym lub doradcą podatkowym.',
@@ -50,7 +56,7 @@ const T = {
     ctaBtn: 'Załóż konto'
   },
   en: {
-    home: '/?lang=en', calcs: '/en/calculators/', guides: '/en/guides/', calcsLabel: 'Calculators', guidesLabel: 'Guides',
+    home: '/?lang=en', appHref: '/', calcs: '/en/calculators/', guides: '/en/guides/', calcsLabel: 'Calculators', guidesLabel: 'Guides',
     start: 'Start', nav: 'Main', switchLabel: 'PL', switchAria: 'Przełącz na polski',
     notice: 'Note',
     disclaimer: 'These calculators and guides were prepared with the help of artificial intelligence (AI), so they may contain mistakes or outdated data. Results are estimates for information only and are not tax advice. Before making a decision or filing a return, confirm everything with an accountant, accounting office or tax adviser.',
@@ -118,7 +124,7 @@ export const FOOTER = (lang) => {
         <div>
           <h3>The Accountant</h3>
           <ul>
-            <li><a href="${t.home}">${t.appLink}</a></li>
+            <li><a href="${t.appHref}">${t.appLink}</a></li>
             <li><a href="${GITHUB}" rel="noopener">${t.source}</a></li>
             <li><a href="${GITHUB}/blob/main/COMMERCIAL-LICENSE.md" rel="noopener">${t.license}</a></li>
             <li><a href="/terms${q}">${t.terms}</a></li>

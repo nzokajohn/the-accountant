@@ -65,6 +65,10 @@ Free during Open Beta (Early Access) — no credit card required / Darmowy dost�
 - [Terminy JPK_V7M i JPK_V7K](https://your-domain.example/poradniki/terminy-jpk-v7/)
 - [Mikrorachunek podatkowy](https://your-domain.example/poradniki/mikrorachunek-podatkowy/)
 - [KSeF i JDG dla cudzoziemca](https://your-domain.example/poradniki/ksef-dla-cudzoziemca-jdg/)
+- [KSeF – od kiedy obowiązkowy](https://your-domain.example/poradniki/ksef-od-kiedy-obowiazkowy/)
+- [Faktura korygująca w KSeF](https://your-domain.example/poradniki/faktura-korygujaca-w-ksef/)
+- [Zwolnienie z VAT – limit 240 000 zł](https://your-domain.example/poradniki/zwolnienie-z-vat-limit-2026/)
+- [Program do faktur i księgowości JDG z KSeF 2.0](https://your-domain.example/program-do-ksiegowosci-jdg/)
 
 ## Source code
 - [GitHub: nzokajohn/the-accountant](https://github.com/nzokajohn/the-accountant) (AGPL-3.0, commercial license available)
@@ -79,3 +83,6 @@ Free during Open Beta (Early Access) — no credit card required / Darmowy dost�
 - [JPK_V7M and JPK_V7K deadlines](https://your-domain.example/en/guides/jpk-v7-deadlines/)
 - [Tax micro-account](https://your-domain.example/en/guides/tax-micro-account/)
 - [KSeF for foreigners with a JDG](https://your-domain.example/en/guides/ksef-for-foreigners/)
+- [When KSeF becomes mandatory](https://your-domain.example/en/guides/ksef-mandatory-dates/)
+- [Correction invoices in KSeF](https://your-domain.example/en/guides/ksef-correction-invoice/)
+- [VAT exemption limit 2026 (PLN 240,000)](https://your-domain.example/en/guides/vat-exemption-limit-2026/)

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-alt="/poradniki/faktura-korygujaca-w-ksef/">
+  <head>
+    <meta charset="UTF-8" />
+    <title>KSeF correction invoice – how to fix a Polish e-invoice</title>
+    <meta name="description" content="How to correct an invoice in KSeF: correction invoice instead of cancelling, the KSeF number of the corrected invoice, wrong buyer NIP, batch corrections." />
+    <link rel="canonical" href="https://your-domain.example/en/guides/ksef-correction-invoice/" />
+    <link rel="alternate" hreflang="en" href="https://your-domain.example/en/guides/ksef-correction-invoice/" />
+    <link rel="alternate" hreflang="pl" href="https://your-domain.example/poradniki/faktura-korygujaca-w-ksef/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://your-domain.example/en/guides/ksef-correction-invoice/" />
+    <meta property="og:title" content="Correction invoices in KSeF" />
+    <meta property="og:description" content="How to correct an invoice in KSeF: correction invoice instead of cancelling, the KSeF number of the corrected invoice, wrong buyer NIP, batch corrections." />
+    <!--seo-head-->
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "The Accountant", "item": "https://your-domain.example/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://your-domain.example/en/guides/"}, {"@type": "ListItem", "position": 3, "name": "Correction invoices in KSeF", "item": "https://your-domain.example/en/guides/ksef-correction-invoice/"}]}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Correction invoices in KSeF", "description": "How to correct an invoice in KSeF: correction invoice instead of cancelling, the KSeF number of the corrected invoice, wrong buyer NIP, batch corrections.", "inLanguage": "en", "datePublished": "2026-12-14", "dateModified": "2026-12-14", "mainEntityOfPage": "https://your-domain.example/en/guides/ksef-correction-invoice/", "image": "https://your-domain.example/og-image.png", "author": {"@type": "Organization", "name": "The Accountant", "url": "https://your-domain.example/"}, "publisher": {"@type": "Organization", "name": "The Accountant", "logo": {"@type": "ImageObject", "url": "https://your-domain.example/logo.png"}}}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can I cancel an invoice in KSeF?", "acceptedAnswer": {"@type": "Answer", "text": "No. An invoice with a KSeF number cannot be cancelled or deleted. Mistakes are fixed with a correction invoice."}}, {"@type": "Question", "name": "Can the buyer issue a correction note for a KSeF invoice?", "acceptedAnswer": {"@type": "Answer", "text": "No. Correction notes do not work in KSeF – the buyer asks the seller to issue a correction invoice."}}, {"@type": "Question", "name": "What if a KSeF invoice has the wrong buyer NIP?", "acceptedAnswer": {"@type": "Answer", "text": "Issue a correction to zero for the wrong buyer and a new, correct invoice for the right customer."}}]}</script>
+  </head>
+  <body>
+  <div class="lp-root">
+  <!--seo-header-->
+  <main class="seo-main">
+    <div class="lp-container">
+      <div class="tab-page-header">
+        <div class="tab-header-left">
+          <h1 class="tab-header-title">Correction invoices in KSeF</h1>
+          <p class="tab-header-subtitle">A KSeF invoice cannot be deleted or cancelled. Every mistake is fixed with a correction invoice (faktura korygująca).</p>
+        </div>
+      </div>
+      <!--seo-disclaimer-->
+      <section class="glass-panel seo-panel">
+        <h2>Only a correction invoice</h2>
+        <p>Once an invoice has a KSeF number it stays in the system permanently – it cannot be cancelled or deleted. Buyer-issued correction notes (noty korygujące) do not work in KSeF either, so the only fix is a <strong>correction invoice issued by the seller</strong>. If you are the buyer and spot an error, ask the seller for a correction.</p>
+      </section>
+      <section class="glass-panel seo-panel">
+        <h2>What the correction must contain</h2>
+        <ul><li>a marking that it is a correction invoice (in FA(3): invoice type KOR),</li><li>the number and issue date of the corrected invoice (field NrFaKorygowanej),</li><li><strong>the KSeF number of the corrected invoice</strong> if it was issued in KSeF (flag NrKSeF = 1 and field NrKSeFFaKorygowanej); for an invoice issued outside KSeF the flag NrKSeFN is used,</li><li>the corrected data: lines before and after, or the differences in amounts and VAT, optionally the reason.</li></ul>
+      </section>
+      <section class="glass-panel seo-panel">
+        <h2>Typical cases</h2>
+        <ul><li><strong>Wrong price, quantity or VAT rate</strong> – an amount correction (down or up).</li><li><strong>Wrong description of goods or services</strong> – a data correction with no change in amounts. That is why the seller should type the service name and the software should never change it on its own.</li><li><strong>Wrong buyer NIP</strong> – you cannot switch it to another company's NIP. Issue a correction to zero for the wrong buyer and a new invoice for the right one.</li><li><strong>Wrong original invoice number</strong> – give it in NrFaKorygowany and the correct number in NrFaKorygowanej.</li></ul>
+      </section>
+      <section class="glass-panel seo-panel">
+        <h2>Batch corrections</h2>
+        <p>One correction invoice can cover several invoices (e.g. a quarterly discount). Give each corrected invoice separately – in FA(3), in separate DaneFaKorygowanej elements.</p>
+      </section>
+      <section class="glass-panel seo-panel">
+        <h2>When to account for the correction in VAT</h2>
+        <p>A <strong>downward</strong> correction is generally settled in the period you issue it, provided you have documentation of the agreed terms with the buyer. An <strong>upward</strong> correction caused by an error (the reason existed at the time of sale) goes back to the original period; one caused by new circumstances is settled currently.</p>
+      </section>
+      <section class="glass-panel seo-panel">
+        <h2>Frequently asked questions</h2>
+        <h3>Can I cancel an invoice in KSeF?</h3>
+        <p>No. An invoice with a KSeF number cannot be cancelled or deleted. Mistakes are fixed with a correction invoice.</p>
+        <h3>Can the buyer issue a correction note for a KSeF invoice?</h3>
+        <p>No. Correction notes do not work in KSeF – the buyer asks the seller to issue a correction invoice.</p>
+        <h3>What if a KSeF invoice has the wrong buyer NIP?</h3>
+        <p>Issue a correction to zero for the wrong buyer and a new, correct invoice for the right customer.</p>
+      </section>
+      <!--seo-cta-->
+    </div>
+  </main>
+  <!--seo-footer-->
+  </div>
+  </body>
+</html>

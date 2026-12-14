@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pl" data-theme="light" data-alt="/en/guides/ksef-correction-invoice/">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Faktura korygująca w KSeF – jak wystawić korektę (FA(3))</title>
+    <meta name="description" content="Jak poprawić fakturę w KSeF: korekta zamiast noty i anulowania, numer KSeF faktury korygowanej, błędny NIP nabywcy i korekta zbiorcza." />
+    <link rel="canonical" href="https://your-domain.example/poradniki/faktura-korygujaca-w-ksef/" />
+    <link rel="alternate" hreflang="pl" href="https://your-domain.example/poradniki/faktura-korygujaca-w-ksef/" />
+    <link rel="alternate" hreflang="en" href="https://your-domain.example/en/guides/ksef-correction-invoice/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://your-domain.example/poradniki/faktura-korygujaca-w-ksef/" />
+    <meta property="og:title" content="Faktura korygująca w KSeF" />
+    <meta property="og:description" content="Jak poprawić fakturę w KSeF: korekta zamiast noty i anulowania, numer KSeF faktury korygowanej, błędny NIP nabywcy i korekta zbiorcza." />
+    <!--seo-head-->
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "The Accountant", "item": "https://your-domain.example/"}, {"@type": "ListItem", "position": 2, "name": "Poradniki", "item": "https://your-domain.example/poradniki/"}, {"@type": "ListItem", "position": 3, "name": "Faktura korygująca w KSeF", "item": "https://your-domain.example/poradniki/faktura-korygujaca-w-ksef/"}]}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Faktura korygująca w KSeF", "description": "Jak poprawić fakturę w KSeF: korekta zamiast noty i anulowania, numer KSeF faktury korygowanej, błędny NIP nabywcy i korekta zbiorcza.", "inLanguage": "pl", "datePublished": "2026-12-14", "dateModified": "2026-12-14", "mainEntityOfPage": "https://your-domain.example/poradniki/faktura-korygujaca-w-ksef/", "image": "https://your-domain.example/og-image.png", "author": {"@type": "Organization", "name": "The Accountant", "url": "https://your-domain.example/"}, "publisher": {"@type": "Organization", "name": "The Accountant", "logo": {"@type": "ImageObject", "url": "https://your-domain.example/logo.png"}}}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Czy można anulować fakturę w KSeF?", "acceptedAnswer": {"@type": "Answer", "text": "Nie. Faktura, której nadano numer KSeF, nie może zostać anulowana ani usunięta. Błąd poprawia się fakturą korygującą."}}, {"@type": "Question", "name": "Czy nabywca może wystawić notę korygującą do faktury z KSeF?", "acceptedAnswer": {"@type": "Answer", "text": "Nie. W KSeF noty korygujące nie funkcjonują – nabywca prosi sprzedawcę o wystawienie faktury korygującej."}}, {"@type": "Question", "name": "Co zrobić, gdy faktura w KSeF ma zły NIP nabywcy?", "acceptedAnswer": {"@type": "Answer", "text": "Wystawić fakturę korygującą do zera dla błędnego nabywcy i nową, prawidłową fakturę dla właściwego kontrahenta."}}]}</script>
+  </head>
+  <body>
+  <div class="lp-root">
+  <!--seo-header-->
+  <main class="seo-main">
+    <div class="lp-container">
+      <div class="tab-page-header">
+        <div class="tab-header-left">
+          <h1 class="tab-header-title">Faktura korygująca w KSeF</h1>
+          <p class="tab-header-subtitle">Faktury z KSeF nie da się usunąć ani anulować. Każdy błąd poprawiasz fakturą korygującą.</p>
+        </div>
+      </div>
+      <!--seo-disclaimer-->
+      <section class="glass-panel seo-panel">
+        <h2>Tylko faktura korygująca</h2>
+        <p>Faktura z nadanym numerem KSeF zostaje w systemie na stałe – nie można jej anulować ani usunąć. W KSeF nie funkcjonują też noty korygujące, więc jedyną formą poprawienia błędu jest <strong>faktura korygująca wystawiona przez sprzedawcę</strong>. Jeśli to Ty jesteś nabywcą i widzisz błąd, poproś sprzedawcę o korektę.</p>
+      </section>
+      <section class="glass-panel seo-panel">
+        <h2>Co musi zawierać korekta</h2>
+        <ul><li>oznaczenie, że to faktura korygująca (w FA(3): rodzaj faktury KOR),</li><li>numer i datę wystawienia faktury korygowanej (pole NrFaKorygowanej),</li><li><strong>numer KSeF faktury korygowanej</strong> – jeśli była wystawiona w KSeF (znacznik NrKSeF = 1 i pole NrKSeFFaKorygowanej); dla faktury spoza KSeF używa się znacznika NrKSeFN,</li><li>poprawione dane: pozycje przed i po korekcie albo różnice kwot i podatku, opcjonalnie przyczynę korekty.</li></ul>
+      </section>
+      <section class="glass-panel seo-panel">
+        <h2>Typowe sytuacje</h2>
+        <ul><li><strong>Zła cena, ilość lub stawka VAT</strong> – korekta kwot (zmniejszająca lub zwiększająca).</li><li><strong>Zły opis towaru lub usługi</strong> – korekta danych pozycji bez zmiany kwot. Dlatego warto, by nazwę usługi wpisywał sprzedawca, a program jej samodzielnie nie zmieniał.</li><li><strong>Błędny NIP nabywcy</strong> – nie zmienisz go korektą na NIP innej firmy. Wystawiasz korektę „do zera” do błędnego nabywcy i nową fakturę dla właściwego.</li><li><strong>Błędny numer faktury pierwotnej</strong> – podajesz go w polu NrFaKorygowany, a poprawny numer w NrFaKorygowanej.</li></ul>
+      </section>
+      <section class="glass-panel seo-panel">
+        <h2>Korekta zbiorcza</h2>
+        <p>Jedną fakturą korygującą możesz objąć wiele faktur (np. rabat za kwartał). Dane każdej korygowanej faktury podajesz osobno – w FA(3) w odrębnych elementach DaneFaKorygowanej.</p>
+      </section>
+      <section class="glass-panel seo-panel">
+        <h2>Kiedy rozliczyć korektę w VAT</h2>
+        <p>Korektę <strong>zmniejszającą</strong> podstawę opodatkowania rozliczasz co do zasady w okresie, w którym ją wystawiłeś, jeśli masz dokumentację uzgodnienia warunków z nabywcą. Korektę <strong>zwiększającą</strong> wynikającą z błędu (przyczyna istniała przy sprzedaży) ujmujesz w okresie pierwotnej sprzedaży, a wynikającą z nowych okoliczności – na bieżąco.</p>
+      </section>
+      <section class="glass-panel seo-panel">
+        <h2>Najczęstsze pytania</h2>
+        <h3>Czy można anulować fakturę w KSeF?</h3>
+        <p>Nie. Faktura, której nadano numer KSeF, nie może zostać anulowana ani usunięta. Błąd poprawia się fakturą korygującą.</p>
+        <h3>Czy nabywca może wystawić notę korygującą do faktury z KSeF?</h3>
+        <p>Nie. W KSeF noty korygujące nie funkcjonują – nabywca prosi sprzedawcę o wystawienie faktury korygującej.</p>
+        <h3>Co zrobić, gdy faktura w KSeF ma zły NIP nabywcy?</h3>
+        <p>Wystawić fakturę korygującą do zera dla błędnego nabywcy i nową, prawidłową fakturę dla właściwego kontrahenta.</p>
+      </section>
+      <!--seo-cta-->
+    </div>
+  </main>
+  <!--seo-footer-->
+  </div>
+  </body>
+</html>
