@@ -234,3 +234,12 @@ summary {
   font-size: 0.9rem;
   color: hsl(var(--text-secondary));
 }
+
+/* Full account number must stay readable on phones: wraps between digit groups, never truncated. */
+.seo-iban {
+  font-family: var(--font-mono);
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.5;
+  margin-bottom: 0.25rem;
+}

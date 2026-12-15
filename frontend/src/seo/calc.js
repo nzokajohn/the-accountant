@@ -3,6 +3,7 @@ import '../index.css';
 import '../components/LandingPage.css';
 import './seo.css';
 import { estimateJdgMonth, estimateIkeIkze } from '../utils/jdgEstimate.js';
+import { generateTaxMicroaccount, validateNIP } from '../utils/validation.js';
 
 const pln = (n) => `${(Number(n) || 0).toLocaleString(document.documentElement.lang === 'en' ? 'en-GB' : 'pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${document.documentElement.lang === 'en' ? 'PLN' : 'zł'}`;
 const EN = document.documentElement.lang === 'en';
@@ -34,6 +35,19 @@ function render(form) {
   };
   const costsField = form.querySelector('[data-costs]');
   if (costsField) costsField.hidden = input.scheme === 'ryczalt' && form.dataset.calc !== 'b2b';
+
+  if (form.dataset.calc === 'microaccount') {
+    const nip = String(form.elements.nip.value).replace(/\D/g, '');
+    const valid = validateNIP(nip);
+    out('iban', valid ? generateTaxMicroaccount(nip) : '—');
+    if (valid) out('status', EN ? 'Valid NIP — official MF account format' : 'Poprawny NIP — oficjalny format mikrorachunku MF');
+    else if (nip.length < 10) out('status', EN ? 'Enter the 10 digits of your NIP' : 'Wpisz 10 cyfr NIP');
+    else out('status', EN ? 'Invalid NIP — check the digits' : 'Nieprawidłowy NIP — sprawdź cyfry');
+    const copy = form.closest('.seo-calc').querySelector('[data-copy]');
+    copy.hidden = !valid;
+    copy.textContent = EN ? 'Copy number' : 'Kopiuj numer';
+    return;
+  }
 
   if (form.dataset.calc === 'ike') {
     const r = ikeEstimate(form);
@@ -134,3 +148,14 @@ document.querySelectorAll('form[data-calc]').forEach((form) => {
   form.addEventListener('submit', (e) => e.preventDefault());
   render(form);
 });
+
+document.querySelectorAll('[data-copy]').forEach((btn) => btn.addEventListener('click', async () => {
+  const el = btn.closest('.seo-calc').querySelector(`[data-out="${btn.dataset.copy}"]`);
+  try {
+    await navigator.clipboard.writeText(el.textContent.replace(/\s/g, ''));
+    btn.textContent = EN ? 'Copied' : 'Skopiowano';
+  } catch {
+    // Clipboard blocked: select the number so it can be copied by hand.
+    getSelection().selectAllChildren(el);
+  }
+}));

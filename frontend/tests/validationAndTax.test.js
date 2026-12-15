@@ -17,6 +17,7 @@ describe('Polish tax & identifier validation', () => {
     assert.equal(validateNIP('526-025-09-95'), true);
     assert.equal(validateNIP('5260250996'), false);
     assert.equal(validateNIP('12345'), false);
+    assert.equal(validateNIP('0000000000'), false);
   });
 
   it('validateIBAN validates Polish IBAN mod-97', () => {

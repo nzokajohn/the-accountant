@@ -8,7 +8,7 @@
 export function validateNIP(nip) {
   if (!nip) return false;
   const cleanNip = nip.replace(/[^0-9]/g, '');
-  if (cleanNip.length !== 10) return false;
+  if (cleanNip.length !== 10 || /^0+$/.test(cleanNip)) return false;
 
   const weights = [6, 5, 7, 2, 3, 4, 5, 6, 7];
   let sum = 0;

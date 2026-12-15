@@ -15,7 +15,7 @@
     <!--seo-head-->
     <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "The Accountant", "item": "https://your-domain.example/"}, {"@type": "ListItem", "position": 2, "name": "Mikrorachunek podatkowy – jak sprawdzić numer i co na niego płacić", "item": "https://your-domain.example/poradniki/mikrorachunek-podatkowy/"}]}</script>
     <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Mikrorachunek podatkowy", "description": "Jak sprawdzić numer mikrorachunku podatkowego po NIP lub PESEL (generator MF) i jak poprawnie opisać przelew PIT, ryczałtu i VAT w 2026 r.", "inLanguage": "pl", "datePublished": "2026-12-10", "dateModified": "2026-12-15", "mainEntityOfPage": "https://your-domain.example/poradniki/mikrorachunek-podatkowy/", "image": "https://your-domain.example/og-image.png", "author": {"@type": "Organization", "name": "The Accountant", "url": "https://your-domain.example/"}, "publisher": {"@type": "Organization", "name": "The Accountant", "logo": {"@type": "ImageObject", "url": "https://your-domain.example/logo.png"}}}</script>
-    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Jak sprawdzić numer swojego mikrorachunku podatkowego?", "acceptedAnswer": {"@type": "Answer", "text": "Numer mikrorachunku wygenerujesz bezpłatnie w generatorze Ministerstwa Finansów (podatki.gov.pl) podając swój NIP lub PESEL."}}, {"@type": "Question", "name": "Jak opisać przelew na mikrorachunek podatkowy?", "acceptedAnswer": {"@type": "Answer", "text": "W tytule przelewu podaj symbol formularza i okres, np. PPE 26M01 dla ryczałtu lub VAT-7 26M01 dla VAT za styczeń 2026. Symbol PIT-28 dotyczy rozliczenia rocznego."}}, {"@type": "Question", "name": "Czy na mikrorachunek podatkowy płaci się składki ZUS?", "acceptedAnswer": {"@type": "Answer", "text": "Nie. Składki ZUS opłaca się na indywidualny numer rachunku składkowego (NRS) w ZUS."}}]}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Jak sprawdzić numer swojego mikrorachunku podatkowego?", "acceptedAnswer": {"@type": "Answer", "text": "Numer mikrorachunku wygenerujesz bezpłatnie w generatorze Ministerstwa Finansów (podatki.gov.pl) podając NIP (gdy prowadzisz działalność, także bez VAT) albo PESEL (gdy jej nie prowadzisz)."}}, {"@type": "Question", "name": "Jak opisać przelew na mikrorachunek podatkowy?", "acceptedAnswer": {"@type": "Answer", "text": "W tytule przelewu podaj symbol formularza i okres, np. PPE 26M01 dla ryczałtu lub VAT-7 26M01 dla VAT za styczeń 2026. Symbol PIT-28 dotyczy rozliczenia rocznego."}}, {"@type": "Question", "name": "Czy na mikrorachunek podatkowy płaci się składki ZUS?", "acceptedAnswer": {"@type": "Answer", "text": "Nie. Składki ZUS opłaca się na indywidualny numer rachunku składkowego (NRS) w ZUS."}}]}</script>
   </head>
   <body>
   <div class="lp-root">
@@ -29,9 +29,29 @@
         </div>
       </div>
       <!--seo-disclaimer-->
+      <div class="seo-calc">
+      <section class="glass-panel seo-panel">
+        <h2>Generator mikrorachunku podatkowego (NIP)</h2>
+        <form data-calc="microaccount" class="seo-form">
+          <div class="form-group">
+            <label class="form-label">Twój NIP (10 cyfr)
+              <input class="form-input" name="nip" type="text" inputmode="numeric" maxlength="20" placeholder="np. 5261040828" value="" />
+            </label>
+          </div>
+        </form>
+        <div class="dashboard-grid" style="margin-top: 0.75rem;">
+          <div class="stat-card" role="status" style="grid-column: 1 / -1;">
+            <div class="stat-card-header"><span class="stat-card-label">Twój mikrorachunek podatkowy (IBAN)</span></div>
+            <div class="seo-iban" data-out="iban">—</div>
+            <div class="stat-card-change" data-out="status">Wpisz 10 cyfr NIP</div>
+          </div>
+        </div>
+        <p style="margin-top: 0.75rem;"><button type="button" class="lp-btn lp-btn-primary" data-copy="iban" hidden>Kopiuj numer</button></p>
+      </section>
+      </div>
       <section class="glass-panel seo-panel">
         <h2>Jak sprawdzić numer?</h2>
-        <p>Numer wygenerujesz bezpłatnie w generatorze mikrorachunku podatkowego na stronie podatki.gov.pl. Podajesz NIP (jeśli jesteś podatnikiem VAT lub płatnikiem) albo PESEL. Numer nie zmienia się przy zmianie urzędu skarbowego.</p>
+        <p>Wpisz NIP w generatorze powyżej lub w oficjalnym generatorze na stronie podatki.gov.pl. Prowadząc JDG, zawsze podajesz <strong>NIP</strong> – także gdy korzystasz ze zwolnienia z VAT. PESEL jest dla osób, które nie prowadzą działalności i nie są podatnikami VAT ani płatnikami. Numer nie zmienia się przy zmianie urzędu skarbowego.</p>
       </section>
       <section class="glass-panel seo-panel">
         <h2>Co wpłacasz na mikrorachunek?</h2>
@@ -44,7 +64,7 @@
       </section>
       <section class="glass-panel seo-panel">
         <h2>Najczęstsze pytania</h2>
-        <details><summary>Jak sprawdzić numer swojego mikrorachunku podatkowego?</summary><p>Numer mikrorachunku wygenerujesz bezpłatnie w generatorze Ministerstwa Finansów (podatki.gov.pl) podając swój NIP lub PESEL.</p></details>
+        <details><summary>Jak sprawdzić numer swojego mikrorachunku podatkowego?</summary><p>Numer mikrorachunku wygenerujesz bezpłatnie w generatorze Ministerstwa Finansów (podatki.gov.pl) podając NIP (gdy prowadzisz działalność, także bez VAT) albo PESEL (gdy jej nie prowadzisz).</p></details>
         <details><summary>Jak opisać przelew na mikrorachunek podatkowy?</summary><p>W tytule przelewu podaj symbol formularza i okres, np. PPE 26M01 dla ryczałtu lub VAT-7 26M01 dla VAT za styczeń 2026. Symbol PIT-28 dotyczy rozliczenia rocznego.</p></details>
         <details><summary>Czy na mikrorachunek podatkowy płaci się składki ZUS?</summary><p>Nie. Składki ZUS opłaca się na indywidualny numer rachunku składkowego (NRS) w ZUS.</p></details>
       </section>
