@@ -11,7 +11,10 @@ import { APP_PALETTES } from '../utils/palettes';
 import { validateNIP, formatNIP, validateIBAN, formatIBAN, validatePESEL, generateTaxMicroaccount, generateZusAccount } from '../utils/validation';
 import { decodeBirthDateFromPesel } from '../utils/jpkGenerator';
 import { normalizeBankAccounts, formatPolishIban, resolvePolishBankInfo } from '../utils/polishBanks';
-import { getZusScheme, getActiveDaysInYear, getIkzeEligibility, IKZE_LIMIT_JDG_2026, IKZE_LIMIT_STANDARD_2026, IKE_LIMIT_2026 } from '../utils/taxCalculator';
+import { getZusScheme, getActiveDaysInYear, getIkzeEligibility, getStatutoryParams } from '../utils/taxCalculator';
+
+// Pension-account limits shown in the labels follow the current calendar year.
+const LIMITS = getStatutoryParams(new Date().getFullYear());
 import InfoTooltip from './InfoTooltip';
 import DataSafetyModal from './DataSafetyModal';
 import UplModal from './UplModal';
@@ -3206,8 +3209,8 @@ export default function Settings({
                       id: 'ike',
                       enabledField: 'ikeEnabled',
                       checkboxLabel: isPl
-                        ? `Wpłacam na IKE (0% podatku Belki na emeryturze, bez odliczenia od bieżącego PIT; limit 2026: ${IKE_LIMIT_2026.toLocaleString('pl-PL')} PLN)`
-                        : `I contribute to IKE (0% Belka capital gains tax at retirement; 2026 limit: ${IKE_LIMIT_2026.toLocaleString('en-US')} PLN)`
+                        ? `Wpłacam na IKE (0% podatku Belki na emeryturze, bez odliczenia od bieżącego PIT; limit ${LIMITS.year}: ${LIMITS.ikeLimit.toLocaleString('pl-PL')} PLN)`
+                        : `I contribute to IKE (0% Belka capital gains tax at retirement; ${LIMITS.year} limit: ${LIMITS.ikeLimit.toLocaleString('en-US')} PLN)`
                     }
                   ].map((acct) => (
                     <label key={acct.id} style={{ display: 'flex', alignItems: 'flex-start', gap: '0.6rem', cursor: 'pointer', fontSize: '0.88rem', color: 'hsl(var(--text-primary))', lineHeight: 1.4 }}>
@@ -3263,13 +3266,13 @@ export default function Settings({
                         </option>
                         <option value="non_agricultural">
                           {isPl
-                            ? `Pozarolnicza działalność gospodarcza — ${IKZE_LIMIT_JDG_2026.toLocaleString('pl-PL')} PLN (1,8×)`
-                            : `Non-agricultural business (JDG) — ${IKZE_LIMIT_JDG_2026.toLocaleString('en-US')} PLN (1.8×)`}
+                            ? `Pozarolnicza działalność gospodarcza — ${LIMITS.ikzeJdgLimit.toLocaleString('pl-PL')} PLN (1,8×)`
+                            : `Non-agricultural business (JDG) — ${LIMITS.ikzeJdgLimit.toLocaleString('en-US')} PLN (1.8×)`}
                         </option>
                         <option value="standard">
                           {isPl
-                            ? `Standardowy / działalność rolnicza (KRUS) — ${IKZE_LIMIT_STANDARD_2026.toLocaleString('pl-PL')} PLN (1,2×)`
-                            : `Standard / agricultural activity (KRUS) — ${IKZE_LIMIT_STANDARD_2026.toLocaleString('en-US')} PLN (1.2×)`}
+                            ? `Standardowy / działalność rolnicza (KRUS) — ${LIMITS.ikzeStandardLimit.toLocaleString('pl-PL')} PLN (1,2×)`
+                            : `Standard / agricultural activity (KRUS) — ${LIMITS.ikzeStandardLimit.toLocaleString('en-US')} PLN (1.2×)`}
                         </option>
                       </select>
                     </div>

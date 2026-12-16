@@ -50,6 +50,21 @@ describe('Polish tax & identifier validation', () => {
     assert.equal(p2025.minHealthScaleFlat < p2026.minHealthScaleFlat, true);
   });
 
+  it('2027 statutory parameters follow the published notices and are not a fallback', () => {
+    const p = getStatutoryParams(2027);
+    assert.equal(p.isFallbackYear, false);
+    assert.equal(p.minWage, 4950);
+    assert.equal(p.avgWage, 10033);
+    assert.equal(p.zusStandardBase, Math.round(p.avgWage * 0.6 * 100) / 100);
+    assert.equal(p.zusPreferentialBase, Math.round(p.minWage * 0.3 * 100) / 100);
+    assert.equal(p.minHealthScaleFlat, Math.round(p.minWage * 0.09 * 100) / 100);
+    assert.equal(p.ikeLimit, p.avgWage * 3);
+    assert.equal(p.ikzeStandardLimit, Math.round(p.avgWage * 1.2 * 100) / 100);
+    assert.equal(p.ikzeJdgLimit, Math.round(p.avgWage * 1.8 * 100) / 100);
+    assert.equal(getStatutoryParams(2028).isFallbackYear, true);
+    assert.equal(getStatutoryParams(2028).minWage, 4950);
+  });
+
   it('P1-11 & P2-11: computeMonthlyZusBreakdown uses M-1 income and handles suspension', () => {
     const settings = { nip: '5260250995', openingDate: '2023-01-01', taxScheme: 'flat', sicknessOptIn: false };
     const active = computeMonthlyZusBreakdown({

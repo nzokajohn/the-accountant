@@ -1,6 +1,6 @@
 /**
  * Utility functions for Polish Sole Proprietorship (JDG) Tax and ZUS Calculations
- * Supports year-specific statutory parameters (2025, 2026; explicit fallback warning for other years).
+ * Supports year-specific statutory parameters (2025, 2026, 2027; other years fall back to the nearest table).
  */
 import { isReducingCorrection } from './ksefUtils.js';
 
@@ -38,6 +38,25 @@ export const STATUTORY_PARAMS_BY_YEAR = {
     ikzeJdgLimit: 16956,
     ikzeStandardLimit: 11304,
     ikeLimit: 28260
+  },
+  2027: {
+    year: 2027,
+    minWage: 4950, // Dz.U. 2026 poz. 1213
+    avgWage: 10033, // prognozowane przeciętne wynagrodzenie, M.P. 2026 poz. 1098
+    q4AvgWagePrev: 9228.64, // PROVISIONAL (2026 value): GUS publishes Q4 2026 in late January 2027
+    zusStandardBase: 6019.8, // 60% of 10,033 PLN
+    zusPreferentialBase: 1485, // 30% of 4,950 PLN
+    flatTaxHealthCap: 14100, // PROVISIONAL (2026 value): Obwieszczenie MF for 2027 not found yet
+    vatExemptionLimit: 240000, // Art. 113 ust. 1 ustawy o VAT
+    kasowyPitLimit: 2000000, // Art. 14c ustawy o PIT
+    minHealthScaleFlat: 445.5, // 100% * 4,950 * 9%
+    ryczaltHealthTiers: [498.35, 830.58, 1495.04], // PROVISIONAL (2026 values, correct for January; new tiers apply from February)
+    carLimits: { ev: 225000, lowCo2: 150000, highCo2: 100000 },
+    ikzeJdgLimit: 18059.4, // M.P. 2026 poz. 1062
+    ikzeStandardLimit: 12039.6, // M.P. 2026 poz. 1062
+    ikeLimit: 30099, // M.P. 2026 poz. 1081
+    // Figures not yet published when this table was added; replace them and empty this list.
+    provisional: ['q4AvgWagePrev', 'flatTaxHealthCap', 'ryczaltHealthTiers']
   }
 };
 
@@ -46,7 +65,7 @@ export function getStatutoryParams(year = 2026) {
   if (STATUTORY_PARAMS_BY_YEAR[y]) {
     return { ...STATUTORY_PARAMS_BY_YEAR[y], requestedYear: y, isFallbackYear: false };
   }
-  const baseYear = y < 2025 ? 2025 : 2026;
+  const baseYear = y < 2025 ? 2025 : 2027;
   return { ...STATUTORY_PARAMS_BY_YEAR[baseYear], requestedYear: y, isFallbackYear: true };
 }
 
