@@ -81,3 +81,25 @@ export function estimateIkeIkze({ rate = 0, jdg = true, ikze = 0, ike = 0, years
   const plainEnd = r2(plainGross - Math.max(0, plainGross - (ikzeYear + ikeYear) * n) * 0.19);
   return { refund, ikzeLimit, ikeLimit: IKE_LIMIT_2026, ikzeEnd, ikeEnd, plainEnd, gain: r2(ikzeEnd + ikeEnd + refund * n - plainEnd) };
 }
+
+/**
+ * Finds the minimum monthly net invoice needed to keep at least targetNet take-home pay.
+ * Reuses estimateJdgMonth so ZUS, health brackets, and PIT rules stay identical.
+ */
+export function solveInvoiceForTakeHome({ targetNet, costs = 0, scheme = 'ryczalt', rate = 0.12, zusMode = 'standard', sickness = false }) {
+  const goal = Math.max(0, Number(targetNet) || 0);
+  const cost = scheme === 'ryczalt' ? 0 : Math.max(0, Number(costs) || 0);
+  if (goal <= 0 && cost <= 0) return { invoice: 0, ...estimateJdgMonth({ revenue: 0, costs: 0, scheme, rate, zusMode, sickness }) };
+  let lo = 0;
+  let hi = Math.max(10000, (goal + cost + 5000) * 2.5);
+  while (estimateJdgMonth({ revenue: hi, costs, scheme, rate, zusMode, sickness }).net < goal && hi < 1e7) {
+    hi *= 2;
+  }
+  for (let i = 0; i < 30; i++) {
+    const mid = (lo + hi) / 2;
+    if (estimateJdgMonth({ revenue: mid, costs, scheme, rate, zusMode, sickness }).net >= goal) hi = mid;
+    else lo = mid;
+  }
+  const invoice = Math.ceil(hi);
+  return { invoice, ...estimateJdgMonth({ revenue: invoice, costs, scheme, rate, zusMode, sickness }) };
+}

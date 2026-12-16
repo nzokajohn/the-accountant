@@ -187,25 +187,26 @@ export function validateTaxMicroaccount(account, nip) {
 }
 
 /**
- * Generates official Polish Tax Microaccount (Mikrorachunek Podatkowy) from NIP.
- * 
- * @param {string} nip 
+ * Generates official Polish Tax Microaccount (Mikrorachunek Podatkowy) from 10-digit NIP or 11-digit PESEL.
+ *
+ * @param {string} taxId 10-digit NIP or 11-digit PESEL
  * @returns {string} Formatted IBAN string (e.g. PL48 1010 0071 2222 9512 3456 7500)
  */
-export function generateTaxMicroaccount(nip) {
-  if (!nip) return '';
-  const cleanNip = String(nip).replace(/[^0-9]/g, '');
-  if (cleanNip.length !== 10) return '';
+export function generateTaxMicroaccount(taxId) {
+  if (!taxId) return '';
+  const clean = String(taxId).replace(/[^0-9]/g, '');
+  // MF spec: Y=2 + '00' for 10-digit NIP, Y=1 + '0' for 11-digit PESEL
+  let bban = '';
+  if (clean.length === 10) bban = `101000712222${clean}00`;
+  else if (clean.length === 11) bban = `101000712221${clean}0`;
+  else return '';
 
-  // IBAN Mod-97 checksum calculation: "101000712222{NIP}00" + "252100" (PL + 00)
-  const bban = `101000712222${cleanNip}00`;
   const numStr = `${bban}252100`;
   const remainder = Number(BigInt(numStr) % 97n);
   const checksum = 98 - remainder;
   const lk = String(checksum).padStart(2, '0');
 
-  const fullAccount = `PL${lk}${bban}`;
-  return formatIBAN(fullAccount);
+  return formatIBAN(`PL${lk}${bban}`);
 }
 
 /**

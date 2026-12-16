@@ -2,8 +2,8 @@
 import '../index.css';
 import '../components/LandingPage.css';
 import './seo.css';
-import { estimateJdgMonth, estimateIkeIkze } from '../utils/jdgEstimate.js';
-import { generateTaxMicroaccount, validateNIP } from '../utils/validation.js';
+import { estimateJdgMonth, estimateIkeIkze, solveInvoiceForTakeHome } from '../utils/jdgEstimate.js';
+import { generateTaxMicroaccount, validateNIP, validatePESEL } from '../utils/validation.js';
 
 const pln = (n) => `${(Number(n) || 0).toLocaleString(document.documentElement.lang === 'en' ? 'en-GB' : 'pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${document.documentElement.lang === 'en' ? 'PLN' : 'zł'}`;
 const EN = document.documentElement.lang === 'en';
@@ -37,12 +37,16 @@ function render(form) {
   if (costsField) costsField.hidden = input.scheme === 'ryczalt' && form.dataset.calc !== 'b2b';
 
   if (form.dataset.calc === 'microaccount') {
-    const nip = String(form.elements.nip.value).replace(/\D/g, '');
-    const valid = validateNIP(nip);
-    out('iban', valid ? generateTaxMicroaccount(nip) : '—');
-    if (valid) out('status', EN ? 'Valid NIP — official MF account format' : 'Poprawny NIP — oficjalny format mikrorachunku MF');
-    else if (nip.length < 10) out('status', EN ? 'Enter the 10 digits of your NIP' : 'Wpisz 10 cyfr NIP');
-    else out('status', EN ? 'Invalid NIP — check the digits' : 'Nieprawidłowy NIP — sprawdź cyfry');
+    const id = String(form.elements.nip.value).replace(/\D/g, '');
+    const isNip = id.length === 10 && validateNIP(id);
+    const isPesel = id.length === 11 && validatePESEL(id);
+    const valid = isNip || isPesel;
+    out('iban', valid ? generateTaxMicroaccount(id) : '—');
+    if (isNip) out('status', EN ? 'Valid NIP — use this number for a JDG (also if VAT-exempt)' : 'Poprawny NIP — właściwy dla JDG (także przy zwolnieniu z VAT)');
+    else if (isPesel) out('status', EN ? 'Valid PESEL — only if you do not run a business or pay VAT/payroll' : 'Poprawny PESEL — wyłącznie bez działalności i poza VAT');
+    else if (id.length < 10) out('status', EN ? 'Enter 10 digits (NIP) or 11 digits (PESEL)' : 'Wpisz 10 cyfr NIP lub 11 cyfr PESEL');
+    else if (id.length === 10) out('status', EN ? 'Invalid NIP checksum (for PESEL keep typing to 11 digits)' : 'Błędna suma NIP (dla PESEL wpisz 11 cyfr)');
+    else out('status', EN ? 'Invalid PESEL — check the 11 digits' : 'Nieprawidłowy PESEL — sprawdź 11 cyfr');
     const copy = form.closest('.seo-calc').querySelector('[data-copy]');
     copy.hidden = !valid;
     copy.textContent = EN ? 'Copy number' : 'Kopiuj numer';
@@ -52,6 +56,25 @@ function render(form) {
   if (form.dataset.calc === 'ike') {
     const r = ikeEstimate(form);
     for (const [k, v] of Object.entries(r)) out(k, pln(v));
+    return;
+  }
+
+  if (form.dataset.calc === 'b2b-reverse') {
+    const targetNet = Number(form.elements.targetNet?.value) || 0;
+    const body = form.closest('.seo-calc').querySelector('[data-out="reverseCompare"]');
+    const rows = SCHEMES.map((s) => ({ ...s, r: solveInvoiceForTakeHome({ targetNet, costs: input.costs, scheme: s.scheme, rate: s.rate, zusMode: input.zusMode, sickness: input.sickness }) }));
+    const minInv = Math.min(...rows.map((x) => x.r.invoice));
+    body.replaceChildren(...rows.map(({ label, r }) => {
+      const tr = document.createElement('tr');
+      [label, pln(r.invoice), pln(r.pit + r.zus), `${r.keepPct}%`].forEach((text, i) => {
+        const td = document.createElement('td');
+        td.textContent = text;
+        if (i) td.className = 'num';
+        tr.appendChild(td);
+      });
+      if (r.invoice === minInv) tr.className = 'is-best';
+      return tr;
+    }));
     return;
   }
 

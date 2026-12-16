@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { shiftPolishDeadlineToBusinessDay, getPolishHolidays } from '../src/utils/polishHolidays.js';
-import { validateREGON, validatePESEL, generateTaxMicroaccount } from '../src/utils/validation.js';
+import { validateREGON, validatePESEL, generateTaxMicroaccount, validateTaxMicroaccount } from '../src/utils/validation.js';
 import { parseBankStatement } from '../src/utils/bankStatementParser.js';
 import { generateJpkFaXml } from '../src/utils/jpkGenerator.js';
 
@@ -21,6 +21,9 @@ test('validateREGON, validatePESEL, and generateTaxMicroaccount work for valid P
   assert.equal(validatePESEL('12345678901'), false);
   assert.ok(generateTaxMicroaccount('5250005834').startsWith('PL'));
   assert.equal(generateTaxMicroaccount('5261040828'), 'PL16 1010 0071 2222 5261 0408 2800');
+  const peselAcc = generateTaxMicroaccount('44051401359');
+  assert.equal(validateTaxMicroaccount(peselAcc), true);
+  assert.equal(peselAcc.replace(/^PL|\s/g, '')[13], '1');
 });
 
 test('parseBankStatement handles mBank semicolon CSV with # headers', () => {

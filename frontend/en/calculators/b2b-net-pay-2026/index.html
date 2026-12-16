@@ -2,8 +2,8 @@
 <html lang="en" data-theme="light" data-alt="/kalkulatory/b2b-netto-2026/">
   <head>
     <meta charset="UTF-8" />
-    <title>B2B net pay calculator Poland 2026 – ryczałt, flat tax, scale</title>
-    <meta name="description" content="Estimate take-home pay on a Polish B2B contract in 2026: ryczałt 12% and 8.5%, flat tax 19% and tax scale, including ZUS, health contribution and costs." />
+    <title>B2B Net Pay &amp; Target Invoice Calculator Poland 2026</title>
+    <meta name="description" content="Estimate take-home pay or calculate what net B2B invoice to issue in Poland (2026): ryczałt 12%/8.5%, flat tax 19% and scale, with ZUS &amp; health." />
     <link rel="canonical" href="https://your-domain.example/en/calculators/b2b-net-pay-2026/" />
     <link rel="alternate" hreflang="en" href="https://your-domain.example/en/calculators/b2b-net-pay-2026/" />
     <link rel="alternate" hreflang="pl" href="https://your-domain.example/kalkulatory/b2b-netto-2026/" />
@@ -49,6 +49,30 @@
         </form>
         <div class="table-container"><table><thead><tr><th>Tax form</th><th class="num">Tax</th><th class="num">ZUS</th><th class="num">Take-home</th><th class="num">%</th></tr></thead><tbody data-out="compare"></tbody></table></div>
         <p>On ryczałt, costs do not reduce the tax but are subtracted from take-home pay. Reliefs (e.g. for children) and joint filing are not included.</p>
+      </section>
+      </div>
+      <div class="seo-calc">
+      <section class="glass-panel seo-panel">
+        <h2>How much should I invoice net (reverse calculator)?</h2>
+        <form data-calc="b2b-reverse" class="seo-form">
+          <div class="form-group">
+            <label class="form-label">Target monthly take-home (PLN)
+              <input class="form-input" name="targetNet" type="number" inputmode="decimal" min="0" step="500" value="10000" />
+            </label>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Monthly costs (net, PLN)
+              <input class="form-input" name="costs" type="number" inputmode="decimal" min="0" step="100" value="1000" />
+            </label>
+          </div>
+          <div class="form-group">
+            <label class="form-label">ZUS stage
+              <select class="form-input" name="zusMode"><option value="standard">Full ZUS (duży ZUS)</option><option value="preferential">Reduced ZUS (mały ZUS, 24 months)</option><option value="start">Start-up relief (ulga na start, 6 months, health only)</option></select>
+            </label>
+          </div>
+          <label class="seo-check"><input name="sickness" type="checkbox" /> Voluntary sickness insurance</label>
+        </form>
+        <div class="table-container"><table><thead><tr><th>Tax form</th><th class="num">Net invoice</th><th class="num">Tax + ZUS</th><th class="num">%</th></tr></thead><tbody data-out="reverseCompare"></tbody></table></div>
       </section>
       </div>
       <section class="glass-panel seo-panel">

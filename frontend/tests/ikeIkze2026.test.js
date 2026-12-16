@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { estimateIkeIkze } from '../src/utils/jdgEstimate.js';
+import { estimateIkeIkze, solveInvoiceForTakeHome } from '../src/utils/jdgEstimate.js';
 
 test('IKZE saving uses the 2026 JDG limit and the tax rate', () => {
   const r = estimateIkeIkze({ rate: 0.32, jdg: true, ikze: 50000, ike: 0, years: 1, ret: 0 });
@@ -15,4 +15,10 @@ test('IKE is tax-free, a normal account pays 19% on gains only', () => {
   assert.equal(r.ikeEnd, 23100);
   assert.equal(r.plainEnd, 22511);
   assert.equal(r.ikzeLimit, 11304);
+});
+
+test('solveInvoiceForTakeHome finds net invoice >= target monthly take-home', () => {
+  const res = solveInvoiceForTakeHome({ targetNet: 10000, costs: 1000, scheme: 'ryczalt', rate: 0.12, zusMode: 'standard' });
+  assert.ok(res.invoice > 10000);
+  assert.ok(res.net >= 10000);
 });
