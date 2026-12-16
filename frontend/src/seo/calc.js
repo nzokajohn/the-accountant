@@ -36,6 +36,7 @@ function render(form) {
   };
   const costsField = form.querySelector('[data-costs]');
   if (costsField) costsField.hidden = input.scheme === 'ryczalt' && form.dataset.calc !== 'b2b';
+  if (costsField?.hidden) input.costs = 0; // a hidden field must not change the result
 
   if (form.dataset.calc === 'microaccount') {
     const id = String(form.elements.nip.value).replace(/\D/g, '');

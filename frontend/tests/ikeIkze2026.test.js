@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { estimateIkeIkze, solveInvoiceForTakeHome } from '../src/utils/jdgEstimate.js';
+import { estimateIkeIkze, solveInvoiceForTakeHome, estimateJdgMonth } from '../src/utils/jdgEstimate.js';
 
 test('IKZE saving uses the 2026 JDG limit and the tax rate', () => {
   const r = estimateIkeIkze({ rate: 0.32, jdg: true, ikze: 50000, ike: 0, years: 1, ret: 0 });
@@ -21,6 +21,12 @@ test('solveInvoiceForTakeHome finds net invoice >= target monthly take-home', ()
   const res = solveInvoiceForTakeHome({ targetNet: 10000, costs: 1000, scheme: 'ryczalt', rate: 0.12, zusMode: 'standard' });
   assert.ok(res.invoice > 10000);
   assert.ok(res.net >= 10000);
+  // Costs are spent under every form: on ryczałt they leave the tax unchanged and come off the take-home.
+  const noCosts = estimateJdgMonth({ revenue: 15000, costs: 0, scheme: 'ryczalt', rate: 0.12 });
+  const withCosts = estimateJdgMonth({ revenue: 15000, costs: 1000, scheme: 'ryczalt', rate: 0.12 });
+  assert.equal(withCosts.pit, noCosts.pit);
+  assert.equal(withCosts.net, noCosts.net - 1000);
+  assert.ok(res.invoice > solveInvoiceForTakeHome({ targetNet: 10000, costs: 0, scheme: 'ryczalt', rate: 0.12 }).invoice + 1000);
   // Just above a ryczałt health tier: the cheapest invoice sits below the tier, not above it.
   const tier = solveInvoiceForTakeHome({ targetNet: 21000, costs: 0, scheme: 'ryczalt', rate: 0.12, zusMode: 'standard' });
   assert.ok(tier.net >= 21000);

@@ -27,12 +27,7 @@ function rng(seed) {
   };
 }
 
-// estimateJdgMonth ignores costs on ryczałt (they do not lower the tax), but the money is still spent,
-// so take them off here to compare the forms fairly.
-function netOf(p, scheme) {
-  const r = estimateJdgMonth({ revenue: p.revenue, costs: p.costs, scheme, rate: p.rate, zusMode: p.zusMode });
-  return scheme === 'ryczalt' ? { ...r, net: Math.max(0, r.net - p.costs) } : r;
-}
+const netOf = (p, scheme) => estimateJdgMonth({ revenue: p.revenue, costs: p.costs, scheme, rate: p.rate, zusMode: p.zusMode });
 
 /** @param {string} ymd date as YYYY-MM-DD */
 export function dailyRounds(ymd) {

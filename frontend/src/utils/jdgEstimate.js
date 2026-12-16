@@ -11,7 +11,7 @@ const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
 /**
  * @param {object} p
  * @param {number} p.revenue monthly net revenue (PLN)
- * @param {number} [p.costs] monthly deductible costs (ignored for ryczałt)
+ * @param {number} [p.costs] monthly business costs (on ryczałt they do not lower the tax, but still reduce net)
  * @param {'ryczalt'|'scale'|'flat'} p.scheme
  * @param {number} [p.rate] ryczałt rate, e.g. 0.12
  * @param {'start'|'preferential'|'standard'} [p.zusMode]
@@ -19,7 +19,8 @@ const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
  */
 export function estimateJdgMonth({ revenue, costs = 0, scheme = 'ryczalt', rate = 0.12, zusMode = 'standard', sickness = false }) {
   const rev = Math.max(0, Number(revenue) || 0);
-  const cost = scheme === 'ryczalt' ? 0 : Math.max(0, Number(costs) || 0);
+  const spent = Math.max(0, Number(costs) || 0);
+  const cost = scheme === 'ryczalt' ? 0 : spent; // deductible part
   const settings = {
     nip: '0000000000',
     openingDate: OPENING_BY_ZUS_MODE[zusMode] || OPENING_BY_ZUS_MODE.standard,
@@ -43,7 +44,7 @@ export function estimateJdgMonth({ revenue, costs = 0, scheme = 'ryczalt', rate 
   });
   const pit = Math.round((pitYear.taxYtd || 0) / 12);
   const zusTotal = r2(zus.total);
-  const net = Math.max(0, r2(rev - cost - pit - zusTotal));
+  const net = Math.max(0, r2(rev - spent - pit - zusTotal));
   return {
     social: zus.social,
     socialTotal: r2(zus.social.total),
@@ -88,7 +89,7 @@ export function estimateIkeIkze({ rate = 0, jdg = true, ikze = 0, ike = 0, years
  */
 export function solveInvoiceForTakeHome({ targetNet, costs = 0, scheme = 'ryczalt', rate = 0.12, zusMode = 'standard', sickness = false }) {
   const goal = Math.max(0, Number(targetNet) || 0);
-  const cost = scheme === 'ryczalt' ? 0 : Math.max(0, Number(costs) || 0);
+  const cost = Math.max(0, Number(costs) || 0);
   if (goal <= 0 && cost <= 0) return { invoice: 0, ...estimateJdgMonth({ revenue: 0, costs: 0, scheme, rate, zusMode, sickness }) };
   let lo = 0;
   let hi = Math.max(10000, (goal + cost + 5000) * 2.5);

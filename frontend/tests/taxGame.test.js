@@ -22,8 +22,9 @@ test('every round over a year is well formed and matches the tax engine', () => 
       } else {
         assert.ok(r.nets[r.order[0]] - r.nets[r.order[1]] >= 150, `${ymd}: near-tie`);
         assert.ok(r.nets[r.order[1]] >= r.nets[r.order[2]]);
-        const ry = estimateJdgMonth({ revenue: r.revenue, costs: 0, scheme: 'ryczalt', rate: r.rate, zusMode: 'standard' });
-        assert.equal(r.nets.ryczalt, Math.max(0, Math.round(ry.net - r.costs)), `${ymd}: ryczałt must pay its costs`);
+        for (const f of ['ryczalt', 'scale', 'flat']) {
+          assert.equal(r.nets[f], Math.round(estimateJdgMonth({ revenue: r.revenue, costs: r.costs, scheme: f, rate: r.rate, zusMode: 'standard' }).net), ymd);
+        }
       }
     }
   }
