@@ -192,4 +192,6 @@ document.querySelectorAll('[data-copy]').forEach((btn) => btn.addEventListener('
   }
 }));
 
+if (document.querySelector('[data-game]')) import('./game.js');
+
 sendPageView();

@@ -10,7 +10,8 @@ const PAGES = {
       ['/kalkulatory/ryczalt-2026/', 'Kalkulator ryczałtu 2026'],
       ['/kalkulatory/zus-2026/', 'Kalkulator ZUS 2026 dla JDG'],
       ['/kalkulatory/b2b-netto-2026/', 'Kalkulator B2B netto (na rękę) 2026'],
-      ['/kalkulatory/ike-ikze-2026/', 'Kalkulator IKE i IKZE 2026']
+      ['/kalkulatory/ike-ikze-2026/', 'Kalkulator IKE i IKZE 2026'],
+      ['/kalkulatory/gra-ile-zostaje/', 'Gra: Ile zostaje?']
     ],
     guides: [
       ['/poradniki/jak-wystawic-fakture-w-ksef/', 'Jak wystawić fakturę w KSeF'],
@@ -29,7 +30,8 @@ const PAGES = {
       ['/en/calculators/ryczalt-2026/', 'Ryczałt (lump-sum tax) calculator 2026'],
       ['/en/calculators/zus-2026/', 'ZUS calculator 2026 for sole traders'],
       ['/en/calculators/b2b-net-pay-2026/', 'B2B net pay calculator 2026'],
-      ['/en/calculators/ike-ikze-2026/', 'IKE and IKZE calculator 2026']
+      ['/en/calculators/ike-ikze-2026/', 'IKE and IKZE calculator 2026'],
+      ['/en/calculators/take-home-game/', 'Take-home game']
     ],
     guides: [
       ['/en/guides/ksef-invoice/', 'How to issue an invoice in KSeF'],
