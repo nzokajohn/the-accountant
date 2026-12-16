@@ -16,6 +16,7 @@ export const STATUTORY_PARAMS_BY_YEAR = {
     vatExemptionLimit: 200000, // Art. 113 ust. 1 ustawy o VAT (pre-2026)
     kasowyPitLimit: 1000000, // Art. 14c ustawy o PIT (2025)
     minHealthScaleFlat: 314.96, // 75% * 4,666 * 9% temporary 2025 floor
+    minHealthBase: 3499.5, // 75% of 4,666
     ryczaltHealthTiers: [461.66, 769.43, 1384.97],
     carLimits: { ev: 225000, lowCo2: 150000, highCo2: 150000 },
     ikzeJdgLimit: 15611.4,
@@ -33,6 +34,7 @@ export const STATUTORY_PARAMS_BY_YEAR = {
     vatExemptionLimit: 240000, // Art. 113 ust. 1 ustawy o VAT (2026)
     kasowyPitLimit: 2000000, // Art. 14c ustawy o PIT (2026)
     minHealthScaleFlat: 432.54, // 100% * 4,806 * 9%
+    minHealthBase: 4806,
     ryczaltHealthTiers: [498.35, 830.58, 1495.04],
     carLimits: { ev: 225000, lowCo2: 150000, highCo2: 100000 },
     ikzeJdgLimit: 16956,
@@ -46,17 +48,18 @@ export const STATUTORY_PARAMS_BY_YEAR = {
     q4AvgWagePrev: 9228.64, // PROVISIONAL (2026 value): GUS publishes Q4 2026 in late January 2027
     zusStandardBase: 6019.8, // 60% of 10,033 PLN
     zusPreferentialBase: 1485, // 30% of 4,950 PLN
-    flatTaxHealthCap: 14100, // PROVISIONAL (2026 value): Obwieszczenie MF for 2027 not found yet
+    flatTaxHealthCap: 15100, // M.P. 2026 poz. 1163
     vatExemptionLimit: 240000, // Art. 113 ust. 1 ustawy o VAT
     kasowyPitLimit: 2000000, // Art. 14c ustawy o PIT
     minHealthScaleFlat: 445.5, // 100% * 4,950 * 9%
-    ryczaltHealthTiers: [498.35, 830.58, 1495.04], // PROVISIONAL (2026 values, correct for January; new tiers apply from February)
+    minHealthBase: 4950,
+    ryczaltHealthTiers: [498.35, 830.58, 1495.04], // PROVISIONAL (2026 values): the 2027 tiers apply from the January contribution
     carLimits: { ev: 225000, lowCo2: 150000, highCo2: 100000 },
     ikzeJdgLimit: 18059.4, // M.P. 2026 poz. 1062
     ikzeStandardLimit: 12039.6, // M.P. 2026 poz. 1062
     ikeLimit: 30099, // M.P. 2026 poz. 1081
     // Figures not yet published when this table was added; replace them and empty this list.
-    provisional: ['q4AvgWagePrev', 'flatTaxHealthCap', 'ryczaltHealthTiers']
+    provisional: ['q4AvgWagePrev', 'ryczaltHealthTiers']
   }
 };
 
@@ -66,7 +69,9 @@ export function getStatutoryParams(year = 2026) {
     return { ...STATUTORY_PARAMS_BY_YEAR[y], requestedYear: y, isFallbackYear: false };
   }
   const baseYear = y < 2025 ? 2025 : 2027;
-  return { ...STATUTORY_PARAMS_BY_YEAR[baseYear], requestedYear: y, isFallbackYear: true };
+  // January 2025 still belongs to the Feb 2024 – Jan 2025 contribution year: minimum 9% of 4,242.
+  const override = y === 2024 ? { minHealthScaleFlat: 381.78, minHealthBase: 4242 } : {};
+  return { ...STATUTORY_PARAMS_BY_YEAR[baseYear], ...override, requestedYear: y, isFallbackYear: true };
 }
 
 // 2026 Minimum and Average wage parameters
@@ -484,7 +489,10 @@ export function getMalyZusPlusBase(settings, calcYear = 2026) {
   if (customBase > 0) {
     return Math.min(params.zusStandardBase, Math.max(params.zusPreferentialBase, Math.round(customBase * 100) / 100));
   }
-  const priorIncome = Number(settings.priorYearIncome) || 0;
+  // Ryczałt: income for Mały ZUS Plus is prior-year revenue × 0.5 (art. 18c ust. 4 ustawy o sus).
+  // ponytail: assumes last year was on ryczałt too when no income was entered.
+  const priorIncome = Number(settings.priorYearIncome)
+    || (settings.taxScheme === 'ryczalt' ? (Number(settings.priorYearRevenue) || 0) * 0.5 : 0);
   if (priorIncome <= 0) return params.zusPreferentialBase;
   const priorYear = (Number(calcYear) || 2026) - 1;
   const daysActivePriorYear = Number(settings.priorYearActiveDays) || getActiveDaysInYear(settings.openingDate, priorYear, settings);
@@ -502,8 +510,6 @@ export function getMalyZusPlusBase(settings, calcYear = 2026) {
  */
 export function isEligibleForMalyZusPlus(openingDateStr, calcDateStr, settings = null) {
   if (!settings?.malyZusPlus) return false;
-  // Art. 18c ust. 1 pkt 1 ustawy o sus (since 2022): ryczałt taxpayers are excluded.
-  if (settings?.taxScheme === 'ryczalt') return false;
   const calcParts = String(calcDateStr || '2026-01-01').split('-').map(Number);
   const calcYear = calcParts[0] || 2026;
   const priorYear = calcYear - 1;
@@ -537,23 +543,22 @@ export function isWithinMalyZusPlusWindow(settings, calcY, calcM) {
   const raw = String(settings?.malyZusPlusStartDate || '').trim();
   const m = raw.match(/^(\d{4})-(\d{2})/);
   if (!m) return true;
-  const k = (calcY - Number(m[1])) * 12 + (calcM - Number(m[2]));
+  // From 1 January 2026 the 36-in-60 count starts afresh: months used before 2026 are not counted.
+  const fresh = calcY >= 2026 && Number(m[1]) < 2026;
+  const k = fresh ? (calcY - 2026) * 12 + (calcM - 1) : (calcY - Number(m[1])) * 12 + (calcM - Number(m[2]));
   return k >= 0 && (k % 60) < 36;
 }
 
 /**
- * Mid-month opening: Ulga na start ends 6 months after the opening day (art. 18 ust. 1 Prawo przedsiębiorców),
- * so in the 7th calendar month preferential ZUS applies from the opening day-of-month onward.
- * Returns { activeDays, totalDays } for that partial preferential month, or null.
+ * Mid-month opening: Ulga na start (art. 18 ust. 1 Prawo przedsiębiorców) runs to the end of the 6th full
+ * calendar month after the opening month, so preferential ZUS starts on the 1st of the next month. Always null.
  */
 export function getUlgaTransitionPartialMonth(openingDateStr, year, month) {
-  const p = String(openingDateStr || '').split('-').map(Number);
-  if (p.length < 3 || !p[2] || p[2] === 1) return null;
-  const diff = (year - p[0]) * 12 + (month - p[1]);
-  if (diff !== 6) return null;
-  const totalDays = new Date(Date.UTC(year, month, 0)).getUTCDate();
-  const firstPrefDay = Math.min(p[2], totalDays);
-  return { activeDays: totalDays - firstPrefDay + 1, totalDays };
+  // ZUS counts 6 full calendar months and does not count the opening month when it is not full
+  // (its example: opened 7 May, relief until 30 November), so there is no partial preferential month.
+  // ponytail: callers keep their partial-month plumbing; remove it if this never returns a value again.
+  void openingDateStr; void year; void month;
+  return null;
 }
 
 export function getZusScheme(openingDateStr, calcDateStr, settings = null) {
@@ -863,13 +868,14 @@ export function getEffectiveExpenseTaxAmounts(exp, settings = null) {
     // Path 1: Purchased asset depreciation -> statutory value proportion only, NO 75% limit
     deductibleNet = Math.round(costBaseWithUnrecoveredVat * capRatio * 100) / 100;
   } else if (carPath === 'lease') {
-    // Path 2: Leased vehicle -> proportion cap on capital part (100% on interest), then mixed-use limit on installment
+    // Path 2: Leased vehicle -> proportion cap on the capital part only (art. 23 ust. 1 pkt 47a). The 75% mixed-use
+    // limit (pkt 46a) covers running costs, not the lease instalment.
     const capPart = Number(exp.carCapitalPartPln);
     const intPart = Number(exp.carInterestPartPln);
     const afterValueCap = (Number.isFinite(capPart) && capPart >= 0 && Number.isFinite(intPart) && intPart >= 0 && rawNetPln > 0)
       ? costBaseWithUnrecoveredVat * (((capPart * capRatio) + intPart) / (capPart + intPart || rawNetPln))
       : costBaseWithUnrecoveredVat * capRatio;
-    deductibleNet = Math.round(afterValueCap * mixedOperatingFactor * 100) / 100;
+    deductibleNet = Math.round(afterValueCap * 100) / 100;
   } else {
     // Path 3: Running/operating costs (fuel, repairs, insurance, tires) -> 75% mixed / 20% private / 100% VAT-26
     const acCap = (isAcInsurance && carValue > 150000) ? Math.min(1, 150000 / carValue) : 1;
@@ -945,24 +951,44 @@ export function computePriorDecemberSeed({ year, invoices = [], expenses = [], s
   let cumRev = 0;
   let cumSocialPaid = 0;
   let prevSocial = 0; // social paid in January belongs to the year before
+  const healthIncomeOf = createHealthIncomeTracker();
+  let novIncome = 0;
+  let decIncome = 0;
   for (let m = 1; m <= 12; m++) {
-    cumRev += monthStats(m).rev;
+    const s = monthStats(m);
+    cumRev += s.rev;
     cumSocialPaid += prevSocial;
+    const income = healthIncomeOf(s.rev - s.cost - prevSocial);
+    if (m === 11) novIncome = income;
+    if (m === 12) decIncome = income;
     prevSocial = socialDue(m);
   }
-  const nov = monthStats(11);
-  const dec = monthStats(12);
-  const octSocial = socialDue(10);
-  const novSocial = socialDue(11);
   const decZus = computeMonthlyZusBreakdown({
     settings,
     year: y,
     month: 12,
-    prevMonthIncomeForHealth: Math.max(0, nov.rev - nov.cost - octSocial),
+    prevMonthIncomeForHealth: novIncome,
     cumulativeYtdRevenue: cumRev,
     cumulativeYtdSocialPaid: cumSocialPaid
   });
-  return { decZus, janHealthIncome: Math.max(0, dec.rev - dec.cost - novSocial) };
+  return { decZus, janHealthIncome: decIncome };
+}
+
+/**
+ * Monthly health-contribution income for skala/liniowy (art. 81 ust. 2c): income counted from the start of
+ * the year, less the income already declared for earlier months. A loss month therefore lowers the base of
+ * the following months instead of being dropped. Call once per month, January first, with that month's
+ * revenue − costs − social contributions paid; returns the base for the next month's contribution.
+ */
+export function createHealthIncomeTracker() {
+  let cumulative = 0;
+  let declared = 0;
+  return (monthIncome) => {
+    cumulative += Number(monthIncome) || 0;
+    const income = Math.max(0, Math.round((cumulative - declared) * 100) / 100);
+    declared += income;
+    return income;
+  };
 }
 
 export function computeMonthlyZusBreakdown({
@@ -1035,8 +1061,9 @@ export function computeMonthlyZusBreakdown({
   const taxScheme = settings?.taxScheme || 'ryczalt';
   const health = suspension.isFullySuspended || scheme === 'inactive'
     ? 0
-    // P1-11: health contribution year runs Feb Y – Jan Y+1, so January uses the previous year's floor/tiers.
-    : calculateHealthInsurance(taxScheme, prevMonthIncomeForHealth, cumulativeYtdRevenue, cumulativeYtdSocialPaid, m === 1 ? y - 1 : y);
+    // P1-11: for skala/liniowy the contribution year runs Feb Y – Jan Y+1, so January uses the previous year's floor.
+    // Ryczałt tiers follow the calendar year (art. 81 ust. 2e), so January already uses the new year's amounts.
+    : calculateHealthInsurance(taxScheme, prevMonthIncomeForHealth, cumulativeYtdRevenue, cumulativeYtdSocialPaid, (m === 1 && taxScheme !== 'ryczalt') ? y - 1 : y);
 
   return {
     scheme,

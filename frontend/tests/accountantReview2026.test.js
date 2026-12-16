@@ -32,13 +32,12 @@ test('FP is charged in a partially suspended month (threshold tested on full-mon
   assert.equal(s.fp_fs, 41.54);
 });
 
-test('Mid-month opening: Ulga na start ends 6 months after opening day, preferential pro-rated in that month', () => {
+test('Mid-month opening: Ulga na start covers 6 full calendar months after the opening month (ZUS)', () => {
   const st = { nip: '5250001009', openingDate: '2026-03-16', taxScheme: 'scale', sicknessOptIn: false };
   const aug = computeMonthlyZusBreakdown({ settings: st, year: 2026, month: 8 });
   assert.equal(aug.social.total, 0);
   const sep = computeMonthlyZusBreakdown({ settings: st, year: 2026, month: 9 });
-  assert.equal(sep.social.base, 720.9); // 1441.80 × 15/30 (16–30 Sep)
-  assert.ok(sep.social.total > 0);
+  assert.equal(sep.social.total, 0); // opened 16 March: relief April–September
   const oct = computeMonthlyZusBreakdown({ settings: st, year: 2026, month: 10 });
   assert.equal(oct.social.base, 1441.8);
 });
@@ -46,7 +45,10 @@ test('Mid-month opening: Ulga na start ends 6 months after opening day, preferen
 test('Mały ZUS Plus 36-in-60 window counts from the recorded MZP start, not from end of preferential', () => {
   const st = { malyZusPlus: true, priorYearRevenue: 100000, priorYearActiveDays: 365, malyZusPlusStartDate: '2025-01' };
   assert.equal(getZusScheme('2020-01-01', '2026-06-01', st), 'maly_zus_plus');
-  assert.equal(getZusScheme('2020-01-01', '2028-01-01', st), 'standard'); // month 37 of the window
+  // From 2026 the count starts afresh: months before 2026 are not counted, so 36 months run to December 2028.
+  assert.equal(getZusScheme('2020-01-01', '2028-12-01', st), 'maly_zus_plus');
+  assert.equal(getZusScheme('2020-01-01', '2029-01-01', st), 'standard');
+  assert.equal(getZusScheme('2020-01-01', '2025-06-01', { ...st, malyZusPlusStartDate: '2022-01' }), 'standard'); // old rule before 2026
   assert.equal(getZusScheme('2020-01-01', '2026-06-01', { ...st, malyZusPlusStartDate: '' }), 'maly_zus_plus');
 });
 

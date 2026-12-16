@@ -656,9 +656,8 @@ export async function generateZusDraPdf({
       if (Math.abs(health - t2) < 0.5) return Math.round((t2 / 0.09) * 100) / 100;
       return Math.round((health / 0.09) * 100) / 100;
     }
-    const minBase = mNum === 1 && yNum === 2026
-      ? Math.round(getStatutoryParams(2025).minWage * 0.75 * 100) / 100
-      : params.minWage;
+    // Contribution year runs Feb–Jan, so January uses the previous year's minimum base.
+    const minBase = getStatutoryParams(mNum === 1 ? yNum - 1 : yNum).minHealthBase;
     return Math.max(minBase, Number(prevMonthIncome) || 0);
   })();
 

@@ -92,7 +92,7 @@ describe('Polish tax & identifier validation', () => {
     const janFlat = computeMonthlyZusBreakdown({ settings, year: 2026, month: 1, prevMonthIncomeForHealth: 0 });
     assert.equal(janFlat.health, 314.96);
     const janRyczalt = computeMonthlyZusBreakdown({ settings: { ...settings, taxScheme: 'ryczalt' }, year: 2026, month: 1, cumulativeYtdRevenue: 10000 });
-    assert.equal(janRyczalt.health, 461.66);
+    assert.equal(janRyczalt.health, 498.35); // ryczałt tiers follow the calendar year
     const febFlat = computeMonthlyZusBreakdown({ settings, year: 2026, month: 2, prevMonthIncomeForHealth: 0 });
     assert.equal(febFlat.health, 432.54);
   });
@@ -133,11 +133,11 @@ describe('Polish tax & identifier validation', () => {
     assert.equal(purchase.vatPln, 1150);
     assert.equal(purchase.netPln, 5575);
 
-    // 2. Lease mixed: proportion (50%) on capital then 75% on installment (Art. 23 pkt 47a + 46a)
+    // 2. Lease mixed: proportion (50%) on the instalment only; the 75% limit covers running costs (Art. 23 pkt 47a)
     const lease = getEffectiveExpenseTaxAmounts({ ...baseCar, carExpenseType: 'lease' }, activeVatSettings);
     assert.equal(lease.carPath, 'lease');
     assert.equal(lease.vatPln, 1150);
-    assert.equal(lease.netPln, 4181.25);
+    assert.equal(lease.netPln, 5575);
 
     // 3. Operating (fuel/service): 75% mixed-use limit
     const operating = getEffectiveExpenseTaxAmounts({ ...baseCar, carExpenseType: 'operating' }, activeVatSettings);

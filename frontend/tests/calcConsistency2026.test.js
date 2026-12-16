@@ -29,10 +29,15 @@ test('Purchase VAT is deducted in the month the invoice was received, as in the 
   assert.equal(rows[3].vatToPay, 2070);
 });
 
-test('Mały ZUS Plus is not available to ryczałt taxpayers (art. 18c ustawy o sus)', () => {
+test('Mały ZUS Plus is available to ryczałt taxpayers, with income = prior-year revenue × 0.5 (art. 18c ustawy o sus)', async () => {
   const st = { malyZusPlus: true, priorYearRevenue: 40000, priorYearActiveDays: 365 };
   assert.equal(getZusScheme('2020-01-01', '2026-06-01', st), 'maly_zus_plus');
-  assert.equal(getZusScheme('2020-01-01', '2026-06-01', { ...st, taxScheme: 'ryczalt' }), 'standard');
+  assert.equal(getZusScheme('2020-01-01', '2026-06-01', { ...st, taxScheme: 'ryczalt' }), 'maly_zus_plus');
+  const { getMalyZusPlusBase } = await import('../src/utils/taxCalculator.js');
+  // 40,000 × 0.5 / 365 × 30 × 0.5 = 821.92, below the floor, so the preferential base applies.
+  assert.equal(getMalyZusPlusBase({ ...st, taxScheme: 'ryczalt' }, 2026), 1441.8);
+  // 110,000 × 0.5 / 365 × 30 × 0.5 = 2260.27
+  assert.equal(getMalyZusPlusBase({ ...st, taxScheme: 'ryczalt', priorYearRevenue: 110000 }, 2026), 2260.27);
 });
 
 test('Tax transfer titles use official symbols and period codes', () => {
@@ -50,8 +55,30 @@ test('Prior-December seed: December health uses November income, January health 
   const invoices = [inv('2025-11-15'), inv('2025-12-15')];
   const { decZus, janHealthIncome } = computePriorDecemberSeed({ year: 2026, invoices, expenses: [], settings: st });
   const social = computeMonthlyZusBreakdown({ settings: st, year: 2025, month: 11 }).social.total;
-  const expected = computeMonthlyZusBreakdown({ settings: st, year: 2025, month: 12, prevMonthIncomeForHealth: 30000 - social }).health;
+  // Art. 81 ust. 2c: income is cumulative, so the social contributions paid in Feb–Nov (ten payments) all count.
+  const expected = computeMonthlyZusBreakdown({ settings: st, year: 2025, month: 12, prevMonthIncomeForHealth: 30000 - 10 * social }).health;
   assert.equal(decZus.health, expected);
   assert.ok(decZus.health > computeMonthlyZusBreakdown({ settings: st, year: 2025, month: 12, prevMonthIncomeForHealth: 0 }).health);
   assert.equal(janHealthIncome, Math.max(0, 30000 - social));
+});
+
+test('Health base for skala/liniowy carries a loss forward within the year (art. 81 ust. 2c)', async () => {
+  const { createHealthIncomeTracker } = await import('../src/utils/taxCalculator.js');
+  const next = createHealthIncomeTracker();
+  assert.deepEqual([-10000, -5000, 0, 20000, 3000].map(next), [0, 0, 0, 5000, 3000]);
+  const plain = createHealthIncomeTracker();
+  assert.deepEqual([4000, 0, 2500].map(plain), [4000, 0, 2500]);
+});
+
+test('Health contribution year: ryczałt follows the calendar year, skala/liniowy February to January', async () => {
+  const { computeMonthlyZusBreakdown, getStatutoryParams } = await import('../src/utils/taxCalculator.js');
+  const base = { nip: '5250001009', openingDate: '2020-01-01', sicknessOptIn: false };
+  const jan = (taxScheme, year) => computeMonthlyZusBreakdown({ settings: { ...base, taxScheme }, year, month: 1, cumulativeYtdRevenue: 70000 }).health;
+  assert.equal(jan('ryczalt', 2026), 830.58);
+  assert.equal(jan('ryczalt', 2025), 769.43);
+  assert.equal(jan('scale', 2027), 432.54);
+  assert.equal(jan('flat', 2026), 314.96);
+  assert.equal(jan('flat', 2025), 381.78); // 9% of 4,242, the minimum for Feb 2024 – Jan 2025
+  assert.equal(getStatutoryParams(2027).flatTaxHealthCap, 15100); // M.P. 2026 poz. 1163
+  assert.equal(getStatutoryParams(2025).minHealthBase, 3499.5);
 });

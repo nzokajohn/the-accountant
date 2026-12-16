@@ -4,7 +4,7 @@ import DocumentViewer from './DocumentViewer';
 import { docPaymentStatus } from '../utils/docPeriods';
 import { toast } from 'sonner';
 import { Wallet, TrendingUp, Calendar, ClipboardList, ShieldCheck, Eye, Building2, RefreshCw, Download, FilePlus, Receipt, Sparkles, FileText, WifiOff, ChevronLeft, ChevronRight } from 'lucide-react';
-import { getZusScheme, computePriorDecemberSeed, computeMonthlyZusBreakdown, getStatutoryParams, SCALE_THRESHOLD, SCALE_BASE_TAX, SCALE_ANNUAL_REDUCTION, getEffectiveExpenseTaxAmounts, getPitRevenueDateYmd, getPitExpenseDateYmd, isSocialExemptForMonth, isWakacjeSkladkoweForMonth } from '../utils/taxCalculator';
+import { getZusScheme, computePriorDecemberSeed, createHealthIncomeTracker, computeMonthlyZusBreakdown, getStatutoryParams, SCALE_THRESHOLD, SCALE_BASE_TAX, SCALE_ANNUAL_REDUCTION, getEffectiveExpenseTaxAmounts, getPitRevenueDateYmd, getPitExpenseDateYmd, isSocialExemptForMonth, isWakacjeSkladkoweForMonth } from '../utils/taxCalculator';
 import { exportMonthAccountantZip } from '../utils/accountantExport';
 import TaxTransferSlipModal from './TaxTransferSlipModal';
 import { computeYearVatSchedule } from '../utils/jpkGenerator';
@@ -18,7 +18,7 @@ import { getObligationSettlementState, canManuallyVerifyPeriod, buildUnmarkedPai
 import { withViewTransition } from '../utils/viewTransition';
 import { formatPLN } from '../utils/formatMoney';
 
-// Shared month switcher (period-selector-pill)
+// Shared month switcher (UI_GUIDELINES §2: period-selector-pill)
 function MonthPill({ months, value, onSelect, lang, year }) {
   const i = months.findIndex(m => m.monthStr === value);
   const cur = months[i];
@@ -516,6 +516,7 @@ export default function Dashboard({
     const monthlySocialDue = { 0: prevDecZus.social.total };
     const monthlyHealthDue = { 0: prevDecZus.health };
     let prevMonthIncomeForHealth = janHealthIncome;
+    const healthIncomeOf = createHealthIncomeTracker();
 
     return monthsList.map(month => {
       const monthStr = `${activeYear}-${month.id}`;
@@ -568,7 +569,7 @@ export default function Dashboard({
       monthlySocialDue[month.num] = socialPremium;
       monthlyHealthDue[month.num] = healthPremium;
       // Current month's business income becomes next month's M-1 health base (Scale/Flat)
-      prevMonthIncomeForHealth = Math.max(0, revenue - costs - socialPaidInMonth);
+      prevMonthIncomeForHealth = healthIncomeOf(revenue - costs - socialPaidInMonth);
 
       // Cumulative Income calculations
       cumulativeIncome += (revenue - costs);

@@ -312,8 +312,8 @@ export const generateKsefXml = (inv = {}, settings = {}) => {
   const totalGross = computedGrossSum;
   const totalGrossPln = isForeign ? Math.round(Math.abs(totalGross) * exchangeRate * 100) / 100 : Math.abs(totalGross);
 
-  // MPP mandatory when gross >= 15,000 PLN and any Załącznik 15 / MPP item applies (Art. 106e ust. 1 pkt 18a VAT: P1-10)
-  const p18aVal = (totalGrossPln >= 15000 && hasAnyZal15OrMpp) || inv.forceSplitPayment ? '1' : '2';
+  // MPP mandatory when gross exceeds 15,000 PLN and any Załącznik 15 / MPP item applies (Art. 106e ust. 1 pkt 18a VAT: P1-10)
+  const p18aVal = (totalGrossPln > 15000 && hasAnyZal15OrMpp) || inv.forceSplitPayment ? '1' : '2';
   const p18Val = hasAnyReverseChargeLine ? '1' : '2';
   const pmMarzyXml = inv.isVatMargin
     ? '<PMarzy><P_PMarzy>1</P_PMarzy><P_PMarzy_3_1>1</P_PMarzy_3_1></PMarzy>'

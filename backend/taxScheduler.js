@@ -14,6 +14,7 @@ import {
   getPitExpenseDateYmd,
   getEffectiveExpenseTaxAmounts,
   computePriorDecemberSeed,
+  createHealthIncomeTracker,
 } from '../frontend/src/utils/taxCalculator.js';
 import { computeYearVatSchedule } from '../frontend/src/utils/jpkGenerator.js';
 import { generateKsefXml } from '../frontend/src/utils/ksefXml.js';
@@ -214,6 +215,7 @@ function calculateSettlementDataForYear(username, settings, year) {
   let prevSocialDue = prevDecZus.social.total;
   let prevHealthDue = prevDecZus.health;
   let prevMonthIncomeForHealth = janHealthIncome;
+  const healthIncomeOf = createHealthIncomeTracker();
 
   return monthsList.map(month => {
     const monthStr = `${year}-${month.id}`;
@@ -246,7 +248,7 @@ function calculateSettlementDataForYear(username, settings, year) {
 
     prevSocialDue = socialPremium;
     prevHealthDue = healthPremium;
-    prevMonthIncomeForHealth = Math.max(0, revenue - costs - socialPaidInMonth);
+    prevMonthIncomeForHealth = healthIncomeOf(revenue - costs - socialPaidInMonth);
 
     const pitResult = calculatePitAdvance({
       taxScheme: activeScheme,

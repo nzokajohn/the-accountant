@@ -17,7 +17,7 @@ import BankReconcileModal from './BankReconcileModal';
 import TemplatesVaultModal from './TemplatesVaultModal';
 import IconDockTabs from './IconDockTabs';
 
-import { calculateZusAnnualReconciliation, computePriorDecemberSeed, computeMonthlyZusBreakdown, getStatutoryParams, getPitRevenueDateYmd, getPitExpenseDateYmd, getZusScheme as getZusSchemeCore, getMonthSuspensionInfo, isMonthFullySuspended, isInvoiceRecognizedForPit, getEffectiveExpenseTaxAmounts, getVatLockStatus, getIkzeAnnualSummary } from '../utils/taxCalculator';
+import { calculateZusAnnualReconciliation, computePriorDecemberSeed, createHealthIncomeTracker, computeMonthlyZusBreakdown, getStatutoryParams, getPitRevenueDateYmd, getPitExpenseDateYmd, getZusScheme as getZusSchemeCore, getMonthSuspensionInfo, isMonthFullySuspended, isInvoiceRecognizedForPit, getEffectiveExpenseTaxAmounts, getVatLockStatus, getIkzeAnnualSummary } from '../utils/taxCalculator';
 import { withViewTransition } from '../utils/viewTransition';
 
 export default function TaxFilingsTab({ invoices = [], expenses = [], settings = {}, onSaveSettings, onTogglePayment, onToggleExpensePayment, themeToggle, initialSubTab }) {
@@ -704,6 +704,7 @@ export default function TaxFilingsTab({ invoices = [], expenses = [], settings =
   let prevSocialDue = prevDecZus.social.total;
   let prevHealthDue = prevDecZus.health;
   let prevMonthIncomeForHealth = janHealthIncome;
+  const healthIncomeOf = createHealthIncomeTracker();
   const ryczaltRate = Number(safeSettings?.ryczaltRate) || 0.085;
 
   for (let m = 1; m <= 12; m++) {
@@ -783,7 +784,7 @@ export default function TaxFilingsTab({ invoices = [], expenses = [], settings =
 
     prevSocialDue = zusM.social.total;
     prevHealthDue = zusM.health;
-    prevMonthIncomeForHealth = Math.max(0, mRev - mCost - socialPaidInM);
+    prevMonthIncomeForHealth = healthIncomeOf(mRev - mCost - socialPaidInM);
   }
 
   const currentRow = yearSchedule[selectedMonth - 1];
@@ -845,19 +846,21 @@ export default function TaxFilingsTab({ invoices = [], expenses = [], settings =
     accumulatedHealthPaidYtd += r.zus.health;
   }
   // If closed full calendar year (selectedMonth === 12 and selectedYear < currentYear), check contribution year Feb Y..Jan Y+1
-  const decRow = yearSchedule[11];
   const nextJanHealthEst = (selectedMonth === 12 && hasCompanyNip && !isMonthFullySuspended(safeSettings, selectedYear + 1, 1))
     ? computeMonthlyZusBreakdown({
         settings: safeSettings,
         year: selectedYear + 1,
         month: 1,
-        prevMonthIncomeForHealth: Math.max(0, decRow.rev - decRow.cost - decRow.socialPaidInM),
+        prevMonthIncomeForHealth,
         cumulativeYtdRevenue: 0,
         cumulativeYtdSocialPaid: 0
       }).health
     : 0;
   const contribYearHealthPaid = selectedMonth === 12
-    ? (yearSchedule.slice(1).reduce((s, r) => s + r.zus.health, 0) + nextJanHealthEst)
+    // Ryczałt settles on the calendar year (Jan–Dec); skala/liniowy on the contribution year (Feb–Jan).
+    ? (taxScheme === 'ryczalt'
+      ? yearSchedule.reduce((s, r) => s + r.zus.health, 0)
+      : yearSchedule.slice(1).reduce((s, r) => s + r.zus.health, 0) + nextJanHealthEst)
     : accumulatedHealthPaidYtd;
 
   const zusReconciliation = calculateZusAnnualReconciliation({
@@ -2900,8 +2903,10 @@ export default function TaxFilingsTab({ invoices = [], expenses = [], settings =
 
         const nextMonthNumber = selectedMonth === 12 ? 1 : selectedMonth + 1;
         const nextYearNumber = selectedMonth === 12 ? selectedYear + 1 : selectedYear;
-        const zusDeadlineStr = `20.${String(nextMonthNumber).padStart(2, '0')}.${nextYearNumber}`;
-        const mfDeadlineStr = `25.${String(nextMonthNumber).padStart(2, '0')}.${nextYearNumber}`;
+        // Deadlines on a weekend or public holiday move to the next business day.
+        const deadline = (day) => shiftPolishDeadlineToBusinessDay(`${nextYearNumber}-${String(nextMonthNumber).padStart(2, '0')}-${day}`).split('-').reverse().join('.');
+        const zusDeadlineStr = deadline(20);
+        const mfDeadlineStr = deadline(25);
 
         const isVatExempt = safeSettings?.vatStatus === 'exempt';
         const isVatSettled = isVatExempt || roundedVatToPay <= 0 || isVatPaid;

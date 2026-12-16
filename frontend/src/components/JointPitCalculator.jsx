@@ -3,6 +3,7 @@ import { Users, AlertTriangle, CheckCircle, TrendingDown, RefreshCw, Info } from
 import {
   computeMonthlyZusBreakdown,
   computePriorDecemberSeed,
+  createHealthIncomeTracker,
   calculatePitAdvance,
   getPitRevenueDateYmd,
   getPitExpenseDateYmd,
@@ -41,6 +42,7 @@ export default function JointPitCalculator({ settings, invoices = [], expenses =
     let prevSocialDue = prevDecZus.social.total;
     let prevHealthDue = prevDecZus.health;
     let prevMonthIncomeForHealth = janHealthIncome;
+    const healthIncomeOf = createHealthIncomeTracker();
 
     for (let m = 1; m <= 12; m++) {
       const monthStr = `${targetYearStr}-${String(m).padStart(2, '0')}`;
@@ -71,7 +73,7 @@ export default function JointPitCalculator({ settings, invoices = [], expenses =
       });
       prevSocialDue = zusM.social.total;
       prevHealthDue = zusM.health;
-      prevMonthIncomeForHealth = Math.max(0, r - c - socialPaidInM);
+      prevMonthIncomeForHealth = healthIncomeOf(r - c - socialPaidInM);
 
       const pitRes = calculatePitAdvance({
         taxScheme: activeScheme,

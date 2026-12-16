@@ -7,6 +7,7 @@
 
 import { escapeXml, isValidKsefReferenceNumber, normalizeVatRate, getSalesVatPeriodDate } from './ksefUtils.js';
 import { getWarsawDateParts } from './taxBaseline.js';
+import { getEffectiveExpenseTaxAmounts } from './taxCalculator.js';
 
 const EU_COUNTRIES = new Set([
   'AT', 'BE', 'BG', 'CY', 'CZ', 'DE', 'DK', 'EE', 'EL', 'ES', 'FI', 'FR', 'HR',
@@ -1040,15 +1041,8 @@ ${ewpRows.join('\n')}
     // Fixed assets > 10,000 PLN go through ewidencja ŚT (depreciation), not KPiR col. 13 (art. 22a/22d PIT)
     ...yearExpenses.filter((exp) => !((exp?.isFixedAsset || exp?.assetType === 'fixed')
       && Number(exp?.netAmount ?? exp?.net_pln ?? exp?.net_val ?? 0) > 10000)).map((exp) => {
-      const rawNet = Number(exp?.netAmount ?? exp?.net_pln ?? exp?.net_val ?? 0) || 0;
-      const rawVat = Number(exp?.vatAmount ?? exp?.vat_pln ?? exp?.vat_val ?? 0) || 0;
-      const isExemptVat = settings?.vatStatus === 'exempt' || settings?.vatPayer === false;
-      const baseCost = isExemptVat ? (rawNet + rawVat) : rawNet;
-      const isCar = String(exp?.category || exp?.expense_category || '').toLowerCase() === 'car';
-      const isMixedCar = isCar && (exp?.carUsageMode || settings?.carUsageDefault || 'mixed') !== 'business_100';
-      const effCost = isMixedCar
-        ? Math.round((isExemptVat ? baseCost : (rawNet + rawVat * 0.5)) * 0.75 * 100) / 100
-        : Math.round(baseCost * 100) / 100;
+      // Same deductible amount as the PIT screens (vehicle usage per expense, value limits, VAT-exempt payer).
+      const effCost = getEffectiveExpenseTaxAmounts(exp, settings).netPln;
       return {
         type: 'cost',
         date: normalizeDateToYmd(exp?.date_issued || exp?.issueDate || `${year}-01-01`),

@@ -1296,7 +1296,9 @@ async function processSyncedXml({ xml, ref, subjectType, results, onRecordSynced
   // Enrich foreign KSeF invoices missing embedded KursWaluty with statutory NBP Table A T-1 rate (P1-05)
   if (record.currency && record.currency !== 'PLN' && record.fxMissing) {
     try {
-      const fx = await fetchNbpRateBeforeDate(record.currency, record.date_delivery || record.date_issued);
+      // Invoice issued before the delivery date: the rate follows the issue date (art. 31a ust. 2 VAT).
+      const fxRefDate = (record.date_delivery && record.date_issued && record.date_issued < record.date_delivery) ? record.date_issued : (record.date_delivery || record.date_issued);
+      const fx = await fetchNbpRateBeforeDate(record.currency, fxRefDate);
       if (fx?.rate > 0) {
         const r = fx.rate;
         record.exchangeRate = r;

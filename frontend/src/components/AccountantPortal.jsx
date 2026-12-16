@@ -51,6 +51,7 @@ import { API_BASE_URL } from '../utils/config';
 import {
   computeMonthlyZusBreakdown,
   computePriorDecemberSeed,
+  createHealthIncomeTracker,
   defaultVehicleDeduction,
   getEffectiveExpenseTaxAmounts,
   getPitRevenueDateYmd,
@@ -173,6 +174,7 @@ function computeClientMonthEstimate(workspace, monthStr) {
   const mSocial = { 0: prevDecZus.social.total };
   const mHealth = { 0: prevDecZus.health };
   let prevMonthIncome = janHealthIncome;
+  const healthIncomeOf = createHealthIncomeTracker();
 
   let targetResult = { revenue: 0, costs: 0, pit: 0, vat: 0, zus: 0, social: 0, health: 0 };
 
@@ -208,7 +210,7 @@ function computeClientMonthEstimate(workspace, monthStr) {
     });
     mSocial[m] = zb.social.total;
     mHealth[m] = zb.health;
-    prevMonthIncome = Math.max(0, rev - costs - socPaid);
+    prevMonthIncome = healthIncomeOf(rev - costs - socPaid);
 
     let pit = 0;
     if (settings.taxScheme === 'scale') {

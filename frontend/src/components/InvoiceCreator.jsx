@@ -414,7 +414,8 @@ export default function InvoiceCreator({
   // Fetch exchange rates on load and poll every minute
   useEffect(() => {
     let cancelled = false;
-    const refDate = saleDate || issueDate;
+    // Invoice issued before the sale date: the rate follows the issue date (art. 31a ust. 2 VAT, art. 11a PIT).
+    const refDate = (saleDate && issueDate && issueDate < saleDate) ? issueDate : (saleDate || issueDate);
     const fetchRates = async () => {
       try {
         if (currency && currency !== 'PLN' && refDate) {
