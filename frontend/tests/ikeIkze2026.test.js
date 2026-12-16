@@ -21,4 +21,8 @@ test('solveInvoiceForTakeHome finds net invoice >= target monthly take-home', ()
   const res = solveInvoiceForTakeHome({ targetNet: 10000, costs: 1000, scheme: 'ryczalt', rate: 0.12, zusMode: 'standard' });
   assert.ok(res.invoice > 10000);
   assert.ok(res.net >= 10000);
+  // Just above a ryczałt health tier: the cheapest invoice sits below the tier, not above it.
+  const tier = solveInvoiceForTakeHome({ targetNet: 21000, costs: 0, scheme: 'ryczalt', rate: 0.12, zusMode: 'standard' });
+  assert.ok(tier.net >= 21000);
+  assert.ok(tier.invoice < 27000);
 });

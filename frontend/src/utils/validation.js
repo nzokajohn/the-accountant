@@ -136,7 +136,7 @@ export function validateREGON(regon) {
  */
 export function validatePESEL(pesel) {
   const clean = String(pesel || '').replace(/\D/g, '');
-  if (clean.length !== 11) return false;
+  if (clean.length !== 11 || /^0+$/.test(clean)) return false;
   const w = [1, 3, 7, 9, 1, 3, 7, 9, 1, 3];
   const sum = w.reduce((acc, wt, i) => acc + Number(clean[i]) * wt, 0);
   const check = (10 - (sum % 10)) % 10;

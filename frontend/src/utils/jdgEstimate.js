@@ -100,6 +100,18 @@ export function solveInvoiceForTakeHome({ targetNet, costs = 0, scheme = 'ryczal
     if (estimateJdgMonth({ revenue: mid, costs, scheme, rate, zusMode, sickness }).net >= goal) hi = mid;
     else lo = mid;
   }
-  const invoice = Math.ceil(hi);
+  // Net pay is not strictly increasing: it drops by up to ~665 zł where the ryczałt health tier changes and
+  // wobbles by 1 zł from PIT rounding, so bisection can stop above a cheaper answer or 1 zł short.
+  // Search the 2000 zł below it for the lowest whole-złoty invoice that really reaches the goal.
+  const reaches = (x) => estimateJdgMonth({ revenue: x, costs, scheme, rate, zusMode, sickness }).net >= goal;
+  const top = Math.ceil(hi) + 2;
+  let invoice = top;
+  for (let x = Math.max(0, top - 2000); x < top; x += 20) {
+    if (!reaches(x)) continue;
+    invoice = x;
+    while (invoice > 0 && reaches(invoice - 1)) invoice--;
+    break;
+  }
+  while (invoice < top && !reaches(invoice)) invoice++;
   return { invoice, ...estimateJdgMonth({ revenue: invoice, costs, scheme, rate, zusMode, sickness }) };
 }
