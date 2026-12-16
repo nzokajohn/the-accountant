@@ -17,7 +17,7 @@ import BankReconcileModal from './BankReconcileModal';
 import TemplatesVaultModal from './TemplatesVaultModal';
 import IconDockTabs from './IconDockTabs';
 
-import { calculateZusAnnualReconciliation, computePriorDecemberSeed, createHealthIncomeTracker, computeMonthlyZusBreakdown, getStatutoryParams, getPitRevenueDateYmd, getPitExpenseDateYmd, getZusScheme as getZusSchemeCore, getMonthSuspensionInfo, isMonthFullySuspended, isInvoiceRecognizedForPit, getEffectiveExpenseTaxAmounts, getVatLockStatus, getIkzeAnnualSummary } from '../utils/taxCalculator';
+import { calculateZusAnnualReconciliation, computePriorDecemberSeed, createHealthIncomeTracker, computeMonthlyZusBreakdown, getStatutoryParams, getPitRevenueDateYmd, getPitExpenseDateYmd, getZusScheme as getZusSchemeCore, getMonthSuspensionInfo, isMonthFullySuspended, isInvoiceRecognizedForPit, getEffectiveExpenseTaxAmounts, getVatExemptionLimitForYear, calculateSolidarityLevy, getVatLockStatus, getIkzeAnnualSummary } from '../utils/taxCalculator';
 import { withViewTransition } from '../utils/viewTransition';
 
 export default function TaxFilingsTab({ invoices = [], expenses = [], settings = {}, onSaveSettings, onTogglePayment, onToggleExpensePayment, themeToggle, initialSubTab }) {
@@ -784,7 +784,7 @@ export default function TaxFilingsTab({ invoices = [], expenses = [], settings =
 
     prevSocialDue = zusM.social.total;
     prevHealthDue = zusM.health;
-    prevMonthIncomeForHealth = healthIncomeOf(mRev - mCost - socialPaidInM);
+    prevMonthIncomeForHealth = healthIncomeOf(mRev - mCost - socialPaidInM, mRev !== 0 || mCost !== 0);
   }
 
   const currentRow = yearSchedule[selectedMonth - 1];
@@ -929,6 +929,8 @@ export default function TaxFilingsTab({ invoices = [], expenses = [], settings =
   const effectiveIkzeDeducted = Math.min(annualIkzeDeductible, annualTaxBaseWithoutIkze);
   const unusedIkzeRemainder = Math.max(0, Math.round((annualIkzeDeductible - effectiveIkzeDeducted) * 100) / 100);
   const ikzeTaxSavings = Math.max(0, calcAnnualPitForBase(annualTaxBaseWithoutIkze) - annualCalculatedTax);
+  const solidarityLevy = taxScheme === 'ryczalt' ? 0 : calculateSolidarityLevy(annualProfit - annualSocialPaid);
+  const vatExemptLimit = getVatExemptionLimitForYear(selectedYear, safeSettings?.openingDate);
 
   const getDeadlineDate = (monthStr, targetDay) => {
     if (!monthStr) return '';
@@ -1255,8 +1257,8 @@ export default function TaxFilingsTab({ invoices = [], expenses = [], settings =
               <div>
                 <strong>{biLabel('VAT-Exempt Taxpayer (Zwolnienie podmiotowe z VAT)', 'Podatnik zwolniony podmiotowo z VAT (Art. 113 ust. 1)')}:</strong>{' '}
                 {lang === 'pl'
-                  ? 'Twoja działalność korzysta ze zwolnienia z podatku od towarów i usług (do 240 000 zł rocznie). Nie masz obowiązku składania miesięcznych deklaracji JPK_V7M ani odprowadzania podatku VAT do Urzędu Skarbowego.'
-                  : 'Your business is exempt from VAT under Art. 113(1) of the Polish VAT Act (turnover up to 240,000 PLN). You are not required to submit monthly JPK_V7M declarations or pay VAT to the Tax Office.'}
+                  ? `Twoja działalność korzysta ze zwolnienia z podatku od towarów i usług (limit na ${selectedYear} r.: ${formatPLN(vatExemptLimit)} zł${vatExemptLimit < yearParams.vatExemptionLimit ? ', proporcjonalnie do okresu działalności w roku' : ''}). ${ytdRevenue > vatExemptLimit ? 'UWAGA: sprzedaż w tym roku przekroczyła limit – zwolnienie traci moc od czynności, którą go przekroczono.' : ''} ` + 'Nie masz obowiązku składania miesięcznych deklaracji JPK_V7M ani odprowadzania podatku VAT do Urzędu Skarbowego.'
+                  : `Your business is exempt from VAT under Art. 113(1) of the Polish VAT Act (${selectedYear} limit: ${formatPLN(vatExemptLimit)} PLN${vatExemptLimit < yearParams.vatExemptionLimit ? ', reduced in proportion to the part of the year in business' : ''}). ${ytdRevenue > vatExemptLimit ? 'WARNING: sales this year are above the limit – the exemption ends with the transaction that exceeded it.' : ''} ` + 'You are not required to submit monthly JPK_V7M declarations or pay VAT to the Tax Office.'}
               </div>
             </div>
           )}
@@ -2316,6 +2318,15 @@ export default function TaxFilingsTab({ invoices = [], expenses = [], settings =
                 </div>
               </div>
 
+              {solidarityLevy > 0 && (
+                <div role="note" style={{ fontSize: '0.85rem', color: 'hsl(var(--text-secondary))', marginBottom: '1rem' }}>
+                  <span className="badge-unified badge-unified-warning">DSF-1</span>{' '}
+                  {lang === 'pl'
+                    ? `Danina solidarnościowa: ${formatPLN(solidarityLevy)} PLN (4% dochodu ponad 1 000 000 zł, art. 30h ustawy o PIT). Nie jest wliczona w podatek powyżej – deklaracja DSF-1 i wpłata do 30 kwietnia.`
+                    : `Solidarity levy: ${formatPLN(solidarityLevy)} PLN (4% of income above 1,000,000 PLN, Art. 30h PIT Act). Not included in the tax above – file DSF-1 and pay by 30 April.`}
+                </div>
+              )}
+
               <div style={{ 
                 display: 'grid',
                 gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
@@ -3028,7 +3039,7 @@ export default function TaxFilingsTab({ invoices = [], expenses = [], settings =
                   : `Submit standardized audit file XML via Ministry of Finance portal (klient-jpk.mf.gov.pl).`),
             deadline: isVatExempt ? (lang === 'pl' ? 'Nie dotyczy' : 'N/A') : mfDeadlineStr,
             metrics: isVatExempt
-              ? (lang === 'pl' ? 'Zwolniony z VAT do 240 000 zł' : 'Exempt up to 240,000 PLN')
+              ? (lang === 'pl' ? `Zwolniony z VAT do ${formatPLN(vatExemptLimit)} zł` : `Exempt up to ${formatPLN(vatExemptLimit)} PLN`)
               : `XML JPK_V7M (${salesVatItems.length} ${lang === 'pl' ? 'sprzedaż' : 'sales'}, ${costVatItems.length} ${lang === 'pl' ? 'zakupy' : 'purchases'})`,
             isDone: isVatExempt ? true : isJpkSent,
             isPriority: !isVatExempt && !isJpkSent && !isFutureDuePeriod,

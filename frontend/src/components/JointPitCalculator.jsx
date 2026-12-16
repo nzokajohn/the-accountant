@@ -73,7 +73,7 @@ export default function JointPitCalculator({ settings, invoices = [], expenses =
       });
       prevSocialDue = zusM.social.total;
       prevHealthDue = zusM.health;
-      prevMonthIncomeForHealth = healthIncomeOf(r - c - socialPaidInM);
+      prevMonthIncomeForHealth = healthIncomeOf(r - c - socialPaidInM, r !== 0 || c !== 0);
 
       const pitRes = calculatePitAdvance({
         taxScheme: activeScheme,

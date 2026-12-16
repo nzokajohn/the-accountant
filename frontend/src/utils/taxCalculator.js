@@ -638,6 +638,24 @@ export function isUopExemptForMonth(settings, monthDateStr) {
   return true;
 }
 
+/**
+ * Employment that starts or ends inside the month (day-precise dates): social contributions are due only for
+ * the days outside employment, with the base reduced in proportion (art. 18 ust. 9–10 ustawy o sus).
+ * Returns { activeDays, totalDays } for the billable days, or null when the whole month is one way or the other.
+ */
+export function getUopPartialMonth(settings, year, month) {
+  if (!settings) return null;
+  const uopGross = Number(settings.uopIncome) || 0;
+  if (!(settings.socialExempt || uopGross >= getStatutoryParams(year).minWage)) return null;
+  const ms = `${year}-${String(month).padStart(2, '0')}`;
+  const totalDays = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  const dayIn = (d) => (typeof d === 'string' && d.length === 10 && d.startsWith(ms) ? Number(d.slice(8)) : 0);
+  const startDay = dayIn(settings.employmentStartDate);
+  const endDay = dayIn(settings.employmentEndDate);
+  const activeDays = (startDay > 1 ? startDay - 1 : 0) + (endDay && endDay < totalDays ? totalDays - endDay : 0);
+  return activeDays > 0 ? { activeDays, totalDays } : null;
+}
+
 export function isWakacjeSkladkoweForMonth(settings, monthDateStr) {
   if (!settings || !settings.wakacjeSkladkoweMonth || !monthDateStr) return false;
   const monthKey = String(monthDateStr).slice(0, 7); // YYYY-MM
@@ -858,7 +876,12 @@ export function getEffectiveExpenseTaxAmounts(exp, settings = null) {
   const isAcInsurance = exp.carExpenseType === 'insurance_ac' || Boolean(exp.isAcInsurance) || /\b(autocasco|\bac\b)\b/i.test(text);
   const carPath = isPurchase ? 'purchase' : (isLease ? 'lease' : 'operating');
 
-  const capRatio = (carValue > carLimit && carLimit > 0) ? Math.min(1, carLimit / carValue) : 1;
+  // A combustion car entered in the fixed-asset register before 2026 keeps the 150,000 limit for depreciation;
+  // leases follow the new limit from 2026 whatever their start date.
+  const keepsOldLimit = isPurchase && co2Tier === 'ice_100k' && expYear >= 2026
+    && Boolean(exp.carInRegisterBefore2026 ?? settings?.carInRegisterBefore2026);
+  const appliedLimit = keepsOldLimit ? getStatutoryParams(2025).carLimits.highCo2 : carLimit;
+  const capRatio = (carValue > appliedLimit && appliedLimit > 0) ? Math.min(1, appliedLimit / carValue) : 1;
   const mixedOperatingFactor = (usageMode === 'private_20' || usageMode === 'private')
     ? 0.20
     : (usageMode === 'business_100' ? 1.0 : 0.75);
@@ -887,10 +910,10 @@ export function getEffectiveExpenseTaxAmounts(exp, settings = null) {
     vatPln: deductibleVat,
     rawNetPln,
     rawVatPln,
-    isCarAdjusted: isVatExemptTaxpayer || usageMode !== 'business_100' || ((carPath === 'purchase' || carPath === 'lease') && carValue > carLimit) || (isAcInsurance && carValue > 150000),
+    isCarAdjusted: isVatExemptTaxpayer || usageMode !== 'business_100' || ((carPath === 'purchase' || carPath === 'lease') && carValue > appliedLimit) || (isAcInsurance && carValue > 150000),
     carPath,
     usageMode,
-    carLimit
+    carLimit: appliedLimit
   };
 }
 
@@ -958,7 +981,7 @@ export function computePriorDecemberSeed({ year, invoices = [], expenses = [], s
     const s = monthStats(m);
     cumRev += s.rev;
     cumSocialPaid += prevSocial;
-    const income = healthIncomeOf(s.rev - s.cost - prevSocial);
+    const income = healthIncomeOf(s.rev - s.cost - prevSocial, s.rev !== 0 || s.cost !== 0);
     if (m === 11) novIncome = income;
     if (m === 12) decIncome = income;
     prevSocial = socialDue(m);
@@ -979,11 +1002,17 @@ export function computePriorDecemberSeed({ year, invoices = [], expenses = [], s
  * the year, less the income already declared for earlier months. A loss month therefore lowers the base of
  * the following months instead of being dropped. Call once per month, January first, with that month's
  * revenue − costs − social contributions paid; returns the base for the next month's contribution.
+ * hasRecords = the month has any revenue or cost booked. Leading months without records are skipped: they are
+ * usually months before the books were started in the app, and counting them as losses would understate the base.
+ * ponytail: a genuinely idle start of the year is skipped too (slightly higher base); add a setting if needed.
  */
 export function createHealthIncomeTracker() {
   let cumulative = 0;
   let declared = 0;
-  return (monthIncome) => {
+  let started = false;
+  return (monthIncome, hasRecords = true) => {
+    if (!started && !hasRecords) return 0;
+    started = true;
     cumulative += Number(monthIncome) || 0;
     const income = Math.max(0, Math.round((cumulative - declared) * 100) / 100);
     declared += income;
@@ -1022,7 +1051,10 @@ export function computeMonthlyZusBreakdown({
   }
 
   const scheme = getZusScheme(openingDate, calcDate, settings);
-  const isSocialExempt = isSocialExemptForMonth(settings, monthStr) || suspension.isFullySuspended;
+  const uopPartial = getUopPartialMonth(settings, y, m);
+  const isSocialExempt = isWakacjeSkladkoweForMonth(settings, monthStr)
+    || (isUopExemptForMonth(settings, monthStr) && !uopPartial)
+    || suspension.isFullySuspended;
   const sicknessOptIn = settings?.sicknessOptIn !== false;
   const ulgaTransition = scheme === 'start' ? getUlgaTransitionPartialMonth(openingDate, y, m) : null;
   const effectiveSocialScheme = ulgaTransition ? 'preferential' : scheme;
@@ -1052,6 +1084,9 @@ export function computeMonthlyZusBreakdown({
           activeDays: sickLeave.billableSocialDays,
           totalDays: sickLeave.totalDays
         });
+  } else if (uopPartial) {
+    // ponytail: sick leave in the same month is handled by the branch above and wins; combine if it ever matters.
+    social = calculateZusSocial(effectiveSocialScheme, sicknessOptIn, settings, y, { isPartiallySuspended: true, ...uopPartial });
   } else if (ulgaTransition) {
     social = calculateZusSocial('preferential', sicknessOptIn, settings, y, { isPartiallySuspended: true, ...ulgaTransition });
   } else {
@@ -1713,3 +1748,25 @@ export function projectRetirementWealth({
   };
 }
 
+
+/**
+ * VAT subject exemption limit for a year (art. 113 ust. 1 and 9 ustawy o VAT). In the year the business
+ * starts, the limit is reduced in proportion to the days left in the year, counting the opening day.
+ */
+export function getVatExemptionLimitForYear(year, openingDateStr = '') {
+  const y = parseInt(year, 10) || 2026;
+  const limit = getStatutoryParams(y).vatExemptionLimit;
+  const m = String(openingDateStr || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m || Number(m[1]) !== y) return limit;
+  const daysInYear = (Date.UTC(y + 1, 0, 1) - Date.UTC(y, 0, 1)) / 86400000;
+  const daysLeft = (Date.UTC(y + 1, 0, 1) - Date.UTC(y, Number(m[2]) - 1, Number(m[3]))) / 86400000;
+  return Math.round((limit * daysLeft / daysInYear) * 100) / 100;
+}
+
+/**
+ * Solidarity levy (danina solidarnościowa, art. 30h ustawy o PIT): 4% of income above 1,000,000 PLN.
+ * Income = skala/liniowy income less social contributions; declared separately on DSF-1 by 30 April.
+ */
+export function calculateSolidarityLevy(incomeAfterSocial) {
+  return Math.max(0, Math.round(((Number(incomeAfterSocial) || 0) - 1000000) * 0.04));
+}

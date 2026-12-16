@@ -210,7 +210,7 @@ function computeClientMonthEstimate(workspace, monthStr) {
     });
     mSocial[m] = zb.social.total;
     mHealth[m] = zb.health;
-    prevMonthIncome = healthIncomeOf(rev - costs - socPaid);
+    prevMonthIncome = healthIncomeOf(rev - costs - socPaid, rev !== 0 || costs !== 0);
 
     let pit = 0;
     if (settings.taxScheme === 'scale') {

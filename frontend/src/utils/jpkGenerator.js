@@ -7,7 +7,7 @@
 
 import { escapeXml, isValidKsefReferenceNumber, normalizeVatRate, getSalesVatPeriodDate } from './ksefUtils.js';
 import { getWarsawDateParts } from './taxBaseline.js';
-import { getEffectiveExpenseTaxAmounts } from './taxCalculator.js';
+import { getEffectiveExpenseTaxAmounts, getPitRevenueDateYmd, getPitExpenseDateYmd } from './taxCalculator.js';
 
 const EU_COUNTRIES = new Set([
   'AT', 'BE', 'BG', 'CY', 'CZ', 'DE', 'DK', 'EE', 'EL', 'ES', 'FI', 'FR', 'HR',
@@ -961,17 +961,17 @@ export function generateJpkIncomeLedgerXml({
   }
   const nowIso = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
   const yearPrefix = `${year}-`;
+  // Income-tax ledgers follow the PIT date, not the VAT period: with cash-basis PIT (art. 14c, art. 22 ust. 4e)
+  // an unpaid invoice or cost is not booked yet ('' = not recognised).
+  const pitRevenueDate = (inv) => getPitRevenueDateYmd(inv, settings, `${year}-12-31`) || '';
+  const pitExpenseDate = (exp) => getPitExpenseDateYmd(exp, settings) || '';
 
   const yearInvoices = (Array.isArray(invoices) ? invoices : []).filter((inv) => {
     if (!inv || inv.isDraft || inv.isAutoDraft) return false;
-    const d = normalizeDateToYmd(getSalesVatPeriodDate(inv));
-    return d.startsWith(yearPrefix);
+    return pitRevenueDate(inv).startsWith(yearPrefix);
   });
 
-  const yearExpenses = (Array.isArray(expenses) ? expenses : []).filter((exp) => {
-    const d = normalizeDateToYmd(exp?.date_issued || exp?.issueDate || '');
-    return d.startsWith(yearPrefix);
-  });
+  const yearExpenses = (Array.isArray(expenses) ? expenses : []).filter((exp) => pitExpenseDate(exp).startsWith(yearPrefix));
 
   if (isRyczalt) {
     const ratePct = Math.round((Number(settings?.ryczaltRate) || 0.085) * 1000) / 10;
@@ -980,7 +980,7 @@ export function generateJpkIncomeLedgerXml({
 
     const ewpRows = yearInvoices.map((inv, idx) => {
       const dIssue = normalizeDateToYmd(inv?.issueDate || `${year}-01-01`);
-      const dSale = normalizeDateToYmd(inv?.saleDate || dIssue);
+      const dSale = pitRevenueDate(inv);
       const docNum = inv?.invoiceNumber || `FV/${year}/${idx + 1}`;
       const netVal = Number(inv?.summaryPln?.net ?? inv?.summary?.net ?? inv?.netAmount ?? 0) || 0;
       totalRev += netVal;
@@ -1030,7 +1030,7 @@ ${ewpRows.join('\n')}
   const combinedEntries = [
     ...yearInvoices.map((inv) => ({
       type: 'rev',
-      date: normalizeDateToYmd(getSalesVatPeriodDate(inv) || `${year}-01-01`),
+      date: pitRevenueDate(inv),
       docNum: inv?.invoiceNumber || 'FV',
       partyName: typeof inv?.buyer === 'object' ? (inv?.buyer?.name || 'Kontrahent') : (inv?.buyer || 'Kontrahent'),
       partyAddr: typeof inv?.buyer === 'object' ? (inv?.buyer?.address || 'Polska') : (inv?.buyer_address || 'Polska'),
@@ -1045,7 +1045,7 @@ ${ewpRows.join('\n')}
       const effCost = getEffectiveExpenseTaxAmounts(exp, settings).netPln;
       return {
         type: 'cost',
-        date: normalizeDateToYmd(exp?.date_issued || exp?.issueDate || `${year}-01-01`),
+        date: pitExpenseDate(exp),
         docNum: exp?.invoiceNumber || exp?.invoice_num || 'FZ',
         partyName: exp?.sellerName || (typeof exp?.seller === 'object' ? exp?.seller?.name : exp?.seller) || 'Dostawca',
         partyAddr: exp?.sellerAddress || exp?.seller_address || 'Polska',

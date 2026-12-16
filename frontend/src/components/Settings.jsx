@@ -229,6 +229,7 @@ export default function Settings({
     carUsageDefault: 'mixed',
     carCo2Tier: 'ice_100k',
     carValuePln: '',
+    carInRegisterBefore2026: false,
     ikzeEnabled: false,
     ikzeActivityType: 'auto',
     ikzeFrequency: 'monthly',
@@ -3150,6 +3151,45 @@ export default function Settings({
                       <option value="phev_150k">{isPl ? '150 000 zł (Niskoemisyjny < 50g/km CO₂)' : '150,000 PLN (Low-emission PHEV < 50g/km CO₂)'}</option>
                       <option value="ev_225k">{isPl ? '225 000 zł (Elektryczny EV / Wodór 0g/km CO₂)' : '225,000 PLN (Zero-emission EV / Hydrogen 0g/km CO₂)'}</option>
                     </select>
+                  </div>
+
+                  <div className="form-group" style={{ margin: 0 }}>
+                    <label className="form-label" htmlFor="carValuePln">
+                      {isPl ? 'Wartość samochodu (zł)' : 'Car value (PLN)'}
+                    </label>
+                    <input
+                      id="carValuePln"
+                      name="carValuePln"
+                      type="number"
+                      inputMode="decimal"
+                      min="0"
+                      step="1000"
+                      className="form-input"
+                      value={formData.carValuePln ?? ''}
+                      onChange={handleChange}
+                      style={{ fontSize: '0.84rem' }}
+                    />
+                    <div style={{ fontSize: '0.76rem', color: 'hsl(var(--text-secondary))', marginTop: '0.3rem' }}>
+                      {isPl
+                        ? 'Bez tej kwoty limit nie zadziała. Gdy wartość przekracza limit, rata leasingu, amortyzacja i AC są zaliczane do kosztów proporcjonalnie.'
+                        : 'Without it the limit is not applied. When the value is above the limit, lease instalments, depreciation and AC insurance are deducted in proportion.'}
+                    </div>
+                    {(formData.carCo2Tier || 'ice_100k') === 'ice_100k' && (
+                      <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.84rem', cursor: 'pointer', marginTop: '0.5rem' }}>
+                        <input
+                          type="checkbox"
+                          name="carInRegisterBefore2026"
+                          checked={Boolean(formData.carInRegisterBefore2026)}
+                          onChange={handleChange}
+                          style={{ width: '16px', height: '16px', accentColor: 'hsl(var(--accent-primary))' }}
+                        />
+                        <span>
+                          {isPl
+                            ? 'Samochód własny, w ewidencji środków trwałych przed 2026 r. (limit amortyzacji 150 000 zł)'
+                            : 'Owned car, in the fixed-asset register before 2026 (depreciation limit 150,000 PLN)'}
+                        </span>
+                      </label>
+                    )}
                   </div>
                 </div>
               )}

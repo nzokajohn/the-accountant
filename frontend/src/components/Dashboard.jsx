@@ -569,7 +569,7 @@ export default function Dashboard({
       monthlySocialDue[month.num] = socialPremium;
       monthlyHealthDue[month.num] = healthPremium;
       // Current month's business income becomes next month's M-1 health base (Scale/Flat)
-      prevMonthIncomeForHealth = healthIncomeOf(revenue - costs - socialPaidInMonth);
+      prevMonthIncomeForHealth = healthIncomeOf(revenue - costs - socialPaidInMonth, revenue !== 0 || costs !== 0);
 
       // Cumulative Income calculations
       cumulativeIncome += (revenue - costs);

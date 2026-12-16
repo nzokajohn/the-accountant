@@ -248,7 +248,7 @@ function calculateSettlementDataForYear(username, settings, year) {
 
     prevSocialDue = socialPremium;
     prevHealthDue = healthPremium;
-    prevMonthIncomeForHealth = healthIncomeOf(revenue - costs - socialPaidInMonth);
+    prevMonthIncomeForHealth = healthIncomeOf(revenue - costs - socialPaidInMonth, revenue !== 0 || costs !== 0);
 
     const pitResult = calculatePitAdvance({
       taxScheme: activeScheme,
