@@ -12,7 +12,7 @@
   </url>
   <url>
     <loc>https://your-domain.example/kalkulatory/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -24,7 +24,7 @@
   </url>
   <url>
     <loc>https://your-domain.example/kalkulatory/ryczalt-2026/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -42,7 +42,7 @@
   </url>
   <url>
     <loc>https://your-domain.example/poradniki/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -72,7 +72,7 @@
   </url>
   <url>
     <loc>https://your-domain.example/en/calculators/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -84,7 +84,7 @@
   </url>
   <url>
     <loc>https://your-domain.example/en/calculators/ryczalt-2026/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -102,7 +102,7 @@
   </url>
   <url>
     <loc>https://your-domain.example/en/guides/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -153,7 +153,7 @@
   </url>
   <url>
     <loc>https://your-domain.example/poradniki/ksef-od-kiedy-obowiazkowy/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="pl" href="https://your-domain.example/poradniki/ksef-od-kiedy-obowiazkowy/" />
@@ -161,7 +161,7 @@
   </url>
   <url>
     <loc>https://your-domain.example/en/guides/ksef-mandatory-dates/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="pl" href="https://your-domain.example/poradniki/ksef-od-kiedy-obowiazkowy/" />
@@ -198,5 +198,165 @@
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="pl" href="https://your-domain.example/poradniki/zwolnienie-z-vat-limit-2026/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://your-domain.example/en/guides/vat-exemption-limit-2026/" />
+  </url>
+  <url>
+    <loc>https://your-domain.example/poradniki/ksef-od-1-stycznia-2027/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://your-domain.example/poradniki/ksef-od-1-stycznia-2027/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://your-domain.example/en/guides/ksef-january-2027/" />
+  </url>
+  <url>
+    <loc>https://your-domain.example/en/guides/ksef-january-2027/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://your-domain.example/en/guides/ksef-january-2027/" />
+    <xhtml:link rel="alternate" hreflang="pl" href="https://your-domain.example/poradniki/ksef-od-1-stycznia-2027/" />
+  </url>
+  <url>
+    <loc>https://your-domain.example/kalkulatory/ryczalt-programista/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://your-domain.example/kalkulatory/ryczalt-programista/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://your-domain.example/en/calculators/ryczalt-programmer/" />
+  </url>
+  <url>
+    <loc>https://your-domain.example/en/calculators/ryczalt-programmer/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://your-domain.example/en/calculators/ryczalt-programmer/" />
+    <xhtml:link rel="alternate" hreflang="pl" href="https://your-domain.example/kalkulatory/ryczalt-programista/" />
+  </url>
+  <url>
+    <loc>https://your-domain.example/kalkulatory/ryczalt-grafik/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://your-domain.example/kalkulatory/ryczalt-grafik/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://your-domain.example/en/calculators/ryczalt-designer/" />
+  </url>
+  <url>
+    <loc>https://your-domain.example/en/calculators/ryczalt-designer/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://your-domain.example/en/calculators/ryczalt-designer/" />
+    <xhtml:link rel="alternate" hreflang="pl" href="https://your-domain.example/kalkulatory/ryczalt-grafik/" />
+  </url>
+  <url>
+    <loc>https://your-domain.example/kalkulatory/ryczalt-lekarz/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://your-domain.example/kalkulatory/ryczalt-lekarz/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://your-domain.example/en/calculators/ryczalt-doctor/" />
+  </url>
+  <url>
+    <loc>https://your-domain.example/en/calculators/ryczalt-doctor/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://your-domain.example/en/calculators/ryczalt-doctor/" />
+    <xhtml:link rel="alternate" hreflang="pl" href="https://your-domain.example/kalkulatory/ryczalt-lekarz/" />
+  </url>
+  <url>
+    <loc>https://your-domain.example/kalkulatory/ryczalt-architekt/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://your-domain.example/kalkulatory/ryczalt-architekt/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://your-domain.example/en/calculators/ryczalt-architect/" />
+  </url>
+  <url>
+    <loc>https://your-domain.example/en/calculators/ryczalt-architect/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://your-domain.example/en/calculators/ryczalt-architect/" />
+    <xhtml:link rel="alternate" hreflang="pl" href="https://your-domain.example/kalkulatory/ryczalt-architekt/" />
+  </url>
+  <url>
+    <loc>https://your-domain.example/kalkulatory/ryczalt-fotograf/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://your-domain.example/kalkulatory/ryczalt-fotograf/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://your-domain.example/en/calculators/ryczalt-photographer/" />
+  </url>
+  <url>
+    <loc>https://your-domain.example/en/calculators/ryczalt-photographer/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://your-domain.example/en/calculators/ryczalt-photographer/" />
+    <xhtml:link rel="alternate" hreflang="pl" href="https://your-domain.example/kalkulatory/ryczalt-fotograf/" />
+  </url>
+  <url>
+    <loc>https://your-domain.example/kalkulatory/ryczalt-tlumacz/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://your-domain.example/kalkulatory/ryczalt-tlumacz/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://your-domain.example/en/calculators/ryczalt-translator/" />
+  </url>
+  <url>
+    <loc>https://your-domain.example/en/calculators/ryczalt-translator/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://your-domain.example/en/calculators/ryczalt-translator/" />
+    <xhtml:link rel="alternate" hreflang="pl" href="https://your-domain.example/kalkulatory/ryczalt-tlumacz/" />
+  </url>
+  <url>
+    <loc>https://your-domain.example/kalkulatory/ryczalt-ksiegowa/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://your-domain.example/kalkulatory/ryczalt-ksiegowa/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://your-domain.example/en/calculators/ryczalt-accountant/" />
+  </url>
+  <url>
+    <loc>https://your-domain.example/en/calculators/ryczalt-accountant/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://your-domain.example/en/calculators/ryczalt-accountant/" />
+    <xhtml:link rel="alternate" hreflang="pl" href="https://your-domain.example/kalkulatory/ryczalt-ksiegowa/" />
+  </url>
+  <url>
+    <loc>https://your-domain.example/kalkulatory/ryczalt-marketing/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://your-domain.example/kalkulatory/ryczalt-marketing/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://your-domain.example/en/calculators/ryczalt-marketing/" />
+  </url>
+  <url>
+    <loc>https://your-domain.example/en/calculators/ryczalt-marketing/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://your-domain.example/en/calculators/ryczalt-marketing/" />
+    <xhtml:link rel="alternate" hreflang="pl" href="https://your-domain.example/kalkulatory/ryczalt-marketing/" />
+  </url>
+  <url>
+    <loc>https://your-domain.example/kalkulatory/ryczalt-budowlaniec/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://your-domain.example/kalkulatory/ryczalt-budowlaniec/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://your-domain.example/en/calculators/ryczalt-construction/" />
+  </url>
+  <url>
+    <loc>https://your-domain.example/en/calculators/ryczalt-construction/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://your-domain.example/en/calculators/ryczalt-construction/" />
+    <xhtml:link rel="alternate" hreflang="pl" href="https://your-domain.example/kalkulatory/ryczalt-budowlaniec/" />
   </url>
 </urlset>

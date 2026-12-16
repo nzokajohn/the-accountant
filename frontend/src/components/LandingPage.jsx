@@ -25,6 +25,7 @@ import {
   Eye
 } from 'lucide-react';
 import { estimateJdgMonth } from '../utils/jdgEstimate';
+import { sendPageView } from '../utils/pageView';
 import './LandingPage.css';
 
 // FAQ entries only relevant to accounting offices, and the set shown in the office view
@@ -1203,6 +1204,9 @@ export default function LandingPage({
   const [openCalloutId, setOpenCalloutId] = useState('ksef');
   const [closerSwatchId, setCloserSwatchId] = useState('indigo');
   const activeSwatch = PALETTE_SWATCHES.find((s) => s.id === closerSwatchId) || PALETTE_SWATCHES[0];
+
+  // Cookie-free visit count for the landing page (path + traffic source only)
+  useEffect(() => { sendPageView(); }, []);
 
   // Floating Bottom Action Pill visibility (shows after hero, hides near bottom CTA)
   const heroRef = useRef(null);

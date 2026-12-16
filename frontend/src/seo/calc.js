@@ -4,6 +4,7 @@ import '../components/LandingPage.css';
 import './seo.css';
 import { estimateJdgMonth, estimateIkeIkze, solveInvoiceForTakeHome } from '../utils/jdgEstimate.js';
 import { generateTaxMicroaccount, validateNIP, validatePESEL } from '../utils/validation.js';
+import { sendPageView } from '../utils/pageView.js';
 
 const pln = (n) => `${(Number(n) || 0).toLocaleString(document.documentElement.lang === 'en' ? 'en-GB' : 'pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${document.documentElement.lang === 'en' ? 'PLN' : 'zł'}`;
 const EN = document.documentElement.lang === 'en';
@@ -106,6 +107,14 @@ function render(form) {
   for (const k of ['pension', 'disability', 'sickness', 'accident', 'fp_fs', 'base']) out(k, pln(r.social[k]));
   if (form.closest('.seo-calc').querySelector('[data-out="health"]')) healthNote(form, input, r);
   highlightRateRow(form, input, r);
+  // The sign-up box at the bottom of the page repeats the visitor's own result.
+  const cta = document.querySelector('[data-cta-result]');
+  if (cta) {
+    cta.hidden = !(r.net > 0);
+    cta.textContent = EN
+      ? `Your result: about ${pln(r.net)} take-home a month. With an account this is recalculated from your real invoices, with reminders before the 20th and 25th.`
+      : `Twój wynik: ok. ${pln(r.net)} na rękę miesięcznie. Z kontem liczymy to z Twoich faktur i przypominamy przed 20. i 25. dniem miesiąca.`;
+  }
 }
 
 // Reads the IKE / IKZE form; the math lives in utils/jdgEstimate.js.
@@ -182,3 +191,5 @@ document.querySelectorAll('[data-copy]').forEach((btn) => btn.addEventListener('
     getSelection().selectAllChildren(el);
   }
 }));
+
+sendPageView();

@@ -1,0 +1,424 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//The Accountant//JDG 2027//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:JDG deadlines 2027 (Poland)
+BEGIN:VEVENT
+UID:ksef-2027-en@theaccountant
+DTSTAMP:20261216T000000Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:KSeF mandatory for all businesses
+DESCRIPTION:From today every invoice is issued in KSeF\, also below PLN 10\
+ ,000 a month.\nhttps://your-domain.example/en/guides/ksef-january-
+ 2027/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:KSeF mandatory for all businesses
+TRIGGER:-PT39H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zus-pit-01-2027-en@theaccountant
+DTSTAMP:20261216T000000Z
+DTSTART;VALUE=DATE:20270120
+DTEND;VALUE=DATE:20270121
+SUMMARY:ZUS + PIT/ryczałt for December 2026
+DESCRIPTION:Pay ZUS contributions (and file ZUS DRA if required) and the PI
+ T advance or ryczałt for December 2026. Ryczałt for December is paid by 
+ the PIT-28 filing deadline (30 April).\nTax goes to your micro-account: ht
+ tps://your-domain.example/en/guides/tax-micro-account/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:ZUS + PIT/ryczałt for December 2026
+TRIGGER:-PT39H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:jpk-vat-01-2027-en@theaccountant
+DTSTAMP:20261216T000000Z
+DTSTART;VALUE=DATE:20270125
+DTEND;VALUE=DATE:20270126
+SUMMARY:JPK_V7 + VAT for December 2026
+DESCRIPTION:File JPK_V7M (or JPK_V7K) and pay VAT for December 2026. VAT-ex
+ empt businesses skip this.\nhttps://your-domain.example/en/guides/
+ jpk-v7-deadlines/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:JPK_V7 + VAT for December 2026
+TRIGGER:-PT39H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zus-pit-02-2027-en@theaccountant
+DTSTAMP:20261216T000000Z
+DTSTART;VALUE=DATE:20270222
+DTEND;VALUE=DATE:20270223
+SUMMARY:ZUS + PIT/ryczałt for January 2027
+DESCRIPTION:Pay ZUS contributions (and file ZUS DRA if required) and the PI
+ T advance or ryczałt for January 2027.\nTax goes to your micro-account: h
+ ttps://your-domain.example/en/guides/tax-micro-account/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:ZUS + PIT/ryczałt for January 2027
+TRIGGER:-PT39H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:jpk-vat-02-2027-en@theaccountant
+DTSTAMP:20261216T000000Z
+DTSTART;VALUE=DATE:20270225
+DTEND;VALUE=DATE:20270226
+SUMMARY:JPK_V7 + VAT for January 2027
+DESCRIPTION:File JPK_V7M (or JPK_V7K) and pay VAT for January 2027. VAT-exe
+ mpt businesses skip this.\nhttps://your-domain.example/en/guides/j
+ pk-v7-deadlines/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:JPK_V7 + VAT for January 2027
+TRIGGER:-PT39H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zus-pit-03-2027-en@theaccountant
+DTSTAMP:20261216T000000Z
+DTSTART;VALUE=DATE:20270322
+DTEND;VALUE=DATE:20270323
+SUMMARY:ZUS + PIT/ryczałt for February 2027
+DESCRIPTION:Pay ZUS contributions (and file ZUS DRA if required) and the PI
+ T advance or ryczałt for February 2027.\nTax goes to your micro-account: 
+ https://your-domain.example/en/guides/tax-micro-account/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:ZUS + PIT/ryczałt for February 2027
+TRIGGER:-PT39H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:jpk-vat-03-2027-en@theaccountant
+DTSTAMP:20261216T000000Z
+DTSTART;VALUE=DATE:20270325
+DTEND;VALUE=DATE:20270326
+SUMMARY:JPK_V7 + VAT for February 2027
+DESCRIPTION:File JPK_V7M (or JPK_V7K) and pay VAT for February 2027. VAT-ex
+ empt businesses skip this.\nhttps://your-domain.example/en/guides/
+ jpk-v7-deadlines/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:JPK_V7 + VAT for February 2027
+TRIGGER:-PT39H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zus-pit-04-2027-en@theaccountant
+DTSTAMP:20261216T000000Z
+DTSTART;VALUE=DATE:20270420
+DTEND;VALUE=DATE:20270421
+SUMMARY:ZUS + PIT/ryczałt for March 2027
+DESCRIPTION:Pay ZUS contributions (and file ZUS DRA if required) and the PI
+ T advance or ryczałt for March 2027.\nTax goes to your micro-account: htt
+ ps://your-domain.example/en/guides/tax-micro-account/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:ZUS + PIT/ryczałt for March 2027
+TRIGGER:-PT39H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:jpk-vat-04-2027-en@theaccountant
+DTSTAMP:20261216T000000Z
+DTSTART;VALUE=DATE:20270426
+DTEND;VALUE=DATE:20270427
+SUMMARY:JPK_V7 + VAT for March 2027
+DESCRIPTION:File JPK_V7M (or JPK_V7K) and pay VAT for March 2027. VAT-exemp
+ t businesses skip this.\nhttps://your-domain.example/en/guides/jpk
+ -v7-deadlines/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:JPK_V7 + VAT for March 2027
+TRIGGER:-PT39H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pit-annual-2027-en@theaccountant
+DTSTAMP:20261216T000000Z
+DTSTART;VALUE=DATE:20270430
+DTEND;VALUE=DATE:20270501
+SUMMARY:Annual PIT return for 2026
+DESCRIPTION:File PIT-28 (ryczałt)\, PIT-36 (tax scale) or PIT-36L (flat ta
+ x) for 2026 and pay any tax due.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Annual PIT return for 2026
+TRIGGER:-PT39H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zus-pit-05-2027-en@theaccountant
+DTSTAMP:20261216T000000Z
+DTSTART;VALUE=DATE:20270520
+DTEND;VALUE=DATE:20270521
+SUMMARY:ZUS + PIT/ryczałt for April 2027
+DESCRIPTION:Pay ZUS contributions (and file ZUS DRA if required) and the PI
+ T advance or ryczałt for April 2027. The ZUS DRA for April includes the a
+ nnual health contribution settlement for 2026.\nTax goes to your micro-acc
+ ount: https://your-domain.example/en/guides/tax-micro-account/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:ZUS + PIT/ryczałt for April 2027
+TRIGGER:-PT39H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:jpk-vat-05-2027-en@theaccountant
+DTSTAMP:20261216T000000Z
+DTSTART;VALUE=DATE:20270525
+DTEND;VALUE=DATE:20270526
+SUMMARY:JPK_V7 + VAT for April 2027
+DESCRIPTION:File JPK_V7M (or JPK_V7K) and pay VAT for April 2027. VAT-exemp
+ t businesses skip this.\nhttps://your-domain.example/en/guides/jpk
+ -v7-deadlines/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:JPK_V7 + VAT for April 2027
+TRIGGER:-PT39H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zus-pit-06-2027-en@theaccountant
+DTSTAMP:20261216T000000Z
+DTSTART;VALUE=DATE:20270621
+DTEND;VALUE=DATE:20270622
+SUMMARY:ZUS + PIT/ryczałt for May 2027
+DESCRIPTION:Pay ZUS contributions (and file ZUS DRA if required) and the PI
+ T advance or ryczałt for May 2027.\nTax goes to your micro-account: https
+ ://your-domain.example/en/guides/tax-micro-account/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:ZUS + PIT/ryczałt for May 2027
+TRIGGER:-PT39H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:jpk-vat-06-2027-en@theaccountant
+DTSTAMP:20261216T000000Z
+DTSTART;VALUE=DATE:20270625
+DTEND;VALUE=DATE:20270626
+SUMMARY:JPK_V7 + VAT for May 2027
+DESCRIPTION:File JPK_V7M (or JPK_V7K) and pay VAT for May 2027. VAT-exempt 
+ businesses skip this.\nhttps://your-domain.example/en/guides/jpk-v
+ 7-deadlines/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:JPK_V7 + VAT for May 2027
+TRIGGER:-PT39H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zus-pit-07-2027-en@theaccountant
+DTSTAMP:20261216T000000Z
+DTSTART;VALUE=DATE:20270720
+DTEND;VALUE=DATE:20270721
+SUMMARY:ZUS + PIT/ryczałt for June 2027
+DESCRIPTION:Pay ZUS contributions (and file ZUS DRA if required) and the PI
+ T advance or ryczałt for June 2027.\nTax goes to your micro-account: http
+ s://your-domain.example/en/guides/tax-micro-account/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:ZUS + PIT/ryczałt for June 2027
+TRIGGER:-PT39H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:jpk-vat-07-2027-en@theaccountant
+DTSTAMP:20261216T000000Z
+DTSTART;VALUE=DATE:20270726
+DTEND;VALUE=DATE:20270727
+SUMMARY:JPK_V7 + VAT for June 2027
+DESCRIPTION:File JPK_V7M (or JPK_V7K) and pay VAT for June 2027. VAT-exempt
+  businesses skip this.\nhttps://your-domain.example/en/guides/jpk-
+ v7-deadlines/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:JPK_V7 + VAT for June 2027
+TRIGGER:-PT39H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zus-pit-08-2027-en@theaccountant
+DTSTAMP:20261216T000000Z
+DTSTART;VALUE=DATE:20270820
+DTEND;VALUE=DATE:20270821
+SUMMARY:ZUS + PIT/ryczałt for July 2027
+DESCRIPTION:Pay ZUS contributions (and file ZUS DRA if required) and the PI
+ T advance or ryczałt for July 2027.\nTax goes to your micro-account: http
+ s://your-domain.example/en/guides/tax-micro-account/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:ZUS + PIT/ryczałt for July 2027
+TRIGGER:-PT39H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:jpk-vat-08-2027-en@theaccountant
+DTSTAMP:20261216T000000Z
+DTSTART;VALUE=DATE:20270825
+DTEND;VALUE=DATE:20270826
+SUMMARY:JPK_V7 + VAT for July 2027
+DESCRIPTION:File JPK_V7M (or JPK_V7K) and pay VAT for July 2027. VAT-exempt
+  businesses skip this.\nhttps://your-domain.example/en/guides/jpk-
+ v7-deadlines/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:JPK_V7 + VAT for July 2027
+TRIGGER:-PT39H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zus-pit-09-2027-en@theaccountant
+DTSTAMP:20261216T000000Z
+DTSTART;VALUE=DATE:20270920
+DTEND;VALUE=DATE:20270921
+SUMMARY:ZUS + PIT/ryczałt for August 2027
+DESCRIPTION:Pay ZUS contributions (and file ZUS DRA if required) and the PI
+ T advance or ryczałt for August 2027.\nTax goes to your micro-account: ht
+ tps://your-domain.example/en/guides/tax-micro-account/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:ZUS + PIT/ryczałt for August 2027
+TRIGGER:-PT39H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:jpk-vat-09-2027-en@theaccountant
+DTSTAMP:20261216T000000Z
+DTSTART;VALUE=DATE:20270927
+DTEND;VALUE=DATE:20270928
+SUMMARY:JPK_V7 + VAT for August 2027
+DESCRIPTION:File JPK_V7M (or JPK_V7K) and pay VAT for August 2027. VAT-exem
+ pt businesses skip this.\nhttps://your-domain.example/en/guides/jp
+ k-v7-deadlines/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:JPK_V7 + VAT for August 2027
+TRIGGER:-PT39H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zus-pit-10-2027-en@theaccountant
+DTSTAMP:20261216T000000Z
+DTSTART;VALUE=DATE:20271020
+DTEND;VALUE=DATE:20271021
+SUMMARY:ZUS + PIT/ryczałt for September 2027
+DESCRIPTION:Pay ZUS contributions (and file ZUS DRA if required) and the PI
+ T advance or ryczałt for September 2027.\nTax goes to your micro-account:
+  https://your-domain.example/en/guides/tax-micro-account/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:ZUS + PIT/ryczałt for September 2027
+TRIGGER:-PT39H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:jpk-vat-10-2027-en@theaccountant
+DTSTAMP:20261216T000000Z
+DTSTART;VALUE=DATE:20271025
+DTEND;VALUE=DATE:20271026
+SUMMARY:JPK_V7 + VAT for September 2027
+DESCRIPTION:File JPK_V7M (or JPK_V7K) and pay VAT for September 2027. VAT-e
+ xempt businesses skip this.\nhttps://your-domain.example/en/guides
+ /jpk-v7-deadlines/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:JPK_V7 + VAT for September 2027
+TRIGGER:-PT39H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zus-pit-11-2027-en@theaccountant
+DTSTAMP:20261216T000000Z
+DTSTART;VALUE=DATE:20271122
+DTEND;VALUE=DATE:20271123
+SUMMARY:ZUS + PIT/ryczałt for October 2027
+DESCRIPTION:Pay ZUS contributions (and file ZUS DRA if required) and the PI
+ T advance or ryczałt for October 2027.\nTax goes to your micro-account: h
+ ttps://your-domain.example/en/guides/tax-micro-account/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:ZUS + PIT/ryczałt for October 2027
+TRIGGER:-PT39H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:jpk-vat-11-2027-en@theaccountant
+DTSTAMP:20261216T000000Z
+DTSTART;VALUE=DATE:20271125
+DTEND;VALUE=DATE:20271126
+SUMMARY:JPK_V7 + VAT for October 2027
+DESCRIPTION:File JPK_V7M (or JPK_V7K) and pay VAT for October 2027. VAT-exe
+ mpt businesses skip this.\nhttps://your-domain.example/en/guides/j
+ pk-v7-deadlines/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:JPK_V7 + VAT for October 2027
+TRIGGER:-PT39H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zus-pit-12-2027-en@theaccountant
+DTSTAMP:20261216T000000Z
+DTSTART;VALUE=DATE:20271220
+DTEND;VALUE=DATE:20271221
+SUMMARY:ZUS + PIT/ryczałt for November 2027
+DESCRIPTION:Pay ZUS contributions (and file ZUS DRA if required) and the PI
+ T advance or ryczałt for November 2027.\nTax goes to your micro-account: 
+ https://your-domain.example/en/guides/tax-micro-account/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:ZUS + PIT/ryczałt for November 2027
+TRIGGER:-PT39H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:jpk-vat-12-2027-en@theaccountant
+DTSTAMP:20261216T000000Z
+DTSTART;VALUE=DATE:20271227
+DTEND;VALUE=DATE:20271228
+SUMMARY:JPK_V7 + VAT for November 2027
+DESCRIPTION:File JPK_V7M (or JPK_V7K) and pay VAT for November 2027. VAT-ex
+ empt businesses skip this.\nhttps://your-domain.example/en/guides/
+ jpk-v7-deadlines/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:JPK_V7 + VAT for November 2027
+TRIGGER:-PT39H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

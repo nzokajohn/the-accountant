@@ -125,6 +125,7 @@ import {
 import { callAiJson } from './aiClient.js';
 import { lookupPkdByNip, enrichPkdCodes, hasCeidgApiToken } from './pkdHelper.js';
 import { exportCredentials } from './export_credentials.js';
+import { recordPageView, readPageViews } from './utils/pageViews.js';
 import { DEMO_USERNAME, isDemoEnabled, isBlockedDemoRequest, resetDemoAccountIfStale, recordDemoVisit, readDemoVisits } from './utils/demoAccount.js';
 import { claimSchedulerLock, releaseSchedulerLock } from './utils/schedulerLock.js';
 import { checkTaxAlertsForUser, checkCyclicInvoicesForUser, sendTestAlert, sendTestCyclicNotice, sendMail, runDailyCheck } from './taxScheduler.js';
@@ -201,6 +202,7 @@ const PUBLIC_API_ROUTES = new Set([
   'POST /api/register',
   'POST /api/login',
   'POST /api/demo/login',
+  'POST /api/pv',
   'POST /api/logout',
   'POST /api/recover-password',
   'POST /api/auth/verify-email',
@@ -365,6 +367,7 @@ app.get('/api/admin/overview', (req, res) => {
         currentAppVersion: resolveCurrentAppVersion(__dirname)
       },
       demoVisits: readDemoVisits(__dirname),
+      pageViews: readPageViews(__dirname),
       maintenance: getMaintenanceBanner(__dirname),
       activeUsers,
       events
@@ -842,6 +845,13 @@ app.post('/api/logout', (req, res) => {
   } catch {}
   clearSessionCookie(res);
   res.json({ success: true });
+});
+
+// Cookie-free page counter for the public pages (path + traffic source per day; nothing about the visitor)
+const pageViewLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 30 });
+app.post('/api/pv', pageViewLimiter, (req, res) => {
+  try { recordPageView(__dirname, { path: req.body?.path, ref: req.body?.ref }); } catch (err) { logger.warn('Page view count failed (non-fatal)', { err }); }
+  res.status(204).end();
 });
 
 // One-click sign-in to the shared read-only demo workspace (fictional data, reset daily)

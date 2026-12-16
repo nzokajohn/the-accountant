@@ -131,3 +131,14 @@ describe('Polish tax & identifier validation', () => {
     assert.equal(operating.netPln, 8362.5);
   });
 });
+
+describe('pageViewPayload', () => {
+  it('reports path and source only: utm_source, else referring host, else direct', async () => {
+    const { pageViewPayload } = await import('../src/utils/pageView.js');
+    const loc = (search = '') => ({ pathname: '/kalkulatory/zus-2026/', search, hostname: 'app.example' });
+    assert.deepEqual(pageViewPayload(loc(), ''), { path: '/kalkulatory/zus-2026/', ref: 'direct' });
+    assert.deepEqual(pageViewPayload(loc(), 'https://www.google.com/search?q=secret'), { path: '/kalkulatory/zus-2026/', ref: 'www.google.com' });
+    assert.deepEqual(pageViewPayload(loc(), 'https://app.example/poradniki/'), { path: '/kalkulatory/zus-2026/', ref: 'internal' });
+    assert.deepEqual(pageViewPayload(loc('?utm_source=reddit'), 'https://www.google.com/'), { path: '/kalkulatory/zus-2026/', ref: 'reddit' });
+  });
+});

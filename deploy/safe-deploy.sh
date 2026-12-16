@@ -102,7 +102,7 @@ RAW_RUNTIME_ITEMS=(
   backend/created_invoices_*.json backend/custom_partners_*.json
   backend/payment_status_*.json backend/ksef_sync_*.json
   backend/monthly_closing_*.json backend/billing_*.json
-  backend/audit_*.json backend/team_*.json backend/demo_stats.json
+  backend/audit_*.json backend/team_*.json backend/demo_stats.json backend/page_stats.json
   backend/data invoices
 )
 RUNTIME_ITEMS=()

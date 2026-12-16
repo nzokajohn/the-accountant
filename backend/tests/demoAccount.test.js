@@ -67,3 +67,18 @@ test('demo visits are counted per day without visitor data', async () => {
   recordDemoVisit(dir, '2026-12-14');
   assert.deepEqual(readDemoVisits(dir), { total: 3, byDay: { '2026-12-13': 2, '2026-12-14': 1 } });
 });
+
+test('page views are counted per day by path and source, and junk input is refused or bucketed', async () => {
+  const { recordPageView, readPageViews } = await import('../utils/pageViews.js');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'page-views-'));
+  assert.deepEqual(readPageViews(dir), { total: 0, byDay: {} });
+  assert.equal(recordPageView(dir, { path: '/kalkulatory/zus-2026/', ref: 'google.com' }, '2026-12-16'), true);
+  assert.equal(recordPageView(dir, { path: '/kalkulatory/zus-2026/', ref: '<script>' }, '2026-12-16'), true);
+  assert.equal(recordPageView(dir, { path: '/x?email=a@b.pl' }, '2026-12-16'), false);
+  assert.equal(recordPageView(dir, { path: 'https://evil.example/' }, '2026-12-16'), false);
+  assert.deepEqual(readPageViews(dir), { total: 2, byDay: { '2026-12-16': { paths: { '/kalkulatory/zus-2026/': 2 }, sources: { 'google.com': 1, direct: 1 } } } });
+  for (let i = 0; i < 205; i++) recordPageView(dir, { path: `/p${i}` }, '2026-12-17');
+  const day = readPageViews(dir).byDay['2026-12-17'];
+  assert.equal(Object.keys(day.paths).length, 201);
+  assert.equal(day.paths.other, 5);
+});

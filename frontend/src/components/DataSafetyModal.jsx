@@ -412,8 +412,8 @@ export default function DataSafetyModal({
                     {isPl ? 'Polityka Plików Cookies (PKE): ' : 'Cookie Policy (ePrivacy): '}
                   </strong>
                   {isPl
-                    ? 'Aplikacja wykorzystuje wyłącznie jeden niezbędny plik cookie uwierzytelniający sesję (acc_session — HttpOnly, Secure, SameSite=Lax) oraz lokalną pamięć przeglądarki (localStorage) do zapisu motywu i języka. Nie stosujemy żadnych ciasteczek reklamowych, analitycznych ani śledzących (brak obowiązku banera zgód marketingowych).'
-                    : 'This app sets strictly one essential session cookie (acc_session — HttpOnly, Secure, SameSite=Lax) plus browser localStorage for UI theme and language. Zero analytics, ad-tech, or third-party tracking cookies are used.'}
+                    ? 'Aplikacja wykorzystuje wyłącznie jeden niezbędny plik cookie uwierzytelniający sesję (acc_session — HttpOnly, Secure, SameSite=Lax) oraz lokalną pamięć przeglądarki (localStorage) do zapisu motywu i języka. Nie stosujemy żadnych ciasteczek reklamowych, analitycznych ani śledzących (brak obowiązku banera zgód marketingowych). Liczymy jedynie łączną liczbę otwarć stron publicznych w danym dniu (adres strony i źródło wejścia) – bez plików cookie, adresów IP i identyfikatorów.'
+                    : 'This app sets strictly one essential session cookie (acc_session — HttpOnly, Secure, SameSite=Lax) plus browser localStorage for UI theme and language. Zero analytics, ad-tech, or third-party tracking cookies are used. We only count how many times public pages are opened per day (page address and traffic source) – with no cookies, IP addresses or identifiers.'}
                 </span>
               </div>
             </div>

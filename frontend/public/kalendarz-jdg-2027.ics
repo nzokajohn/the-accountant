@@ -1,0 +1,436 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//The Accountant//JDG 2027//PL
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Terminy JDG 2027
+BEGIN:VEVENT
+UID:ksef-2027-pl@theaccountant
+DTSTAMP:20261216T000000Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:KSeF obowiązkowy dla wszystkich firm
+DESCRIPTION:Od dziś każdą fakturę wystawiasz w KSeF\, także przy sprze
+ daży do 10 000 zł miesięcznie.\nhttps://your-domain.example/por
+ adniki/ksef-od-1-stycznia-2027/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:KSeF obowiązkowy dla wszystkich firm
+TRIGGER:-PT39H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zus-pit-01-2027-pl@theaccountant
+DTSTAMP:20261216T000000Z
+DTSTART;VALUE=DATE:20270120
+DTEND;VALUE=DATE:20270121
+SUMMARY:ZUS + PIT/ryczałt za grudzień 2026
+DESCRIPTION:Zapłać składki ZUS (i złóż ZUS DRA\, jeśli masz taki obo
+ wiązek) oraz zaliczkę PIT lub ryczałt za grudzień 2026. Ryczałt za gr
+ udzień płacisz w terminie złożenia PIT-28 (30 kwietnia).\nPodatek wpł
+ acasz na mikrorachunek: https://your-domain.example/poradniki/mikr
+ orachunek-podatkowy/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:ZUS + PIT/ryczałt za grudzień 2026
+TRIGGER:-PT39H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:jpk-vat-01-2027-pl@theaccountant
+DTSTAMP:20261216T000000Z
+DTSTART;VALUE=DATE:20270125
+DTEND;VALUE=DATE:20270126
+SUMMARY:JPK_V7 + VAT za grudzień 2026
+DESCRIPTION:Wyślij JPK_V7M (lub JPK_V7K) i zapłać VAT za grudzień 2026.
+  Nie dotyczy zwolnionych z VAT.\nhttps://your-domain.example/porad
+ niki/terminy-jpk-v7/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:JPK_V7 + VAT za grudzień 2026
+TRIGGER:-PT39H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zus-pit-02-2027-pl@theaccountant
+DTSTAMP:20261216T000000Z
+DTSTART;VALUE=DATE:20270222
+DTEND;VALUE=DATE:20270223
+SUMMARY:ZUS + PIT/ryczałt za styczeń 2027
+DESCRIPTION:Zapłać składki ZUS (i złóż ZUS DRA\, jeśli masz taki obo
+ wiązek) oraz zaliczkę PIT lub ryczałt za styczeń 2027.\nPodatek wpłac
+ asz na mikrorachunek: https://your-domain.example/poradniki/mikror
+ achunek-podatkowy/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:ZUS + PIT/ryczałt za styczeń 2027
+TRIGGER:-PT39H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:jpk-vat-02-2027-pl@theaccountant
+DTSTAMP:20261216T000000Z
+DTSTART;VALUE=DATE:20270225
+DTEND;VALUE=DATE:20270226
+SUMMARY:JPK_V7 + VAT za styczeń 2027
+DESCRIPTION:Wyślij JPK_V7M (lub JPK_V7K) i zapłać VAT za styczeń 2027. 
+ Nie dotyczy zwolnionych z VAT.\nhttps://your-domain.example/poradn
+ iki/terminy-jpk-v7/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:JPK_V7 + VAT za styczeń 2027
+TRIGGER:-PT39H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zus-pit-03-2027-pl@theaccountant
+DTSTAMP:20261216T000000Z
+DTSTART;VALUE=DATE:20270322
+DTEND;VALUE=DATE:20270323
+SUMMARY:ZUS + PIT/ryczałt za luty 2027
+DESCRIPTION:Zapłać składki ZUS (i złóż ZUS DRA\, jeśli masz taki obo
+ wiązek) oraz zaliczkę PIT lub ryczałt za luty 2027.\nPodatek wpłacasz 
+ na mikrorachunek: https://your-domain.example/poradniki/mikrorachu
+ nek-podatkowy/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:ZUS + PIT/ryczałt za luty 2027
+TRIGGER:-PT39H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:jpk-vat-03-2027-pl@theaccountant
+DTSTAMP:20261216T000000Z
+DTSTART;VALUE=DATE:20270325
+DTEND;VALUE=DATE:20270326
+SUMMARY:JPK_V7 + VAT za luty 2027
+DESCRIPTION:Wyślij JPK_V7M (lub JPK_V7K) i zapłać VAT za luty 2027. Nie 
+ dotyczy zwolnionych z VAT.\nhttps://your-domain.example/poradniki/
+ terminy-jpk-v7/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:JPK_V7 + VAT za luty 2027
+TRIGGER:-PT39H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zus-pit-04-2027-pl@theaccountant
+DTSTAMP:20261216T000000Z
+DTSTART;VALUE=DATE:20270420
+DTEND;VALUE=DATE:20270421
+SUMMARY:ZUS + PIT/ryczałt za marzec 2027
+DESCRIPTION:Zapłać składki ZUS (i złóż ZUS DRA\, jeśli masz taki obo
+ wiązek) oraz zaliczkę PIT lub ryczałt za marzec 2027.\nPodatek wpłacas
+ z na mikrorachunek: https://your-domain.example/poradniki/mikrorac
+ hunek-podatkowy/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:ZUS + PIT/ryczałt za marzec 2027
+TRIGGER:-PT39H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:jpk-vat-04-2027-pl@theaccountant
+DTSTAMP:20261216T000000Z
+DTSTART;VALUE=DATE:20270426
+DTEND;VALUE=DATE:20270427
+SUMMARY:JPK_V7 + VAT za marzec 2027
+DESCRIPTION:Wyślij JPK_V7M (lub JPK_V7K) i zapłać VAT za marzec 2027. Ni
+ e dotyczy zwolnionych z VAT.\nhttps://your-domain.example/poradnik
+ i/terminy-jpk-v7/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:JPK_V7 + VAT za marzec 2027
+TRIGGER:-PT39H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pit-annual-2027-pl@theaccountant
+DTSTAMP:20261216T000000Z
+DTSTART;VALUE=DATE:20270430
+DTEND;VALUE=DATE:20270501
+SUMMARY:Zeznanie roczne PIT za 2026
+DESCRIPTION:Złóż PIT-28 (ryczałt)\, PIT-36 (skala) lub PIT-36L (liniowy
+ ) za 2026 r. i dopłać podatek.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Zeznanie roczne PIT za 2026
+TRIGGER:-PT39H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zus-pit-05-2027-pl@theaccountant
+DTSTAMP:20261216T000000Z
+DTSTART;VALUE=DATE:20270520
+DTEND;VALUE=DATE:20270521
+SUMMARY:ZUS + PIT/ryczałt za kwiecień 2027
+DESCRIPTION:Zapłać składki ZUS (i złóż ZUS DRA\, jeśli masz taki obo
+ wiązek) oraz zaliczkę PIT lub ryczałt za kwiecień 2027. ZUS DRA za kwi
+ ecień zawiera roczne rozliczenie składki zdrowotnej za 2026 r.\nPodatek 
+ wpłacasz na mikrorachunek: https://your-domain.example/poradniki/
+ mikrorachunek-podatkowy/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:ZUS + PIT/ryczałt za kwiecień 2027
+TRIGGER:-PT39H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:jpk-vat-05-2027-pl@theaccountant
+DTSTAMP:20261216T000000Z
+DTSTART;VALUE=DATE:20270525
+DTEND;VALUE=DATE:20270526
+SUMMARY:JPK_V7 + VAT za kwiecień 2027
+DESCRIPTION:Wyślij JPK_V7M (lub JPK_V7K) i zapłać VAT za kwiecień 2027.
+  Nie dotyczy zwolnionych z VAT.\nhttps://your-domain.example/porad
+ niki/terminy-jpk-v7/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:JPK_V7 + VAT za kwiecień 2027
+TRIGGER:-PT39H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zus-pit-06-2027-pl@theaccountant
+DTSTAMP:20261216T000000Z
+DTSTART;VALUE=DATE:20270621
+DTEND;VALUE=DATE:20270622
+SUMMARY:ZUS + PIT/ryczałt za maj 2027
+DESCRIPTION:Zapłać składki ZUS (i złóż ZUS DRA\, jeśli masz taki obo
+ wiązek) oraz zaliczkę PIT lub ryczałt za maj 2027.\nPodatek wpłacasz n
+ a mikrorachunek: https://your-domain.example/poradniki/mikrorachun
+ ek-podatkowy/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:ZUS + PIT/ryczałt za maj 2027
+TRIGGER:-PT39H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:jpk-vat-06-2027-pl@theaccountant
+DTSTAMP:20261216T000000Z
+DTSTART;VALUE=DATE:20270625
+DTEND;VALUE=DATE:20270626
+SUMMARY:JPK_V7 + VAT za maj 2027
+DESCRIPTION:Wyślij JPK_V7M (lub JPK_V7K) i zapłać VAT za maj 2027. Nie d
+ otyczy zwolnionych z VAT.\nhttps://your-domain.example/poradniki/t
+ erminy-jpk-v7/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:JPK_V7 + VAT za maj 2027
+TRIGGER:-PT39H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zus-pit-07-2027-pl@theaccountant
+DTSTAMP:20261216T000000Z
+DTSTART;VALUE=DATE:20270720
+DTEND;VALUE=DATE:20270721
+SUMMARY:ZUS + PIT/ryczałt za czerwiec 2027
+DESCRIPTION:Zapłać składki ZUS (i złóż ZUS DRA\, jeśli masz taki obo
+ wiązek) oraz zaliczkę PIT lub ryczałt za czerwiec 2027.\nPodatek wpłac
+ asz na mikrorachunek: https://your-domain.example/poradniki/mikror
+ achunek-podatkowy/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:ZUS + PIT/ryczałt za czerwiec 2027
+TRIGGER:-PT39H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:jpk-vat-07-2027-pl@theaccountant
+DTSTAMP:20261216T000000Z
+DTSTART;VALUE=DATE:20270726
+DTEND;VALUE=DATE:20270727
+SUMMARY:JPK_V7 + VAT za czerwiec 2027
+DESCRIPTION:Wyślij JPK_V7M (lub JPK_V7K) i zapłać VAT za czerwiec 2027. 
+ Nie dotyczy zwolnionych z VAT.\nhttps://your-domain.example/poradn
+ iki/terminy-jpk-v7/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:JPK_V7 + VAT za czerwiec 2027
+TRIGGER:-PT39H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zus-pit-08-2027-pl@theaccountant
+DTSTAMP:20261216T000000Z
+DTSTART;VALUE=DATE:20270820
+DTEND;VALUE=DATE:20270821
+SUMMARY:ZUS + PIT/ryczałt za lipiec 2027
+DESCRIPTION:Zapłać składki ZUS (i złóż ZUS DRA\, jeśli masz taki obo
+ wiązek) oraz zaliczkę PIT lub ryczałt za lipiec 2027.\nPodatek wpłacas
+ z na mikrorachunek: https://your-domain.example/poradniki/mikrorac
+ hunek-podatkowy/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:ZUS + PIT/ryczałt za lipiec 2027
+TRIGGER:-PT39H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:jpk-vat-08-2027-pl@theaccountant
+DTSTAMP:20261216T000000Z
+DTSTART;VALUE=DATE:20270825
+DTEND;VALUE=DATE:20270826
+SUMMARY:JPK_V7 + VAT za lipiec 2027
+DESCRIPTION:Wyślij JPK_V7M (lub JPK_V7K) i zapłać VAT za lipiec 2027. Ni
+ e dotyczy zwolnionych z VAT.\nhttps://your-domain.example/poradnik
+ i/terminy-jpk-v7/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:JPK_V7 + VAT za lipiec 2027
+TRIGGER:-PT39H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zus-pit-09-2027-pl@theaccountant
+DTSTAMP:20261216T000000Z
+DTSTART;VALUE=DATE:20270920
+DTEND;VALUE=DATE:20270921
+SUMMARY:ZUS + PIT/ryczałt za sierpień 2027
+DESCRIPTION:Zapłać składki ZUS (i złóż ZUS DRA\, jeśli masz taki obo
+ wiązek) oraz zaliczkę PIT lub ryczałt za sierpień 2027.\nPodatek wpła
+ casz na mikrorachunek: https://your-domain.example/poradniki/mikro
+ rachunek-podatkowy/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:ZUS + PIT/ryczałt za sierpień 2027
+TRIGGER:-PT39H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:jpk-vat-09-2027-pl@theaccountant
+DTSTAMP:20261216T000000Z
+DTSTART;VALUE=DATE:20270927
+DTEND;VALUE=DATE:20270928
+SUMMARY:JPK_V7 + VAT za sierpień 2027
+DESCRIPTION:Wyślij JPK_V7M (lub JPK_V7K) i zapłać VAT za sierpień 2027.
+  Nie dotyczy zwolnionych z VAT.\nhttps://your-domain.example/porad
+ niki/terminy-jpk-v7/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:JPK_V7 + VAT za sierpień 2027
+TRIGGER:-PT39H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zus-pit-10-2027-pl@theaccountant
+DTSTAMP:20261216T000000Z
+DTSTART;VALUE=DATE:20271020
+DTEND;VALUE=DATE:20271021
+SUMMARY:ZUS + PIT/ryczałt za wrzesień 2027
+DESCRIPTION:Zapłać składki ZUS (i złóż ZUS DRA\, jeśli masz taki obo
+ wiązek) oraz zaliczkę PIT lub ryczałt za wrzesień 2027.\nPodatek wpła
+ casz na mikrorachunek: https://your-domain.example/poradniki/mikro
+ rachunek-podatkowy/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:ZUS + PIT/ryczałt za wrzesień 2027
+TRIGGER:-PT39H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:jpk-vat-10-2027-pl@theaccountant
+DTSTAMP:20261216T000000Z
+DTSTART;VALUE=DATE:20271025
+DTEND;VALUE=DATE:20271026
+SUMMARY:JPK_V7 + VAT za wrzesień 2027
+DESCRIPTION:Wyślij JPK_V7M (lub JPK_V7K) i zapłać VAT za wrzesień 2027.
+  Nie dotyczy zwolnionych z VAT.\nhttps://your-domain.example/porad
+ niki/terminy-jpk-v7/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:JPK_V7 + VAT za wrzesień 2027
+TRIGGER:-PT39H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zus-pit-11-2027-pl@theaccountant
+DTSTAMP:20261216T000000Z
+DTSTART;VALUE=DATE:20271122
+DTEND;VALUE=DATE:20271123
+SUMMARY:ZUS + PIT/ryczałt za październik 2027
+DESCRIPTION:Zapłać składki ZUS (i złóż ZUS DRA\, jeśli masz taki obo
+ wiązek) oraz zaliczkę PIT lub ryczałt za październik 2027.\nPodatek wp
+ łacasz na mikrorachunek: https://your-domain.example/poradniki/mi
+ krorachunek-podatkowy/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:ZUS + PIT/ryczałt za październik 2027
+TRIGGER:-PT39H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:jpk-vat-11-2027-pl@theaccountant
+DTSTAMP:20261216T000000Z
+DTSTART;VALUE=DATE:20271125
+DTEND;VALUE=DATE:20271126
+SUMMARY:JPK_V7 + VAT za październik 2027
+DESCRIPTION:Wyślij JPK_V7M (lub JPK_V7K) i zapłać VAT za październik 20
+ 27. Nie dotyczy zwolnionych z VAT.\nhttps://your-domain.example/po
+ radniki/terminy-jpk-v7/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:JPK_V7 + VAT za październik 2027
+TRIGGER:-PT39H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zus-pit-12-2027-pl@theaccountant
+DTSTAMP:20261216T000000Z
+DTSTART;VALUE=DATE:20271220
+DTEND;VALUE=DATE:20271221
+SUMMARY:ZUS + PIT/ryczałt za listopad 2027
+DESCRIPTION:Zapłać składki ZUS (i złóż ZUS DRA\, jeśli masz taki obo
+ wiązek) oraz zaliczkę PIT lub ryczałt za listopad 2027.\nPodatek wpłac
+ asz na mikrorachunek: https://your-domain.example/poradniki/mikror
+ achunek-podatkowy/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:ZUS + PIT/ryczałt za listopad 2027
+TRIGGER:-PT39H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:jpk-vat-12-2027-pl@theaccountant
+DTSTAMP:20261216T000000Z
+DTSTART;VALUE=DATE:20271227
+DTEND;VALUE=DATE:20271228
+SUMMARY:JPK_V7 + VAT za listopad 2027
+DESCRIPTION:Wyślij JPK_V7M (lub JPK_V7K) i zapłać VAT za listopad 2027. 
+ Nie dotyczy zwolnionych z VAT.\nhttps://your-domain.example/poradn
+ iki/terminy-jpk-v7/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:JPK_V7 + VAT za listopad 2027
+TRIGGER:-PT39H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

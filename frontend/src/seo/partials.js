@@ -18,6 +18,7 @@ const PAGES = {
       ['/poradniki/mikrorachunek-podatkowy/', 'Mikrorachunek podatkowy'],
       ['/poradniki/ksef-dla-cudzoziemca-jdg/', 'KSeF i JDG dla cudzoziemca'],
       ['/poradniki/ksef-od-kiedy-obowiazkowy/', 'KSeF – od kiedy obowiązkowy'],
+      ['/poradniki/ksef-od-1-stycznia-2027/', 'KSeF od 1 stycznia 2027 – lista kontrolna'],
       ['/poradniki/faktura-korygujaca-w-ksef/', 'Faktura korygująca w KSeF'],
       ['/poradniki/zwolnienie-z-vat-limit-2026/', 'Zwolnienie z VAT – limit 240 000 zł']
     ]
@@ -36,6 +37,7 @@ const PAGES = {
       ['/en/guides/tax-micro-account/', 'Tax micro-account (mikrorachunek)'],
       ['/en/guides/ksef-for-foreigners/', 'KSeF and a JDG for foreigners'],
       ['/en/guides/ksef-mandatory-dates/', 'When KSeF becomes mandatory'],
+      ['/en/guides/ksef-january-2027/', 'KSeF from 1 January 2027 – checklist'],
       ['/en/guides/ksef-correction-invoice/', 'Correction invoices in KSeF'],
       ['/en/guides/vat-exemption-limit-2026/', 'VAT exemption limit 2026 (PLN 240,000)']
     ]
@@ -142,6 +144,7 @@ export const CTA = (lang) => {
   return `
       <section class="glass-panel seo-panel">
         <h2>${t.ctaTitle}</h2>
+        <p class="seo-cta-result" data-cta-result aria-live="polite" hidden></p>
         <p>${t.ctaText}</p>
         <p><a class="lp-btn lp-btn-primary" href="${t.home}">${t.ctaBtn}</a></p>
       </section>`;

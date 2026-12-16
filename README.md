@@ -55,6 +55,9 @@ Bez instalacji, liczone tym samym silnikiem co aplikacja:
 - [Kalkulator ryczałtu 2026](https://theaccountant.nzokajohn.com/kalkulatory/ryczalt-2026/)
 - [Kalkulator ZUS 2026 dla JDG](https://theaccountant.nzokajohn.com/kalkulatory/zus-2026/)
 - [Kalkulator B2B netto 2026 (ile na rękę)](https://theaccountant.nzokajohn.com/kalkulatory/b2b-netto-2026/)
+- [Ryczałt według zawodu – stawki i kalkulator (programista, grafik, lekarz…)](https://theaccountant.nzokajohn.com/kalkulatory/ryczalt-programista/)
+- [KSeF od 1 stycznia 2027 – lista kontrolna dla małej JDG](https://theaccountant.nzokajohn.com/poradniki/ksef-od-1-stycznia-2027/) · [in English](https://theaccountant.nzokajohn.com/en/guides/ksef-january-2027/)
+- [Kalendarz terminów JDG 2027 (.ics)](https://theaccountant.nzokajohn.com/kalendarz-jdg-2027.ics) · [in English](https://theaccountant.nzokajohn.com/jdg-calendar-2027.ics)
 
 ### FAQ
 **Czy program jest darmowy?** Tak. Kod jest otwarty (AGPL-3.0), możesz go uruchomić na własnym serwerze. Wersja hostowana przez autora jest bezpłatna w fazie beta.

@@ -243,3 +243,8 @@ summary {
   line-height: 1.5;
   margin-bottom: 0.25rem;
 }
+
+.seo-cta-result {
+  font-weight: 600;
+  color: hsl(var(--text-primary));
+}
