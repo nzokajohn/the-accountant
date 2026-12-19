@@ -4,8 +4,7 @@ import {
   projectRetirementWealth,
   getIkzeAnnualSummary,
   getIkeAnnualSummary,
-  IKZE_LIMIT_JDG_2026,
-  IKE_LIMIT_2026
+  getStatutoryParams
 } from '../utils/taxCalculator';
 import { TrendingUp, Wallet, PiggyBank, Plus, Trash2, Calculator, BookOpen } from 'lucide-react';
 import { toast } from 'sonner';
@@ -35,8 +34,8 @@ export default function TaxOptimizer({ settings, invoices = [], expenses = [], o
   const targetYear = new Date().getFullYear();
   const ikzeSummary = getIkzeAnnualSummary(settings, targetYear);
   const ikeSummary = getIkeAnnualSummary(settings, targetYear);
-  const activeIkzeLimit = ikzeSummary.limit || IKZE_LIMIT_JDG_2026;
-  const activeIkeLimit = ikeSummary.limit || IKE_LIMIT_2026;
+  const activeIkzeLimit = ikzeSummary.limit || getStatutoryParams(targetYear).ikzeJdgLimit;
+  const activeIkeLimit = ikeSummary.limit || getStatutoryParams(targetYear).ikeLimit;
   const isNonAgriculturalIkze = ikzeSummary.isNonAgricultural !== false;
   const [projIkzeAnnual, setProjIkzeAnnual] = useState(() => Math.min(activeIkzeLimit, ikzeSummary.totalPaid || activeIkzeLimit));
   const [projIkeAnnual, setProjIkeAnnual] = useState(() => Math.min(activeIkeLimit, ikeSummary.totalPaid || activeIkeLimit));

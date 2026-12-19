@@ -14,7 +14,8 @@ import { normalizeBankAccounts, formatPolishIban, resolvePolishBankInfo } from '
 import { getZusScheme, getActiveDaysInYear, getIkzeEligibility, getStatutoryParams } from '../utils/taxCalculator';
 
 // Pension-account limits shown in the labels follow the current calendar year.
-const LIMITS = getStatutoryParams(new Date().getFullYear());
+const LIMITS_YEAR = new Date().getFullYear();
+const LIMITS = getStatutoryParams(LIMITS_YEAR);
 import InfoTooltip from './InfoTooltip';
 import DataSafetyModal from './DataSafetyModal';
 import UplModal from './UplModal';
@@ -3029,8 +3030,8 @@ export default function Settings({
                 />
                 <span>
                   {isPl
-                    ? 'Metoda kasowa PIT (Kasowy PIT 2026 — limit do 2 000 000 zł; przychód i koszt dopiero po opłaceniu faktury)'
-                    : 'Cash-Basis PIT (Kasowy PIT 2026 — 2M PLN limit; revenue & costs recognized only when invoice is paid)'}
+                    ? 'Metoda kasowa PIT (Kasowy PIT — limit do 2 000 000 zł; przychód i koszt dopiero po opłaceniu faktury)'
+                    : 'Cash-Basis PIT (Kasowy PIT — 2M PLN limit; revenue & costs recognized only when invoice is paid)'}
                 </span>
               </label>
 
@@ -3112,8 +3113,8 @@ export default function Settings({
                 />
                 <span>
                   {isPl
-                    ? 'Rozliczam samochód w firmie (włącz reguły 50%/100% VAT, 75% KUP i limity CO₂ 2026)'
-                    : 'I use a car in my business (enable 50%/100% VAT, 75% KPiR cost & 2026 CO₂ limits)'}
+                    ? 'Rozliczam samochód w firmie (włącz reguły 50%/100% VAT, 75% KUP i limity CO₂)'
+                    : 'I use a car in my business (enable 50%/100% VAT, 75% KPiR cost & CO₂ limits)'}
                 </span>
               </label>
 
@@ -3138,7 +3139,7 @@ export default function Settings({
 
                   <div className="form-group" style={{ margin: 0 }}>
                     <label className="form-label">
-                      {isPl ? 'Limit CO₂ samochodu 2026 (Leasing / Amortyzacja)' : '2026 Car CO₂ Limit (Leasing / Depreciation)'}
+                      {isPl ? 'Limit CO₂ samochodu (Leasing / Amortyzacja)' : 'Car CO₂ Limit (Leasing / Depreciation)'}
                     </label>
                     <select
                       name="carCo2Tier"
@@ -3195,7 +3196,7 @@ export default function Settings({
               )}
 
               {(() => {
-                const ikzeElig = getIkzeEligibility(formData, 2026);
+                const ikzeElig = getIkzeEligibility(formData, LIMITS_YEAR);
                 const activeIkzeCap = ikzeElig.limit;
                 const eligReasonLabel = (() => {
                   switch (ikzeElig.reason) {
@@ -3242,8 +3243,8 @@ export default function Settings({
                       id: 'ikze',
                       enabledField: 'ikzeEnabled',
                       checkboxLabel: isPl
-                        ? `Wpłacam na IKZE (odliczenie od PIT-36 / PIT-36L / PIT-28; Twój limit 2026: ${activeIkzeCap.toLocaleString('pl-PL')} PLN)`
-                        : `I contribute to IKZE (deductible in annual PIT-36 / PIT-36L / PIT-28; your 2026 limit: ${activeIkzeCap.toLocaleString('en-US')} PLN)`
+                        ? `Wpłacam na IKZE (odliczenie od PIT-36 / PIT-36L / PIT-28; Twój limit ${LIMITS_YEAR}: ${activeIkzeCap.toLocaleString('pl-PL')} PLN)`
+                        : `I contribute to IKZE (deductible in annual PIT-36 / PIT-36L / PIT-28; your ${LIMITS_YEAR} limit: ${activeIkzeCap.toLocaleString('en-US')} PLN)`
                     },
                     {
                       id: 'ike',

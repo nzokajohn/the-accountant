@@ -2419,7 +2419,7 @@ export default function AccountantPortal({
                               VAT: <strong>{cs.vatStatus === 'exempt' ? (isPl ? 'Zwolniony' : 'Exempt') : (cs.vatPeriod === 'quarterly' ? (isPl ? 'Czynny (kwartalny)' : 'Active (Quarterly)') : (isPl ? 'Czynny (miesięczny)' : 'Active (Monthly)'))}</strong>
                             </div>
                             <div>
-                              {isPl ? 'Kasowy PIT (2026)' : 'Cash-Basis PIT (2026)'}:{' '}
+                              {isPl ? 'Kasowy PIT' : 'Cash-Basis PIT'}:{' '}
                               <strong>{cs.kasowyPit ? (isPl ? 'TAK (metoda kasowa)' : 'YES (Cash-basis)') : (isPl ? 'NIE' : 'NO')}</strong>
                             </div>
                             <div>
