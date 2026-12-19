@@ -127,7 +127,8 @@ function ikeEstimate(form) {
     ikze: Number(v('ikze').value),
     ike: Number(v('ike').value),
     years: Number(v('years').value),
-    ret: Number(v('ret').value)
+    ret: Number(v('ret').value),
+    year: Number(form.dataset.year) || 2026
   });
 }
 

@@ -1,7 +1,7 @@
 // Steady-state monthly estimate for a Polish JDG (one typical month of a full year).
 // Shared by the landing-page dial and the public calculator pages (/kalkulatory/*) so every
 // number comes from the same statutory engine as the app (taxCalculator.js).
-import { computeMonthlyZusBreakdown, calculatePitAdvance, IKE_LIMIT_2026, IKZE_LIMIT_JDG_2026, IKZE_LIMIT_STANDARD_2026 } from './taxCalculator.js';
+import { computeMonthlyZusBreakdown, calculatePitAdvance, getStatutoryParams } from './taxCalculator.js';
 
 // Opening dates that put June 2026 inside each ZUS period (ulga na start / preferencyjny / pełny).
 const OPENING_BY_ZUS_MODE = { start: '2026-04-01', preferential: '2025-06-01', standard: '2020-01-01' };
@@ -68,10 +68,12 @@ export function estimateJdgMonth({ revenue, costs = 0, scheme = 'ryczalt', rate 
  * @param {number} p.years years until withdrawal
  * @param {number} p.ret expected yearly return in percent
  */
-export function estimateIkeIkze({ rate = 0, jdg = true, ikze = 0, ike = 0, years = 0, ret = 0 }) {
-  const ikzeLimit = jdg ? IKZE_LIMIT_JDG_2026 : IKZE_LIMIT_STANDARD_2026;
+export function estimateIkeIkze({ rate = 0, jdg = true, ikze = 0, ike = 0, years = 0, ret = 0, year = 2026 }) {
+  const limits = getStatutoryParams(year);
+  const IKE_LIMIT = limits.ikeLimit;
+  const ikzeLimit = jdg ? limits.ikzeJdgLimit : limits.ikzeStandardLimit;
   const ikzeYear = Math.min(Math.max(0, Number(ikze) || 0), ikzeLimit);
-  const ikeYear = Math.min(Math.max(0, Number(ike) || 0), IKE_LIMIT_2026);
+  const ikeYear = Math.min(Math.max(0, Number(ike) || 0), IKE_LIMIT);
   const n = Math.min(50, Math.max(0, Math.round(Number(years) || 0)));
   const r = Math.max(0, Number(ret) || 0) / 100;
   const fv = (yearly) => (r ? yearly * (((1 + r) ** n - 1) / r) * (1 + r) : yearly * n);
@@ -80,7 +82,7 @@ export function estimateIkeIkze({ rate = 0, jdg = true, ikze = 0, ike = 0, years
   const ikeEnd = r2(fv(ikeYear));
   const plainGross = fv(ikzeYear + ikeYear);
   const plainEnd = r2(plainGross - Math.max(0, plainGross - (ikzeYear + ikeYear) * n) * 0.19);
-  return { refund, ikzeLimit, ikeLimit: IKE_LIMIT_2026, ikzeEnd, ikeEnd, plainEnd, gain: r2(ikzeEnd + ikeEnd + refund * n - plainEnd) };
+  return { refund, ikzeLimit, ikeLimit: IKE_LIMIT, ikzeEnd, ikeEnd, plainEnd, gain: r2(ikzeEnd + ikeEnd + refund * n - plainEnd) };
 }
 
 /**
