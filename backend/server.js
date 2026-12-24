@@ -2576,8 +2576,17 @@ app.get('/api/ksef/sent-xml/:invoiceNumber', (req, res) => {
   try {
     const safeInvStem = path.basename(String(req.params.invoiceNumber || '').replace(/[^a-zA-Z0-9._-]/g, '_')) || 'invoice';
     const ksefDir = path.join(getUserInvoicesPath(req), 'sales', 'ksef_xmls');
-    const filePath = resolveSafePath(ksefDir, `${safeInvStem}_ksef.xml`);
-    if (!fs.existsSync(filePath)) return res.status(404).json({ error: 'Sent KSeF XML not archived for this invoice.' });
+    let filePath = resolveSafePath(ksefDir, `${safeInvStem}_ksef.xml`);
+    if (!fs.existsSync(filePath)) {
+      // Invoice issued in another system and fetched from KSeF: serve the original file kept by the sync,
+      // so the download is byte-identical to what KSeF holds (a regenerated file has a different hash).
+      const wanted = String(req.params.invoiceNumber || '').trim();
+      const docs = readEncryptedJsonFile(getUserParsedDataPath(req), []) || [];
+      const doc = docs.find(d => d?.category === 'Buyer Invoice' && d.filename && String(d.invoice_num || d.invoiceNumber || '').trim() === wanted);
+      const syncedDir = resolveSafePath(__dirname, 'data', getReqUsername(req), 'invoices', 'sales', 'ksef_xmls');
+      filePath = doc ? resolveSafePath(syncedDir, path.basename(doc.filename)) : '';
+    }
+    if (!filePath || !fs.existsSync(filePath)) return res.status(404).json({ error: 'Sent KSeF XML not archived for this invoice.' });
     res.setHeader('Content-Type', 'application/xml; charset=utf-8');
     res.attachment(`${safeInvStem}_ksef.xml`);
     res.send(readEncryptedFile(filePath));
