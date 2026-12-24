@@ -324,9 +324,11 @@ export function buildKsefQrUrl({ sellerNip, issueDate, hash, rawXml, invoice, se
  * Returns ONLY a genuine MF-assigned KSeF reference number (P0-04).
  * Never fabricates deterministic or mock KSeF IDs.
  */
+// Also the transfer title when paying the invoice: from 1 January 2027 an active VAT payer paying another
+// active VAT payer by transfer for a KSeF invoice must give its KSeF number (MF, art. 108g ustawy o VAT).
 export function formatKsefReferenceNumber(invoice) {
   const existing = String(
-    invoice?.ksefNumber || invoice?.ksef_ref || invoice?.nrKSeF || invoice?.richData?.ksefNumber || ''
+    invoice?.ksefNumber || invoice?.ksef_ref || invoice?.ksefReference || invoice?.nrKSeF || invoice?.richData?.ksefNumber || ''
   ).trim();
   return isValidKsefReferenceNumber(existing) ? existing : '';
 }

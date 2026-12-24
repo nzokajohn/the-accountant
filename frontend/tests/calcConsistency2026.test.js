@@ -130,3 +130,12 @@ test('KPiR export follows cash-basis PIT: unpaid documents are not booked', asyn
   const accrual = generateJpkIncomeLedgerXml({ ...args, settings: { ...settings, kasowyPit: false } }).xml;
   assert.ok(accrual.includes('FV/UNPAID') && accrual.includes('K/UNPAID'));
 });
+
+test('KSeF number used as the transfer title is read from every stored field and validated', async () => {
+  const { formatKsefReferenceNumber } = await import('../src/utils/ksefUtils.js');
+  const ksef = '5265877635-20260115-0100E0B6B4C5-1A';
+  assert.equal(formatKsefReferenceNumber({ ksef_ref: ksef }), ksef);
+  assert.equal(formatKsefReferenceNumber({ ksefReference: ksef }), ksef);
+  assert.equal(formatKsefReferenceNumber({ invoiceNumber: 'FV/1/2026' }), '');
+  assert.equal(formatKsefReferenceNumber({ ksefNumber: 'not-a-number' }), '');
+});

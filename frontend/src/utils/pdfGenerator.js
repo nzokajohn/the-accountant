@@ -2309,6 +2309,7 @@ export const buildOverduePaymentDemandText = (inv, settings = {}, lang = 'pl', p
   const gross = Number(inv?.summaryPln?.gross ?? inv?.summary?.gross ?? inv?.grossAmount ?? inv?.grossTotal ?? 0) || 0;
   const currency = inv?.currency || 'PLN';
   const feeEur = gross >= 50000 ? 100 : (gross > 5000 ? 70 : 40);
+  const ksefNo = formatKsefReferenceNumber(inv);
 
   if (isEn) {
     return `PRE-LITIGATION PAYMENT DEMAND
@@ -2326,7 +2327,7 @@ Pursuant to Art. 476 of the Polish Civil Code and the Act of 8 March 2013 on Cou
 
 Please transfer the full amount within ${days} days of receiving this demand to bank account:
 ${iban}
-Transfer reference: Payment for invoice ${invNum}
+Transfer reference: ${ksefNo ? `${ksefNo} (KSeF number of the invoice)` : `Payment for invoice ${invNum}`}
 
 Failure to pay within the specified deadline will result in referring the matter to court proceedings (EPU) and registration in debt registries (BIG / KRD), incurring additional court and enforcement costs.`;
   }
@@ -2346,7 +2347,7 @@ Na podstawie Art. 476 Kodeksu cywilnego oraz ustawy z dnia 8 marca 2013 r. o prz
 
 Wpłaty prosimy dokonać w terminie ${days} dni od otrzymania niniejszego wezwania na rachunek:
 ${iban}
-Tytuł przelewu: Zapłata za fakturę ${invNum}
+Tytuł przelewu: ${ksefNo ? `${ksefNo} (numer KSeF faktury)` : `Zapłata za fakturę ${invNum}`}
 
 Brak wpłaty w wyznaczonym terminie spowoduje skierowanie sprawy na drogę postępowania sądowego (EPU) oraz wpis do rejestru dłużników (BIG / KRD), co narazi Państwa na dodatkowe koszty sądowe i egzekucyjne.`;
 };

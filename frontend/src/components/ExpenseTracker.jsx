@@ -9,6 +9,7 @@ import { FileText, CheckCircle, Trash2, AlertTriangle, ArrowLeft, Check, Chevron
 import { normalizeDateToYmd } from '../utils/accountantExport';
 import { explainBookkeepingStatus } from '../utils/handoffPreflight';
 import { formatIBAN } from '../utils/validation';
+import { formatKsefReferenceNumber } from '../utils/ksefUtils';
 import { isSellerPrepaid, upsertPrepaidSeller, removePrepaidSeller, getSellerIdentity } from '../utils/prepaidSellers';
 import { getWarsawDateParts } from '../utils/taxBaseline';
 import { defaultVehicleDeduction } from '../utils/taxCalculator';
@@ -2059,6 +2060,27 @@ export default function ExpenseTracker({
                 >
                   {lang === 'pl' ? 'Kopiuj IBAN' : 'Copy IBAN'}
                 </button>
+              )}
+              {formatKsefReferenceNumber(selectedPreviewExpense) && (
+                <>
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    onClick={() => {
+                      const ksefNo = formatKsefReferenceNumber(selectedPreviewExpense);
+                      navigator.clipboard.writeText(ksefNo);
+                      toast.success(lang === 'pl' ? `Skopiowano numer KSeF: ${ksefNo}` : `Copied KSeF number: ${ksefNo}`);
+                    }}
+                    style={{ justifyContent: 'center' }}
+                  >
+                    {lang === 'pl' ? 'Kopiuj numer KSeF (tytuł przelewu)' : 'Copy KSeF number (transfer title)'}
+                  </button>
+                  <div style={{ fontSize: '0.76rem', color: 'hsl(var(--text-secondary))', lineHeight: 1.4 }}>
+                    {lang === 'pl'
+                      ? 'Od 1 stycznia 2027 r. czynny podatnik VAT, płacąc przelewem innemu czynnemu podatnikowi VAT za fakturę z KSeF, podaje w tytule jej numer KSeF (także w MPP).'
+                      : 'From 1 January 2027 an active VAT payer paying another active VAT payer by transfer for a KSeF invoice must put its KSeF number in the transfer title (split payment included).'}
+                  </div>
+                </>
               )}
             </div>
           </div>
