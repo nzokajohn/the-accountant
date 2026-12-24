@@ -545,6 +545,13 @@ export default function InvoiceList({
         const r = await fetch(`${API_BASE_URL}/api/ksef/sent-xml/${encodeURIComponent(inv.invoiceNumber)}`, { credentials: 'include' }).catch(() => null);
         if (r?.ok) sentBlob = await r.blob();
       }
+      // An invoice that is in KSeF is only ever handed out as the original file, never rebuilt from current data
+      if (inv.ksefNumber && !sentBlob) {
+        toast.error(settings?.language === 'pl'
+          ? 'Brak zapisanego oryginału XML tej faktury. Uruchom synchronizację KSeF i spróbuj ponownie.'
+          : 'The original XML of this invoice is not stored. Run a KSeF sync and try again.');
+        return;
+      }
       const blob = sentBlob || new Blob([generateKsefXml(inv, settings)], { type: 'text/xml' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');

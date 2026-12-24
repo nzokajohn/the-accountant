@@ -10,6 +10,16 @@ export function canonicalKsefRef(raw) {
   return m ? `${m[1]}-${m[2]}-${m[3]}-${m[4]}` : s;
 }
 
+/**
+ * Removes the cost document(s) carrying the given KSeF number. Sales documents are never touched:
+ * an invoice issued in KSeF cannot be deleted, only corrected.
+ */
+export function removeKsefCostDoc(docs, ksefRef) {
+  const key = ksefRefKey(ksefRef);
+  return (Array.isArray(docs) ? docs : []).filter(d =>
+    d?.category === 'Buyer Invoice' || ![d?.ksef_ref, d?.ksefNumber].filter(Boolean).some(r => ksefRefKey(r) === key));
+}
+
 /** Comparison key (case-insensitive) for de-duplicating KSeF documents. */
 export function ksefRefKey(raw) {
   return canonicalKsefRef(raw).toUpperCase();

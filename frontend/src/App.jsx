@@ -2489,6 +2489,14 @@ export default function App() {
       return;
     }
 
+    const todayYmd = new Date().toLocaleDateString('sv-SE');
+    const issueYmd = normalizeDateToYmd(inv.issueDate || '');
+    if (issueYmd && issueYmd < todayYmd) {
+      toast.info(settings?.language === 'pl'
+        ? 'Data wystawienia jest wcześniejsza niż dzisiejsza: KSeF może oznaczyć fakturę jako wystawioną w trybie offline. Taką fakturę przesyła się najpóźniej następnego dnia roboczego po dacie wystawienia.'
+        : 'The issue date is earlier than today: KSeF may mark the invoice as issued offline. Such an invoice must be sent by the next working day after its issue date.');
+    }
+
     fetch(`${API_BASE_URL}/api/send-to-ksef`, {
       method: 'POST',
       headers: {
@@ -2760,6 +2768,10 @@ export default function App() {
     if (target?.manualId) {
       fetch(`${API_BASE_URL}/api/expenses/manual/${encodeURIComponent(target.manualId)}`, { method: 'DELETE' })
         .catch(err => console.error('Failed to delete manual expense:', err));
+    } else if (formatKsefReferenceNumber(target)) {
+      // Fetched from KSeF: delete on the server too, which also stops the sync from bringing it back
+      fetch(`${API_BASE_URL}/api/expenses/ksef/${encodeURIComponent(formatKsefReferenceNumber(target))}`, { method: 'DELETE' })
+        .catch(err => console.error('Failed to delete KSeF expense:', err));
     }
     setExpenses(prev => {
       const updated = prev.filter((_, i) => i !== idx);

@@ -44,7 +44,7 @@ import { isSellerPrepaid } from './utils/prepaidSellers.js';
 import { getCanonicalPaymentKey, lookupPaymentStatusEntry, getInvoiceDirection } from './utils/paymentKeys.js';
 import { resolvePinnedSmtpConfig } from './utils/smtpSafe.js';
 import { listEurekaCategories, searchEureka, getEurekaInterpretation } from './utils/eurekaClient.js';
-import { canonicalKsefRef, ksefRefKey } from './utils/ksefRef.js';
+import { canonicalKsefRef, ksefRefKey, removeKsefCostDoc } from './utils/ksefRef.js';
 import { wlSearchNip, wlCheckAccount } from './utils/whiteList.js';
 import { registerAccountantRoutes } from './routes/accountantRoutes.js';
 import { registerAuthRoutes, dispatchVerificationEmail } from './routes/authRoutes.js';
@@ -2470,6 +2470,7 @@ app.post('/api/send-to-ksef', async (req, res) => {
       mode: 'failed',
       liveError: err.message,
       error: `Wysyłka do KSeF nie powiodła się: ${err.message}`
+        + (/\(440\)/.test(err.message) ? ' Faktura o tym numerze jest już w KSeF — nie wysyłaj jej ponownie.' : '')
     });
   }
 });
@@ -3410,6 +3411,33 @@ app.delete('/api/expenses/manual/:manualId', (req, res) => {
   }
 });
 
+// KSeF numbers of cost invoices the user deleted: the sync and the vault restore skip them, so they never come back.
+// ponytail: no restore screen; to bring one back, remove its number from this list and sync again.
+const getDeletedKsefRefsPath = (username) => resolveSafePath(__dirname, 'data', username, 'ksef_deleted_refs.json');
+const readDeletedKsefRefs = (username) => {
+  try { return readEncryptedJsonFile(getDeletedKsefRefsPath(username), []) || []; } catch { return []; }
+};
+
+app.delete('/api/expenses/ksef/:ksefRef', (req, res) => {
+  const key = ksefRefKey(req.params.ksefRef);
+  if (!/^\d{10}-\d{8}-[0-9A-F]{12,14}-[0-9A-F]{2}$/.test(key)) return res.status(400).json({ error: 'Invalid KSeF number.' });
+  try {
+    let removed = 0;
+    patchEncryptedJsonFile(getUserParsedDataPath(req), [], (docs) => {
+      const next = removeKsefCostDoc(docs, key);
+      removed = (Array.isArray(docs) ? docs.length : 0) - next.length;
+      return next;
+    });
+    if (!removed) return res.status(404).json({ error: 'Cost invoice not found.' });
+    const tombPath = getDeletedKsefRefsPath(getReqUsername(req));
+    fs.mkdirSync(path.dirname(tombPath), { recursive: true });
+    patchEncryptedJsonFile(tombPath, [], (refs) => [...new Set([...(Array.isArray(refs) ? refs : []), key])]);
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to delete expense: ' + err.message });
+  }
+});
+
 app.get('/api/documents', (req, res) => {
   const jsonPath = getUserParsedDataPath(req);
   const createdInvoicesPath = getUserCreatedInvoicesPath(req);
@@ -3948,6 +3976,7 @@ function restoreFromNipVault(username, nip, env = 'prod') {
     if (d.ksef_ref) existingRefs.add(ksefRefKey(d.ksef_ref));
     if (d.ksefNumber) existingRefs.add(ksefRefKey(d.ksefNumber));
   }
+  for (const ref of readDeletedKsefRefs(username)) existingRefs.add(ksefRefKey(ref));
 
   let restoredCount = 0;
   const restoredDocs = [];
@@ -4339,7 +4368,7 @@ app.post('/api/ksef-sync', async (req, res) => {
   const syncMetaPath   = path.join(__dirname, `ksef_sync_${username}.json`);
 
   // Load all existing KSeF references from parsed data, created invoices, and physical XML files on disk
-  const existingKsefRefsSet = new Set();
+  const existingKsefRefsSet = new Set(readDeletedKsefRefs(username));
 
   // 1. From parsed_data
   let existingDocs = [];
