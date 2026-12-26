@@ -2701,6 +2701,8 @@ export default function App() {
         fetchDocuments();
       })
       .catch(err => console.error('Failed to organize expense PDF:', err));
+    } else if (exp.manualId) {
+      persistManualExpense({ ...exp, category: newCategory });
     }
 
     setExpenses(prev => {

@@ -45,6 +45,7 @@ import { getCanonicalPaymentKey, lookupPaymentStatusEntry, getInvoiceDirection }
 import { resolvePinnedSmtpConfig } from './utils/smtpSafe.js';
 import { listEurekaCategories, searchEureka, getEurekaInterpretation } from './utils/eurekaClient.js';
 import { canonicalKsefRef, ksefRefKey, removeKsefCostDoc } from './utils/ksefRef.js';
+import { setExpenseCategory } from './utils/expenseCategory.js';
 import { wlSearchNip, wlCheckAccount } from './utils/whiteList.js';
 import { registerAccountantRoutes } from './routes/accountantRoutes.js';
 import { registerAuthRoutes, dispatchVerificationEmail } from './routes/authRoutes.js';
@@ -2274,6 +2275,9 @@ app.post('/api/save-expense', (req, res) => {
   };
 
   try {
+    // Save the choice on the document itself; moving the file alone left the old category in the records
+    patchEncryptedJsonFile(getUserParsedDataPath(req), [], (docs) => { setExpenseCategory(docs, filename, targetCategory); return docs; });
+
     const currentPath = findFileRecursively(invoicesDir, safeFilename);
     const targetDir = resolveSafePath(invoicesDir, targetCategory);
     const targetPath = resolveSafePath(targetDir, safeFilename);
@@ -3548,7 +3552,7 @@ app.get('/api/documents', (req, res) => {
     const isExpense = d.category === 'Accountant Payment' || d.category !== 'Buyer Invoice';
     if (isExpense) {
       // Auto-categorize unclassified expense
-      if (!d.expense_category || d.expense_category === 'Other' || d.category === 'Accountant Payment') {
+      if (!d.categoryManual && (!d.expense_category || d.expense_category === 'Other' || d.category === 'Accountant Payment')) {
         const derivedCat = autoCategorizeExpense(d.seller, d.description, d.items || d.richData?.items);
         if (derivedCat && derivedCat !== 'Other') {
           d.expense_category = derivedCat;
@@ -4593,7 +4597,7 @@ app.post('/api/ksef-sync', async (req, res) => {
               const isExistingBroken = !existing.seller || (!isCorrection && existing.gross_amount === 0);
               const isNewValid = r.seller && (isCorrection || r.gross_amount !== 0);
               if (isExistingBroken || isNewValid) {
-                const keepUserCat = existing.expense_category && existing.expense_category !== 'Other' && existing.expense_category !== 'Accountant Payment';
+                const keepUserCat = existing.categoryManual || (existing.expense_category && existing.expense_category !== 'Other' && existing.expense_category !== 'Accountant Payment');
                 docs[existingIdx] = {
                   ...existing,
                   ...r,
@@ -5502,7 +5506,7 @@ async function autoCategorizeExpensesForFile(filePath) {
 
     for (const doc of docs) {
       const isExpense = doc.category === 'Accountant Payment' || (doc.category !== 'Buyer Invoice');
-      const isUnclassified = !doc.expense_category || doc.expense_category === 'Other' || doc.category === 'Accountant Payment' || doc.category === 'Other';
+      const isUnclassified = !doc.categoryManual && (!doc.expense_category || doc.expense_category === 'Other' || doc.category === 'Accountant Payment' || doc.category === 'Other');
 
       if (isExpense && isUnclassified) {
         const allText = ((doc.items || []).map(i => `${i.name || ''} ${i.gtu || ''}`).join(' ') + ' ' + (doc.seller || '') + ' ' + (doc.description || '')).toLowerCase();
