@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pl" data-theme="light" data-alt="/en/calculators/vat/">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Kalkulator VAT – netto na brutto i brutto na netto (23%, 8%, 5%)</title>
+    <meta name="description" content="Kalkulator VAT: przelicz kwotę netto na brutto lub brutto na netto dla stawek 23%, 8%, 5% i 0%. Od razu widzisz kwotę podatku VAT." />
+    <link rel="canonical" href="https://your-domain.example/kalkulatory/vat/" />
+    <link rel="alternate" hreflang="pl" href="https://your-domain.example/kalkulatory/vat/" />
+    <link rel="alternate" hreflang="en" href="https://your-domain.example/en/calculators/vat/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://your-domain.example/kalkulatory/vat/" />
+    <meta property="og:title" content="Kalkulator VAT – netto, brutto i kwota podatku" />
+    <meta property="og:description" content="Kalkulator VAT: przelicz kwotę netto na brutto lub brutto na netto dla stawek 23%, 8%, 5% i 0%. Od razu widzisz kwotę podatku VAT." />
+    <!--seo-head-->
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "The Accountant", "item": "https://your-domain.example/"}, {"@type": "ListItem", "position": 2, "name": "Kalkulator VAT", "item": "https://your-domain.example/kalkulatory/vat/"}]}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Jak obliczyć VAT 23% od kwoty brutto?", "acceptedAnswer": {"@type": "Answer", "text": "Podziel kwotę brutto przez 1,23 – wynik to netto. Różnica między brutto a netto to VAT. Dla 1 230 zł brutto: netto 1 000 zł, VAT 230 zł."}}, {"@type": "Question", "name": "Ile to 1 000 zł netto brutto?", "acceptedAnswer": {"@type": "Answer", "text": "Przy stawce 23% to 1 230 zł brutto, przy 8% – 1 080 zł, a przy 5% – 1 050 zł."}}, {"@type": "Question", "name": "Jakie są stawki VAT w Polsce?", "acceptedAnswer": {"@type": "Answer", "text": "Podstawowa stawka to 23%. Obniżone stawki to 8% i 5%, a w niektórych przypadkach stosuje się 0%."}}]}</script>
+  </head>
+  <body>
+  <div class="lp-root">
+  <!--seo-header-->
+  <main class="seo-main">
+    <div class="lp-container">
+      <div class="tab-page-header">
+        <div class="tab-header-left">
+          <h1 class="tab-header-title">Kalkulator VAT</h1>
+          <p class="tab-header-subtitle">Przelicz netto na brutto lub brutto na netto i sprawdź kwotę VAT dla stawek 23%, 8%, 5% i 0%.</p>
+        </div>
+      </div>
+      <!--seo-disclaimer-->
+      <div class="seo-calc">
+      <section class="glass-panel seo-panel">
+        <form data-calc="vat" class="seo-form">
+          <div class="form-group">
+            <label class="form-label">Kwota (zł)
+              <input class="form-input" name="amount" type="number" inputmode="decimal" min="0" step="10" value="1000" />
+            </label>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Podana kwota to
+              <select class="form-input" name="from"><option value="net">netto</option><option value="gross">brutto</option></select>
+            </label>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Stawka VAT
+              <select class="form-input" name="rate"><option value="0.23">23%</option><option value="0.08">8%</option><option value="0.05">5%</option><option value="0">0%</option></select>
+            </label>
+          </div>
+        </form>
+        <div class="dashboard-grid">
+          <div class="stat-card"><div class="stat-card-label">Netto</div><div class="stat-card-value" data-out="net">–</div></div>
+          <div class="stat-card"><div class="stat-card-label">VAT</div><div class="stat-card-value" data-out="vat">–</div></div>
+          <div class="stat-card is-main"><div class="stat-card-label">Brutto</div><div class="stat-card-value" data-out="gross">–</div></div>
+        </div>
+      </section>
+      </div>
+      <section class="glass-panel seo-panel">
+        <h2>Jak obliczyć VAT?</h2>
+        <p><strong>Od netto do brutto:</strong> brutto = netto × (1 + stawka). Przy 23% kwota 1 000 zł netto to 230 zł VAT i 1 230 zł brutto.</p>
+        <p><strong>Od brutto do netto:</strong> netto = brutto ÷ (1 + stawka). Przy 23% kwota 1 230 zł brutto to 1 000 zł netto, a VAT stanowi 18,7% kwoty brutto – nie 23%.</p>
+        <div class="table-container"><table><thead><tr><th>Stawka</th><th>Przykłady</th></tr></thead><tbody>
+          <tr><td>23%</td><td>stawka podstawowa – większość towarów i usług</td></tr>
+          <tr><td>8%</td><td>m.in. budownictwo mieszkaniowe, usługi gastronomiczne, część usług</td></tr>
+          <tr><td>5%</td><td>m.in. podstawowa żywność, książki</td></tr>
+          <tr><td>0%</td><td>m.in. eksport i wewnątrzwspólnotowa dostawa towarów</td></tr>
+        </tbody></table></div>
+        <p>O tym, kiedy nie musisz doliczać VAT, przeczytasz w poradniku <a href="/poradniki/zwolnienie-z-vat-limit-2026/">Zwolnienie z VAT – limit 240 000 zł</a>.</p>
+      </section>
+      <section class="glass-panel seo-panel">
+        <h2>Najczęstsze pytania</h2>
+        <details><summary>Jak obliczyć VAT 23% od kwoty brutto?</summary><p>Podziel kwotę brutto przez 1,23 – wynik to netto. Różnica między brutto a netto to VAT. Dla 1 230 zł brutto: netto 1 000 zł, VAT 230 zł.</p></details><details><summary>Ile to 1 000 zł netto brutto?</summary><p>Przy stawce 23% to 1 230 zł brutto, przy 8% – 1 080 zł, a przy 5% – 1 050 zł.</p></details><details><summary>Jakie są stawki VAT w Polsce?</summary><p>Podstawowa stawka to 23%. Obniżone stawki to 8% i 5%, a w niektórych przypadkach stosuje się 0%.</p></details>
+      </section>
+      <!--seo-cta-->
+    </div>
+  </main>
+  <!--seo-footer-->
+  </div>
+  </body>
+</html>

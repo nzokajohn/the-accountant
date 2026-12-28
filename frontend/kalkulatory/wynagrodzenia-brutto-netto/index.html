@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="pl" data-theme="light" data-alt="/en/calculators/salary-gross-net/">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Kalkulator wynagrodzeń brutto netto 2026 i 2027 – ile na rękę</title>
+    <meta name="description" content="Kalkulator wynagrodzeń brutto netto 2026 i 2027: umowa o pracę, zlecenie i dzieło. Policz kwotę na rękę, składki ZUS, zdrowotną, PIT i koszt pracodawcy." />
+    <link rel="canonical" href="https://your-domain.example/kalkulatory/wynagrodzenia-brutto-netto/" />
+    <link rel="alternate" hreflang="pl" href="https://your-domain.example/kalkulatory/wynagrodzenia-brutto-netto/" />
+    <link rel="alternate" hreflang="en" href="https://your-domain.example/en/calculators/salary-gross-net/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://your-domain.example/kalkulatory/wynagrodzenia-brutto-netto/" />
+    <meta property="og:title" content="Kalkulator wynagrodzeń brutto netto 2026 i 2027" />
+    <meta property="og:description" content="Kalkulator wynagrodzeń brutto netto 2026 i 2027: umowa o pracę, zlecenie i dzieło. Policz kwotę na rękę, składki ZUS, zdrowotną, PIT i koszt pracodawcy." />
+    <!--seo-head-->
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "The Accountant", "item": "https://your-domain.example/"}, {"@type": "ListItem", "position": 2, "name": "Kalkulator wynagrodzeń brutto netto", "item": "https://your-domain.example/kalkulatory/wynagrodzenia-brutto-netto/"}]}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Ile wynosi minimalne wynagrodzenie netto w 2026 roku?", "acceptedAnswer": {"@type": "Answer", "text": "Minimalne wynagrodzenie w 2026 r. to 4 806 zł brutto, czyli 3 605,85 zł na rękę na umowie o pracę ze złożonym PIT-2 i standardowymi kosztami 250 zł."}}, {"@type": "Question", "name": "Jak przeliczyć netto na brutto?", "acceptedAnswer": {"@type": "Answer", "text": "W polu „Podana kwota to” wybierz netto. Kalkulator znajdzie kwotę brutto, która w pierwszym miesiącu roku daje podaną wypłatę na rękę."}}, {"@type": "Question", "name": "Dlaczego wypłata zmienia się w trakcie roku?", "acceptedAnswer": {"@type": "Answer", "text": "Po przekroczeniu 120 000 zł dochodu zaliczka na podatek rośnie z 12% do 32%, więc wypłata spada. Z kolei po przekroczeniu rocznego limitu podstawy przestają być pobierane składki emerytalna i rentowa i wypłata rośnie."}}, {"@type": "Question", "name": "Co daje zerowy PIT dla osób do 26 lat?", "acceptedAnswer": {"@type": "Answer", "text": "Przychody z umowy o pracę i zlecenia do 85 528 zł rocznie są zwolnione z podatku. Składki ZUS i zdrowotna są pobierane normalnie."}}, {"@type": "Question", "name": "Ile kosztuje pracodawcę pracownik?", "acceptedAnswer": {"@type": "Answer", "text": "Do kwoty brutto pracodawca dopłaca składki: emerytalną 9,76%, rentową 6,5%, wypadkową (przyjęto 1,67%), Fundusz Pracy 2,45% i FGŚP 0,1% – razem ok. 20,48% brutto."}}]}</script>
+  </head>
+  <body>
+  <div class="lp-root">
+  <!--seo-header-->
+  <main class="seo-main">
+    <div class="lp-container">
+      <div class="tab-page-header">
+        <div class="tab-header-left">
+          <h1 class="tab-header-title">Kalkulator wynagrodzeń brutto netto</h1>
+          <p class="tab-header-subtitle">Przelicz brutto na netto lub netto na brutto dla umowy o pracę, zlecenia i dzieła – miesiąc po miesiącu, z kosztem pracodawcy.</p>
+        </div>
+      </div>
+      <!--seo-disclaimer-->
+      <div class="seo-calc">
+      <section class="glass-panel seo-panel">
+        <form data-calc="salary" class="seo-form">
+          <div class="form-group">
+            <label class="form-label">Kwota (zł)
+              <input class="form-input" name="amount" type="number" inputmode="decimal" min="0" step="100" value="8000" />
+            </label>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Podana kwota to
+              <select class="form-input" name="from"><option value="gross">brutto</option><option value="net">netto (na rękę)</option></select>
+            </label>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Rodzaj umowy
+              <select class="form-input" name="contract"><option value="uop">Umowa o pracę</option><option value="zlecenie">Umowa zlecenie</option><option value="dzielo">Umowa o dzieło</option></select>
+            </label>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Rok
+              <select class="form-input" name="year" data-current-year><option value="2026">2026</option><option value="2027">2027</option></select>
+            </label>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Stawka
+              <select class="form-input" name="period"><option value="month">miesięczna</option><option value="hour">godzinowa</option></select>
+            </label>
+          </div>
+          <div class="form-group" data-hours hidden>
+            <label class="form-label">Godzin w miesiącu
+              <input class="form-input" name="hours" type="number" inputmode="decimal" min="0" step="1" value="168" />
+            </label>
+          </div>
+          <label class="seo-check" data-for="uop"><input name="pit2" type="checkbox" checked /> Złożony PIT-2 (kwota zmniejszająca podatek 300 zł)</label>
+          <label class="seo-check" data-for="uop"><input name="outside" type="checkbox" /> Praca poza miejscem zamieszkania (koszty 300 zł)</label>
+          <label class="seo-check" data-for="uop zlecenie"><input name="under26" type="checkbox" /> Mam mniej niż 26 lat (zerowy PIT do 85 528 zł)</label>
+          <label class="seo-check" data-for="uop"><input name="ppk" type="checkbox" /> Oszczędzam w PPK (2% + 1,5% od pracodawcy)</label>
+          <label class="seo-check" data-for="zlecenie"><input name="student" type="checkbox" /> Uczeń lub student do 26 lat (bez składek i podatku)</label>
+          <label class="seo-check" data-for="zlecenie"><input name="zusElsewhere" type="checkbox" /> ZUS płacę u innego pracodawcy (tu tylko zdrowotna)</label>
+          <label class="seo-check" data-for="zlecenie"><input name="sickness" type="checkbox" checked /> Dobrowolne ubezpieczenie chorobowe</label>
+          <label class="seo-check" data-for="dzielo"><input name="kup50" type="checkbox" /> Koszty autorskie 50% (zamiast 20%)</label>
+        </form>
+        <div class="dashboard-grid">
+          <div class="stat-card"><div class="stat-card-label">Brutto</div><div class="stat-card-value" data-out="gross">–</div></div>
+          <div class="stat-card"><div class="stat-card-label">Składki ZUS pracownika</div><div class="stat-card-value" data-out="social">–</div></div>
+          <div class="stat-card"><div class="stat-card-label">Składka zdrowotna</div><div class="stat-card-value" data-out="health">–</div></div>
+          <div class="stat-card"><div class="stat-card-label">Zaliczka na PIT</div><div class="stat-card-value" data-out="pit">–</div></div>
+          <div class="stat-card is-main"><div class="stat-card-label">Na rękę (styczeń)</div><div class="stat-card-value" data-out="net">–</div></div>
+          <div class="stat-card"><div class="stat-card-label">Średnio na rękę w roku</div><div class="stat-card-value" data-out="average">–</div></div>
+          <div class="stat-card"><div class="stat-card-label">Koszt pracodawcy</div><div class="stat-card-value" data-out="employerCost">–</div></div>
+        </div>
+        <h2>Wypłata miesiąc po miesiącu</h2>
+        <div class="table-container"><table><thead><tr><th>Miesiąc</th><th class="num">Brutto</th><th class="num">ZUS</th><th class="num">Zdrowotna</th><th class="num">PIT</th><th class="num">Na rękę</th></tr></thead><tbody data-out="months"></tbody></table></div>
+        <p>Tabela pokazuje cały rok, bo przy wyższych zarobkach wypłata zmienia się w trakcie roku: po przekroczeniu 120 000 zł dochodu zaliczka rośnie do 32%, a po przekroczeniu rocznego limitu podstawy (30-krotność przeciętnego wynagrodzenia) znikają składki emerytalna i rentowa.</p>
+      </section>
+      </div>
+      <section class="glass-panel seo-panel">
+        <h2>Jak liczymy wynagrodzenie netto?</h2>
+        <p><strong>Umowa o pracę.</strong> Od kwoty brutto odejmujemy składki pracownika: emerytalną 9,76%, rentową 1,5% i chorobową 2,45% (razem 13,71%). Od reszty liczona jest składka zdrowotna 9%. Zaliczka na podatek to 12% podstawy (brutto minus składki społeczne minus koszty 250 zł lub 300 zł), pomniejszone o 300 zł, jeśli złożyłeś PIT-2.</p>
+        <p><strong>Umowa zlecenie.</strong> Składki są takie same jak na etacie, ale chorobowa jest dobrowolna, a koszty uzyskania przychodu wynoszą 20%. Uczeń lub student do 26 lat dostaje całą kwotę brutto. Gdy ZUS opłacasz już z innego tytułu co najmniej od minimalnego wynagrodzenia, ze zlecenia potrącana jest tylko składka zdrowotna.</p>
+        <p><strong>Umowa o dzieło.</strong> Bez składek ZUS i zdrowotnej. Podatek 12% liczony jest od przychodu pomniejszonego o koszty 20% albo 50% przy przeniesieniu praw autorskich.</p>
+        <p>Pracujesz na fakturę? Skorzystaj z <a href="/kalkulatory/b2b-netto-2026/">kalkulatora B2B netto</a>, który porównuje ryczałt, podatek liniowy i skalę. Do faktur przyda się też <a href="/kalkulatory/vat/">kalkulator VAT</a>.</p>
+      </section>
+      <section class="glass-panel seo-panel">
+        <h2>Podstawowe wartości</h2>
+        <div class="table-container"><table><thead><tr><th>Wartość</th><th class="num">2026</th><th class="num">2027</th></tr></thead><tbody>
+          <tr><td>Minimalne wynagrodzenie</td><td class="num">4 806 zł</td><td class="num">4 950 zł</td></tr>
+          <tr><td>Roczny limit podstawy składek emerytalnej i rentowej</td><td class="num">282 600 zł</td><td class="num">300 990 zł</td></tr>
+          <tr><td>Próg podatkowy (12% / 32%)</td><td class="num">120 000 zł</td><td class="num">120 000 zł</td></tr>
+          <tr><td>Kwota wolna od podatku</td><td class="num">30 000 zł</td><td class="num">30 000 zł</td></tr>
+        </tbody></table></div>
+      </section>
+      <section class="glass-panel seo-panel">
+        <h2>Najczęstsze pytania</h2>
+        <details><summary>Ile wynosi minimalne wynagrodzenie netto w 2026 roku?</summary><p>Minimalne wynagrodzenie w 2026 r. to 4 806 zł brutto, czyli 3 605,85 zł na rękę na umowie o pracę ze złożonym PIT-2 i standardowymi kosztami 250 zł.</p></details><details><summary>Jak przeliczyć netto na brutto?</summary><p>W polu „Podana kwota to” wybierz netto. Kalkulator znajdzie kwotę brutto, która w pierwszym miesiącu roku daje podaną wypłatę na rękę.</p></details><details><summary>Dlaczego wypłata zmienia się w trakcie roku?</summary><p>Po przekroczeniu 120 000 zł dochodu zaliczka na podatek rośnie z 12% do 32%, więc wypłata spada. Z kolei po przekroczeniu rocznego limitu podstawy przestają być pobierane składki emerytalna i rentowa i wypłata rośnie.</p></details><details><summary>Co daje zerowy PIT dla osób do 26 lat?</summary><p>Przychody z umowy o pracę i zlecenia do 85 528 zł rocznie są zwolnione z podatku. Składki ZUS i zdrowotna są pobierane normalnie.</p></details><details><summary>Ile kosztuje pracodawcę pracownik?</summary><p>Do kwoty brutto pracodawca dopłaca składki: emerytalną 9,76%, rentową 6,5%, wypadkową (przyjęto 1,67%), Fundusz Pracy 2,45% i FGŚP 0,1% – razem ok. 20,48% brutto.</p></details>
+      </section>
+      <!--seo-cta-->
+    </div>
+  </main>
+  <!--seo-footer-->
+  </div>
+  </body>
+</html>

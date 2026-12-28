@@ -4,6 +4,7 @@ import '../components/LandingPage.css';
 import './seo.css';
 import { estimateJdgMonth, estimateIkeIkze, solveInvoiceForTakeHome } from '../utils/jdgEstimate.js';
 import { generateTaxMicroaccount, validateNIP, validatePESEL } from '../utils/validation.js';
+import { estimateSalaryYear, solveGrossForNet, splitVat } from '../utils/salaryEstimate.js';
 import { sendPageView } from '../utils/pageView.js';
 
 const pln = (n) => `${(Number(n) || 0).toLocaleString(document.documentElement.lang === 'en' ? 'en-GB' : 'pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${document.documentElement.lang === 'en' ? 'PLN' : 'zł'}`;
@@ -34,6 +35,12 @@ function render(form) {
     const el = form.closest('.seo-calc').querySelector(`[data-out="${key}"]`);
     if (el) el.textContent = value;
   };
+  if (form.dataset.calc === 'salary') return renderSalary(form, out);
+  if (form.dataset.calc === 'vat') {
+    const v = splitVat({ amount: form.elements.amount.value, rate: Number(form.elements.rate.value), from: form.elements.from.value });
+    for (const k of ['net', 'vat', 'gross']) out(k, pln(v[k]));
+    return;
+  }
   const costsField = form.querySelector('[data-costs]');
   if (costsField) costsField.hidden = input.scheme === 'ryczalt' && form.dataset.calc !== 'b2b';
   if (costsField?.hidden) input.costs = 0; // a hidden field must not change the result
@@ -118,6 +125,42 @@ function render(form) {
   }
 }
 
+// Gross ↔ net pay calculator; the math lives in utils/salaryEstimate.js.
+function renderSalary(form, out) {
+  const v = (name) => form.elements[name];
+  const contract = v('contract').value;
+  const hourly = v('period').value === 'hour';
+  // Show only the options that apply to the chosen contract; a hidden option must not change the result.
+  form.querySelectorAll('[data-for]').forEach((el) => { el.hidden = !el.dataset.for.split(' ').includes(contract); });
+  form.querySelector('[data-hours]').hidden = !hourly;
+  const on = (name) => Boolean(v(name).checked) && !v(name).closest('[data-for]')?.hidden;
+  const opts = {
+    contract, year: Number(v('year').value), pit2: on('pit2'), outside: on('outside'), under26: on('under26'), ppk: on('ppk'),
+    student: on('student'), zusElsewhere: on('zusElsewhere'), sickness: on('sickness'), kup50: on('kup50')
+  };
+  const amount = (Number(v('amount').value) || 0) * (hourly ? Number(v('hours').value) || 0 : 1);
+  const gross = v('from').value === 'net' ? solveGrossForNet({ ...opts, targetNet: amount }) : amount;
+  const r = estimateSalaryYear({ ...opts, gross });
+  for (const k of ['gross', 'social', 'health', 'pit', 'net', 'employerCost']) out(k, pln(r.first[k]));
+  out('average', pln(r.average));
+  const locale = EN ? 'en-GB' : 'pl-PL';
+  const row = (label, x, cls) => {
+    const tr = document.createElement('tr');
+    [label, pln(x.gross), pln(x.social), pln(x.health), pln(x.pit), pln(x.net)].forEach((text, i) => {
+      const td = document.createElement('td');
+      td.textContent = text;
+      if (i) td.className = 'num';
+      tr.appendChild(td);
+    });
+    if (cls) tr.className = cls;
+    return tr;
+  };
+  form.closest('.seo-calc').querySelector('[data-out="months"]').replaceChildren(
+    ...r.months.map((x) => row(new Date(2026, x.month - 1, 1).toLocaleDateString(locale, { month: 'long' }), x)),
+    row(EN ? 'Whole year' : 'Cały rok', r.total, 'is-best')
+  );
+}
+
 // Reads the IKE / IKZE form; the math lives in utils/jdgEstimate.js.
 function ikeEstimate(form) {
   const v = (name) => form.elements[name];
@@ -176,6 +219,12 @@ function highlightRateRow(form, input, r) {
   }
   table.querySelectorAll('tbody tr').forEach((tr, i) => tr.classList.toggle('is-current', i === index));
 }
+
+// Salary calculator opens on the current year when the table has it.
+document.querySelectorAll('select[data-current-year]').forEach((sel) => {
+  const y = String(new Date().getFullYear());
+  if ([...sel.options].some((o) => o.value === y)) sel.value = y;
+});
 
 document.querySelectorAll('form[data-calc]').forEach((form) => {
   form.addEventListener('input', () => render(form));

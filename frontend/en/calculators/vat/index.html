@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-alt="/kalkulatory/vat/">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Poland VAT calculator – net to gross and gross to net (23%, 8%, 5%)</title>
+    <meta name="description" content="Poland VAT calculator: convert a net amount to gross or gross to net at 23%, 8%, 5% and 0%, and see the VAT amount." />
+    <link rel="canonical" href="https://your-domain.example/en/calculators/vat/" />
+    <link rel="alternate" hreflang="pl" href="https://your-domain.example/kalkulatory/vat/" />
+    <link rel="alternate" hreflang="en" href="https://your-domain.example/en/calculators/vat/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://your-domain.example/en/calculators/vat/" />
+    <meta property="og:title" content="Poland VAT calculator – net, gross and VAT amount" />
+    <meta property="og:description" content="Poland VAT calculator: convert a net amount to gross or gross to net at 23%, 8%, 5% and 0%, and see the VAT amount." />
+    <!--seo-head-->
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "The Accountant", "item": "https://your-domain.example/"}, {"@type": "ListItem", "position": 2, "name": "Poland VAT calculator", "item": "https://your-domain.example/en/calculators/vat/"}]}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I work out 23% VAT from a gross amount?", "acceptedAnswer": {"@type": "Answer", "text": "Divide the gross amount by 1.23 to get net. The difference between gross and net is the VAT. For PLN 1,230 gross: net PLN 1,000, VAT PLN 230."}}, {"@type": "Question", "name": "What are the VAT rates in Poland?", "acceptedAnswer": {"@type": "Answer", "text": "The standard rate is 23%. The reduced rates are 8% and 5%, and 0% applies in some cases."}}]}</script>
+  </head>
+  <body>
+  <div class="lp-root">
+  <!--seo-header-->
+  <main class="seo-main">
+    <div class="lp-container">
+      <div class="tab-page-header">
+        <div class="tab-header-left">
+          <h1 class="tab-header-title">Poland VAT calculator</h1>
+          <p class="tab-header-subtitle">Convert net to gross or gross to net and see the VAT amount at 23%, 8%, 5% and 0%.</p>
+        </div>
+      </div>
+      <!--seo-disclaimer-->
+      <div class="seo-calc">
+      <section class="glass-panel seo-panel">
+        <form data-calc="vat" class="seo-form">
+          <div class="form-group">
+            <label class="form-label">Amount (PLN)
+              <input class="form-input" name="amount" type="number" inputmode="decimal" min="0" step="10" value="1000" />
+            </label>
+          </div>
+          <div class="form-group">
+            <label class="form-label">The amount is
+              <select class="form-input" name="from"><option value="net">net</option><option value="gross">gross</option></select>
+            </label>
+          </div>
+          <div class="form-group">
+            <label class="form-label">VAT rate
+              <select class="form-input" name="rate"><option value="0.23">23%</option><option value="0.08">8%</option><option value="0.05">5%</option><option value="0">0%</option></select>
+            </label>
+          </div>
+        </form>
+        <div class="dashboard-grid">
+          <div class="stat-card"><div class="stat-card-label">Net</div><div class="stat-card-value" data-out="net">–</div></div>
+          <div class="stat-card"><div class="stat-card-label">VAT</div><div class="stat-card-value" data-out="vat">–</div></div>
+          <div class="stat-card is-main"><div class="stat-card-label">Gross</div><div class="stat-card-value" data-out="gross">–</div></div>
+        </div>
+      </section>
+      </div>
+      <section class="glass-panel seo-panel">
+        <h2>How to work out VAT</h2>
+        <p><strong>Net to gross:</strong> gross = net × (1 + rate). At 23%, PLN 1,000 net is PLN 230 VAT and PLN 1,230 gross.</p>
+        <p><strong>Gross to net:</strong> net = gross ÷ (1 + rate). At 23%, PLN 1,230 gross is PLN 1,000 net, and VAT is 18.7% of the gross amount – not 23%.</p>
+        <div class="table-container"><table><thead><tr><th>Rate</th><th>Examples</th></tr></thead><tbody>
+          <tr><td>23%</td><td>standard rate – most goods and services</td></tr>
+          <tr><td>8%</td><td>e.g. residential construction, restaurant services</td></tr>
+          <tr><td>5%</td><td>e.g. basic food, books</td></tr>
+          <tr><td>0%</td><td>e.g. exports and intra-EU supplies of goods</td></tr>
+        </tbody></table></div>
+        <p>For when you do not have to charge VAT, see the guide <a href="/en/guides/vat-exemption-limit-2026/">VAT exemption limit</a>.</p>
+      </section>
+      <section class="glass-panel seo-panel">
+        <h2>Frequently asked questions</h2>
+        <details><summary>How do I work out 23% VAT from a gross amount?</summary><p>Divide the gross amount by 1.23 to get net. The difference between gross and net is the VAT. For PLN 1,230 gross: net PLN 1,000, VAT PLN 230.</p></details><details><summary>What are the VAT rates in Poland?</summary><p>The standard rate is 23%. The reduced rates are 8% and 5%, and 0% applies in some cases.</p></details>
+      </section>
+      <!--seo-cta-->
+    </div>
+  </main>
+  <!--seo-footer-->
+  </div>
+  </body>
+</html>

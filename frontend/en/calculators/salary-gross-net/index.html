@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-alt="/kalkulatory/wynagrodzenia-brutto-netto/">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Poland salary calculator 2026 and 2027 – gross to net pay</title>
+    <meta name="description" content="Poland gross to net salary calculator for 2026 and 2027: employment contract, zlecenie and dzieło. See take-home pay, ZUS, health contribution, PIT and employer cost." />
+    <link rel="canonical" href="https://your-domain.example/en/calculators/salary-gross-net/" />
+    <link rel="alternate" hreflang="pl" href="https://your-domain.example/kalkulatory/wynagrodzenia-brutto-netto/" />
+    <link rel="alternate" hreflang="en" href="https://your-domain.example/en/calculators/salary-gross-net/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://your-domain.example/en/calculators/salary-gross-net/" />
+    <meta property="og:title" content="Poland salary calculator 2026 and 2027 – gross to net" />
+    <meta property="og:description" content="Poland gross to net salary calculator for 2026 and 2027: employment contract, zlecenie and dzieło. See take-home pay, ZUS, health contribution, PIT and employer cost." />
+    <!--seo-head-->
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "The Accountant", "item": "https://your-domain.example/"}, {"@type": "ListItem", "position": 2, "name": "Poland salary calculator: gross to net", "item": "https://your-domain.example/en/calculators/salary-gross-net/"}]}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is the net minimum wage in Poland in 2026?", "acceptedAnswer": {"@type": "Answer", "text": "The minimum wage in 2026 is PLN 4,806 gross, which is PLN 3,605.85 take-home on an employment contract with PIT-2 filed and standard costs of PLN 250."}}, {"@type": "Question", "name": "How do I convert net to gross?", "acceptedAnswer": {"@type": "Answer", "text": "Set “The amount is” to net. The calculator finds the gross pay that gives that take-home in the first month of the year."}}, {"@type": "Question", "name": "Why does take-home pay change during the year?", "acceptedAnswer": {"@type": "Answer", "text": "Once income passes PLN 120,000 the tax advance rises from 12% to 32%, so pay drops. Once pay passes the yearly contribution cap, pension and disability contributions stop and pay goes up."}}, {"@type": "Question", "name": "What is the under-26 tax relief?", "acceptedAnswer": {"@type": "Answer", "text": "Revenue from employment and zlecenie up to PLN 85,528 a year is free of income tax. ZUS and health contributions are still taken."}}, {"@type": "Question", "name": "How much does an employee cost the employer?", "acceptedAnswer": {"@type": "Answer", "text": "On top of gross pay the employer pays pension 9.76%, disability 6.5%, accident (1.67% assumed), Labour Fund 2.45% and FGŚP 0.1% – about 20.48% of gross in total."}}]}</script>
+  </head>
+  <body>
+  <div class="lp-root">
+  <!--seo-header-->
+  <main class="seo-main">
+    <div class="lp-container">
+      <div class="tab-page-header">
+        <div class="tab-header-left">
+          <h1 class="tab-header-title">Poland salary calculator: gross to net</h1>
+          <p class="tab-header-subtitle">Convert gross to net or net to gross for an employment contract, zlecenie or dzieło – month by month, with the employer cost.</p>
+        </div>
+      </div>
+      <!--seo-disclaimer-->
+      <div class="seo-calc">
+      <section class="glass-panel seo-panel">
+        <form data-calc="salary" class="seo-form">
+          <div class="form-group">
+            <label class="form-label">Amount (PLN)
+              <input class="form-input" name="amount" type="number" inputmode="decimal" min="0" step="100" value="8000" />
+            </label>
+          </div>
+          <div class="form-group">
+            <label class="form-label">The amount is
+              <select class="form-input" name="from"><option value="gross">gross</option><option value="net">net (take-home)</option></select>
+            </label>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Contract type
+              <select class="form-input" name="contract"><option value="uop">Employment contract (umowa o pracę)</option><option value="zlecenie">Contract of mandate (umowa zlecenie)</option><option value="dzielo">Specific-work contract (umowa o dzieło)</option></select>
+            </label>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Year
+              <select class="form-input" name="year" data-current-year><option value="2026">2026</option><option value="2027">2027</option></select>
+            </label>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Rate
+              <select class="form-input" name="period"><option value="month">monthly</option><option value="hour">hourly</option></select>
+            </label>
+          </div>
+          <div class="form-group" data-hours hidden>
+            <label class="form-label">Hours per month
+              <input class="form-input" name="hours" type="number" inputmode="decimal" min="0" step="1" value="168" />
+            </label>
+          </div>
+          <label class="seo-check" data-for="uop"><input name="pit2" type="checkbox" checked /> PIT-2 filed (tax reduced by PLN 300 a month)</label>
+          <label class="seo-check" data-for="uop"><input name="outside" type="checkbox" /> Work outside your place of residence (costs PLN 300)</label>
+          <label class="seo-check" data-for="uop zlecenie"><input name="under26" type="checkbox" /> I am under 26 (no PIT up to PLN 85,528)</label>
+          <label class="seo-check" data-for="uop"><input name="ppk" type="checkbox" /> I save in PPK (2% + 1.5% from the employer)</label>
+          <label class="seo-check" data-for="zlecenie"><input name="student" type="checkbox" /> Pupil or student under 26 (no contributions, no tax)</label>
+          <label class="seo-check" data-for="zlecenie"><input name="zusElsewhere" type="checkbox" /> ZUS paid at another employer (health only here)</label>
+          <label class="seo-check" data-for="zlecenie"><input name="sickness" type="checkbox" checked /> Voluntary sickness insurance</label>
+          <label class="seo-check" data-for="dzielo"><input name="kup50" type="checkbox" /> 50% author’s costs (instead of 20%)</label>
+        </form>
+        <div class="dashboard-grid">
+          <div class="stat-card"><div class="stat-card-label">Gross</div><div class="stat-card-value" data-out="gross">–</div></div>
+          <div class="stat-card"><div class="stat-card-label">Employee ZUS contributions</div><div class="stat-card-value" data-out="social">–</div></div>
+          <div class="stat-card"><div class="stat-card-label">Health contribution</div><div class="stat-card-value" data-out="health">–</div></div>
+          <div class="stat-card"><div class="stat-card-label">PIT advance</div><div class="stat-card-value" data-out="pit">–</div></div>
+          <div class="stat-card is-main"><div class="stat-card-label">Take-home (January)</div><div class="stat-card-value" data-out="net">–</div></div>
+          <div class="stat-card"><div class="stat-card-label">Average take-home in the year</div><div class="stat-card-value" data-out="average">–</div></div>
+          <div class="stat-card"><div class="stat-card-label">Employer cost</div><div class="stat-card-value" data-out="employerCost">–</div></div>
+        </div>
+        <h2>Pay month by month</h2>
+        <div class="table-container"><table><thead><tr><th>Month</th><th class="num">Gross</th><th class="num">ZUS</th><th class="num">Health</th><th class="num">PIT</th><th class="num">Take-home</th></tr></thead><tbody data-out="months"></tbody></table></div>
+        <p>The table covers the whole year because higher pay changes during the year: once income passes PLN 120,000 the advance rises to 32%, and once pay passes the yearly contribution cap (30 times the average wage) the pension and disability contributions stop.</p>
+      </section>
+      </div>
+      <section class="glass-panel seo-panel">
+        <h2>How net pay is worked out in Poland</h2>
+        <p><strong>Employment contract.</strong> The employee pays pension 9.76%, disability 1.5% and sickness 2.45% of gross pay (13.71% in total). Health contribution is 9% of what is left. The tax advance is 12% of the base (gross minus social contributions minus costs of PLN 250 or 300), less PLN 300 if you filed PIT-2.</p>
+        <p><strong>Contract of mandate (zlecenie).</strong> Contributions are the same as on employment, but sickness insurance is voluntary and costs are 20%. A pupil or student under 26 receives the full gross amount. If you already pay ZUS elsewhere on at least the minimum wage, only the health contribution is taken.</p>
+        <p><strong>Specific-work contract (dzieło).</strong> No ZUS and no health contribution. Tax is 12% of revenue less 20% costs, or 50% when copyright is transferred.</p>
+        <p>Working on invoices? Use the <a href="/en/calculators/b2b-net-pay-2026/">B2B net pay calculator</a>, which compares lump-sum tax, flat tax and the tax scale. For invoices there is also a <a href="/en/calculators/vat/">VAT calculator</a>.</p>
+      </section>
+      <section class="glass-panel seo-panel">
+        <h2>Key figures</h2>
+        <div class="table-container"><table><thead><tr><th>Figure</th><th class="num">2026</th><th class="num">2027</th></tr></thead><tbody>
+          <tr><td>Minimum wage</td><td class="num">PLN 4,806</td><td class="num">PLN 4,950</td></tr>
+          <tr><td>Yearly cap for pension and disability contributions</td><td class="num">PLN 282,600</td><td class="num">PLN 300,990</td></tr>
+          <tr><td>Tax threshold (12% / 32%)</td><td class="num">PLN 120,000</td><td class="num">PLN 120,000</td></tr>
+          <tr><td>Tax-free amount</td><td class="num">PLN 30,000</td><td class="num">PLN 30,000</td></tr>
+        </tbody></table></div>
+      </section>
+      <section class="glass-panel seo-panel">
+        <h2>Frequently asked questions</h2>
+        <details><summary>What is the net minimum wage in Poland in 2026?</summary><p>The minimum wage in 2026 is PLN 4,806 gross, which is PLN 3,605.85 take-home on an employment contract with PIT-2 filed and standard costs of PLN 250.</p></details><details><summary>How do I convert net to gross?</summary><p>Set “The amount is” to net. The calculator finds the gross pay that gives that take-home in the first month of the year.</p></details><details><summary>Why does take-home pay change during the year?</summary><p>Once income passes PLN 120,000 the tax advance rises from 12% to 32%, so pay drops. Once pay passes the yearly contribution cap, pension and disability contributions stop and pay goes up.</p></details><details><summary>What is the under-26 tax relief?</summary><p>Revenue from employment and zlecenie up to PLN 85,528 a year is free of income tax. ZUS and health contributions are still taken.</p></details><details><summary>How much does an employee cost the employer?</summary><p>On top of gross pay the employer pays pension 9.76%, disability 6.5%, accident (1.67% assumed), Labour Fund 2.45% and FGŚP 0.1% – about 20.48% of gross in total.</p></details>
+      </section>
+      <!--seo-cta-->
+    </div>
+  </main>
+  <!--seo-footer-->
+  </div>
+  </body>
+</html>

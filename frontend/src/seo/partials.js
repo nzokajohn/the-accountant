@@ -10,6 +10,8 @@ const PAGES = {
       ['/kalkulatory/ryczalt-2026/', 'Kalkulator ryczałtu 2026'],
       ['/kalkulatory/zus-2026/', 'Kalkulator ZUS 2026 dla JDG'],
       ['/kalkulatory/b2b-netto-2026/', 'Kalkulator B2B netto (na rękę) 2026'],
+      ['/kalkulatory/wynagrodzenia-brutto-netto/', 'Kalkulator wynagrodzeń brutto netto'],
+      ['/kalkulatory/vat/', 'Kalkulator VAT'],
       ['/kalkulatory/ike-ikze-2026/', 'Kalkulator IKE i IKZE 2026'],
       ['/kalkulatory/ike-ikze-2027/', 'Limity IKE i IKZE 2027'],
       ['/kalkulatory/gra-ile-zostaje/', 'Gra: Ile zostaje?']
@@ -31,6 +33,8 @@ const PAGES = {
       ['/en/calculators/ryczalt-2026/', 'Ryczałt (lump-sum tax) calculator 2026'],
       ['/en/calculators/zus-2026/', 'ZUS calculator 2026 for sole traders'],
       ['/en/calculators/b2b-net-pay-2026/', 'B2B net pay calculator 2026'],
+      ['/en/calculators/salary-gross-net/', 'Salary calculator: gross to net'],
+      ['/en/calculators/vat/', 'VAT calculator'],
       ['/en/calculators/ike-ikze-2026/', 'IKE and IKZE calculator 2026'],
       ['/en/calculators/ike-ikze-2027/', 'IKE and IKZE limits 2027'],
       ['/en/calculators/take-home-game/', 'Take-home game']
