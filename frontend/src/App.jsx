@@ -3143,11 +3143,14 @@ export default function App() {
           position: 'relative'
         }}>
           {/* Back to public landing page */}
-          {!inactivityLocked && !registeredRecoveryKey && (
+          {!registeredRecoveryKey && (
             <div style={{ position: 'absolute', top: '1rem', left: '1.1rem' }}>
               <button
                 type="button"
                 onClick={() => {
+                  // Also leaves the "session locked" screen, so the public pages stay reachable.
+                  setInactivityLocked(false);
+                  try { localStorage.removeItem('inactivity_locked'); } catch {}
                   setShowAuthView(false);
                   setRecoveryMode(false);
                   setAuthError('');
@@ -4173,6 +4176,12 @@ export default function App() {
               <ShieldCheck size={14} style={{ color: 'hsl(var(--accent-primary))' }} />
               <span>{isAuthPl ? 'Prywatność i zasady' : 'Privacy & Terms'}</span>
             </button>
+            <a
+              href={isAuthPl ? '/kalkulatory/' : '/en/calculators/'}
+              style={{ color: '#64748b', fontSize: '0.76rem', fontWeight: 500, padding: '0.25rem 0.5rem' }}
+            >
+              {isAuthPl ? 'Kalkulatory' : 'Calculators'}
+            </a>
           </div>
           <Suspense fallback={null}>
             {showDataSafetyModal && (
