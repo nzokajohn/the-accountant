@@ -4176,12 +4176,6 @@ export default function App() {
               <ShieldCheck size={14} style={{ color: 'hsl(var(--accent-primary))' }} />
               <span>{isAuthPl ? 'Prywatność i zasady' : 'Privacy & Terms'}</span>
             </button>
-            <a
-              href={isAuthPl ? '/kalkulatory/' : '/en/calculators/'}
-              style={{ color: '#64748b', fontSize: '0.76rem', fontWeight: 500, padding: '0.25rem 0.5rem' }}
-            >
-              {isAuthPl ? 'Kalkulatory' : 'Calculators'}
-            </a>
           </div>
           <Suspense fallback={null}>
             {showDataSafetyModal && (
