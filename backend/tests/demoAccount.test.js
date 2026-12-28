@@ -13,7 +13,7 @@ test('demo workspace is read-only and never reaches registries or KSeF', () => {
   }
   for (const [m, p] of [
     ['POST', '/api/settings'], ['POST', '/api/save-invoice'], ['DELETE', '/api/invoices/FV1'], ['POST', '/api/send-to-ksef'],
-    ['POST', '/api/send-email'], ['POST', '/api/ocr'], ['POST', '/api/optimize-wording'], ['POST', '/api/eureka/ask'],
+    ['POST', '/api/send-email'], ['POST', '/api/ocr'], ['POST', '/api/eureka/ask'],
     ['POST', '/api/change-password'], ['DELETE', '/api/users/me'], ['POST', '/api/2fa/generate'],
     ['GET', '/api/gus-lookup'], ['GET', '/api/whitelist/1234563218'], ['GET', '/api/vies/PL1234563218'],
     ['GET', '/api/registry/pkd-lookup'], ['GET', '/api/ksef/verify/x'], ['GET', '/api/admin/overview']

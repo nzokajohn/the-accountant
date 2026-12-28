@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { toast } from 'sonner';
 import { Search, Loader, Plus, Trash2, CheckCircle, Mail, X, AlertCircle, ArrowLeft, RefreshCw, Globe, ChevronDown, ChevronUp, SlidersHorizontal, FileText, CreditCard, ListOrdered, FileEdit, WifiOff, Lock, MoreVertical, Check } from 'lucide-react';
@@ -199,9 +199,6 @@ export default function InvoiceCreator({
   const [isSearchingNip, setIsSearchingNip] = useState(false);
   const [nipError, setNipError] = useState('');
 
-  // AI Wording Optimizer States
-  const [aiFeedback, setAiFeedback] = useState({});
-
   // Collapsible sections state per user specification:
   // First two (details, items) open by default; latter two (payment, notes) collapsed by default.
   const [openSections, setOpenSections] = useState({
@@ -267,149 +264,6 @@ export default function InvoiceCreator({
       }
     }
   }, [selectedPartner, lang]);
-
-  // AI Wording check and optimization - runs automatically on blur
-  const pendingCheckPromisesRef = useRef({});
-  const checkedTextRef = useRef({});
-  const latestFeedbackRef = useRef({});
-
-  const handleAutoCheckWording = useCallback(async (idx, nameToTest) => {
-    if (!isOnline) return null;
-    const text = (nameToTest !== undefined ? nameToTest : items[idx]?.name || '').trim();
-    if (!text || text.length < 3) return null;
-    if (checkedTextRef.current[idx] === text) {
-      return latestFeedbackRef.current[idx] || { isCompatible: true };
-    }
-    if (pendingCheckPromisesRef.current[idx]) {
-      return pendingCheckPromisesRef.current[idx];
-    }
-
-    const checkPromise = (async () => {
-      try {
-        const res = await fetch(`${API_BASE_URL}/api/optimize-wording`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            serviceName: text,
-            taxScheme: settings?.taxScheme || 'ryczalt',
-            ryczaltRate: settings?.ryczaltRate || 0.085,
-            pkd: settings?.pkd || '',
-            pkdCodes: settings?.pkdCodes || [],
-            companyName: settings?.companyName || ''
-          })
-        });
-
-        if (res.ok) {
-          const data = await res.json();
-          // Auto-assign GTU if required and not manually locked
-          if (data.gtuRequirement && data.gtuRequirement.startsWith('GTU_')) {
-            setItems(prev => {
-              const updated = [...prev];
-              if (updated[idx] && !updated[idx].gtu) {
-                updated[idx].gtu = data.gtuRequirement;
-              }
-              return updated;
-            });
-          }
-
-          const isIncompatible = data.isCompatible === false;
-          const cleanOptimized = (data.optimizedName || '').trim();
-          const isTypoOnly = !isIncompatible && data.changeType === 'typo';
-          const isSubstantialRewrite = !isIncompatible && data.changeType === 'rewrite' && Boolean(cleanOptimized && cleanOptimized !== text);
-
-          // Silently auto-correct simple typos/grammar without alarming user
-          if (isTypoOnly && cleanOptimized && cleanOptimized !== text) {
-            setItems(prev => {
-              const updated = [...prev];
-              if (updated[idx] && (updated[idx].name || '').trim() === text) {
-                updated[idx] = { ...updated[idx], name: cleanOptimized };
-              }
-              return updated;
-            });
-            checkedTextRef.current[idx] = cleanOptimized;
-          } else {
-            checkedTextRef.current[idx] = text;
-          }
-
-          // Only show card if incompatible with PKD/tax OR substantially better wording is suggested
-          if (isIncompatible || isSubstantialRewrite) {
-            const entry = {
-              checkedText: text,
-              optimizedName: cleanOptimized,
-              feedback: data.feedback,
-              matchedPkd: data.matchedPkd,
-              applicableRyczaltRate: data.applicableRyczaltRate,
-              gtuRequirement: data.gtuRequirement,
-              isCompatible: data.isCompatible,
-              changeType: data.changeType,
-              dismissed: false
-            };
-            latestFeedbackRef.current[idx] = entry;
-            setAiFeedback(prev => ({ ...prev, [idx]: entry }));
-            return entry;
-          } else {
-            delete latestFeedbackRef.current[idx];
-            setAiFeedback(prev => {
-              if (!prev[idx]) return prev;
-              const next = { ...prev };
-              delete next[idx];
-              return next;
-            });
-            return { isCompatible: true };
-          }
-        } else {
-          const errData = await res.json().catch(() => ({}));
-          console.warn('[Auto-check wording unavailable]:', errData.error || res.status);
-          delete latestFeedbackRef.current[idx];
-          setAiFeedback(prev => {
-            if (!prev[idx]) return prev;
-            const next = { ...prev };
-            delete next[idx];
-            return next;
-          });
-          return null;
-        }
-      } catch (err) {
-        console.warn('[Auto-check wording failed]:', err);
-        return null;
-      } finally {
-        delete pendingCheckPromisesRef.current[idx];
-      }
-    })();
-
-    pendingCheckPromisesRef.current[idx] = checkPromise;
-    return checkPromise;
-  }, [items, settings, isOnline]);
-
-  const verifyItemsBeforeSend = useCallback(async () => {
-    if (!isOnline) return true;
-    const issues = [];
-    for (let idx = 0; idx < items.length; idx++) {
-      const text = (items[idx]?.name || '').trim();
-      if (text.length < 3) continue;
-      let result = latestFeedbackRef.current[idx];
-      if (pendingCheckPromisesRef.current[idx]) {
-        result = await pendingCheckPromisesRef.current[idx];
-      } else if (checkedTextRef.current[idx] !== text) {
-        result = await handleAutoCheckWording(idx, text);
-      }
-      const currentFeedback = aiFeedback[idx] || result;
-      if (currentFeedback && currentFeedback.isCompatible === false && !currentFeedback.dismissed) {
-        issues.push(idx + 1);
-      }
-    }
-    if (issues.length > 0) {
-      toast.warning(
-        lang === 'pl'
-          ? `Pozycja #${issues.join(', #')} może być niezgodna z Twoimi kodami PKD. Sprawdź ostrzeżenie lub zamknij (×), aby wysłać mimo to.`
-          : `Item #${issues.join(', #')} may be outside your registered PKD codes. Review the warning below or dismiss (×) to proceed.`
-      );
-      return false;
-    }
-    return true;
-  }, [items, isOnline, handleAutoCheckWording, aiFeedback, lang]);
 
   // Fetch exchange rates on load and poll every minute
   useEffect(() => {
@@ -868,9 +722,6 @@ export default function InvoiceCreator({
       return updated;
     });
     setActiveItemDropdownIdx(null);
-    if (selected?.name) {
-      handleAutoCheckWording(idx, selected.name);
-    }
   };
 
   const addItemRow = () => {
@@ -1147,8 +998,6 @@ ${settings?.companyName || 'Your Company'}`;
 
     const shouldSendKsef = Boolean(sendKsefParam);
     if (shouldSendKsef) {
-      const ok = await verifyItemsBeforeSend();
-      if (!ok) return;
       if (!skipKsefConfirm) {
         setShowKsefConfirmModal(true);
         return;
@@ -1276,9 +1125,6 @@ ${settings?.companyName || 'Your Company'}`;
       toast.error('Please configure your SMTP Outgoing Mail settings in the Settings tab first!');
       return;
     }
-
-    const ok = await verifyItemsBeforeSend();
-    if (!ok) return;
 
     setIsSendingEmail(true);
 
@@ -2246,18 +2092,6 @@ ${settings?.companyName || 'Your Company'}`;
                               const val = e.target.value;
                               handleItemChange(idx, 'name', val);
                               handleOpenItemDropdown(idx, e);
-                              if (val.trim().length < 3 && aiFeedback[idx]) {
-                                setAiFeedback(prev => {
-                                  const next = { ...prev };
-                                  delete next[idx];
-                                  return next;
-                                });
-                              }
-                            }}
-                            onBlur={() => {
-                              if (item.name && item.name.trim().length >= 3) {
-                                handleAutoCheckWording(idx, item.name);
-                              }
                             }}
                             onFocus={(e) => handleOpenItemDropdown(idx, e)}
                             onClick={(e) => handleOpenItemDropdown(idx, e)}
@@ -2277,124 +2111,6 @@ ${settings?.companyName || 'Your Company'}`;
                             }}
                           />
                           <span className="print-only" style={{ display: 'none', fontWeight: 600, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{item.name}</span>
-
-                          {/* AI Wording Assistant - silent in background, only renders alert/suggestion if needed */}
-                          {aiFeedback[idx] && !aiFeedback[idx].dismissed && (
-                            <div className="no-print" style={{ marginTop: '0.2rem', display: 'flex', flexDirection: 'column', gap: '0.2rem' }}>
-                              <div
-                                style={{
-                                  padding: '0.35rem 0.5rem',
-                                  borderRadius: '4px',
-                                  fontSize: '0.72rem',
-                                  lineHeight: '1.3',
-                                  border: aiFeedback[idx].isCompatible
-                                    ? '1px solid hsl(var(--accent-primary) / 0.35)'
-                                    : '1px solid hsl(var(--accent-warning) / 0.35)',
-                                  backgroundColor: aiFeedback[idx].isCompatible
-                                    ? 'hsla(var(--accent-primary) / 0.08)'
-                                    : 'hsla(var(--accent-warning) / 0.08)',
-                                  color: aiFeedback[idx].isCompatible
-                                    ? 'hsl(var(--accent-primary))'
-                                    : 'hsl(var(--accent-warning))'
-                                }}
-                              >
-                                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.3rem', marginBottom: '0.2rem' }}>
-                                  <strong>{aiFeedback[idx].isCompatible ? (lang === 'pl' ? 'Sugestia opisu PKD' : 'PKD Wording Suggestion') : (lang === 'pl' ? 'Uwaga do opisu' : 'Wording Alert')}</strong>
-                                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                                    {aiFeedback[idx].matchedPkd && (
-                                      <span style={{ fontSize: '0.68rem', opacity: 0.9, backgroundColor: 'hsla(var(--text-primary) / 0.06)', padding: '0.1rem 0.35rem', borderRadius: '3px' }}>
-                                        PKD: {aiFeedback[idx].matchedPkd}
-                                      </span>
-                                    )}
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        if (latestFeedbackRef.current[idx]) {
-                                          latestFeedbackRef.current[idx] = { ...latestFeedbackRef.current[idx], dismissed: true };
-                                        }
-                                        setAiFeedback(prev => ({
-                                          ...prev,
-                                          [idx]: { ...prev[idx], dismissed: true }
-                                        }));
-                                      }}
-                                      title={lang === 'pl' ? 'Ignoruj sugestię i kontynuuj' : 'Ignore suggestion and proceed'}
-                                      style={{
-                                        background: 'transparent',
-                                        border: 'none',
-                                        padding: '0.1rem',
-                                        cursor: 'pointer',
-                                        color: 'inherit',
-                                        opacity: 0.75,
-                                        display: 'inline-flex',
-                                        alignItems: 'center'
-                                      }}
-                                    >
-                                      <X size={13} />
-                                    </button>
-                                  </div>
-                                </div>
-                                <div>{aiFeedback[idx].feedback}</div>
-                                {aiFeedback[idx].isCompatible !== false && aiFeedback[idx].optimizedName && aiFeedback[idx].optimizedName.trim() !== (item.name || '').trim() && (
-                                  <div
-                                    style={{
-                                      marginTop: '0.35rem',
-                                      padding: '0.3rem 0.45rem',
-                                      borderRadius: '4px',
-                                      backgroundColor: 'hsla(var(--bg-primary) / 0.55)',
-                                      border: '1px solid hsla(var(--border-color) / 0.5)',
-                                      color: 'hsl(var(--text-primary))',
-                                      display: 'flex',
-                                      alignItems: 'center',
-                                      justifyContent: 'space-between',
-                                      gap: '0.5rem'
-                                    }}
-                                  >
-                                    <div style={{ flex: 1, minWidth: 0 }}>
-                                      <span style={{ fontSize: '0.66rem', color: 'hsl(var(--text-muted))', display: 'block' }}>
-                                        {lang === 'pl' ? 'Sugerowana nazwa:' : 'Suggested wording:'}
-                                      </span>
-                                      <span style={{ fontWeight: 600, wordBreak: 'break-word' }}>
-                                        {aiFeedback[idx].optimizedName}
-                                      </span>
-                                    </div>
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        const nextName = aiFeedback[idx].optimizedName;
-                                        handleItemChange(idx, 'name', nextName);
-                                        checkedTextRef.current[idx] = nextName.trim();
-                                        delete latestFeedbackRef.current[idx];
-                                        setAiFeedback(prev => {
-                                          const next = { ...prev };
-                                          delete next[idx];
-                                          return next;
-                                        });
-                                      }}
-                                      style={{
-                                        flexShrink: 0,
-                                        padding: '0.2rem 0.5rem',
-                                        fontSize: '0.68rem',
-                                        fontWeight: 600,
-                                        borderRadius: '4px',
-                                        border: '1px solid hsl(var(--accent-primary) / 0.5)',
-                                        backgroundColor: 'hsla(var(--accent-primary) / 0.15)',
-                                        color: 'hsl(var(--accent-primary))',
-                                        cursor: 'pointer'
-                                      }}
-                                    >
-                                      {lang === 'pl' ? 'Zastosuj' : 'Apply'}
-                                    </button>
-                                  </div>
-                                )}
-                                {(aiFeedback[idx].applicableRyczaltRate || aiFeedback[idx].gtuRequirement) && (
-                                  <div style={{ marginTop: '0.25rem', fontSize: '0.68rem', display: 'flex', gap: '0.75rem', opacity: 0.9 }}>
-                                    {aiFeedback[idx].applicableRyczaltRate && <span>Stawka: <strong>{aiFeedback[idx].applicableRyczaltRate}</strong></span>}
-                                    {aiFeedback[idx].gtuRequirement && <span>JPK GTU: <strong>{aiFeedback[idx].gtuRequirement}</strong></span>}
-                                  </div>
-                                )}
-                              </div>
-                            </div>
-                          )}
                         </div>
                       </td>
                       {showAdvancedLineFields && (

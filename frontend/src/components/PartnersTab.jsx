@@ -3020,7 +3020,7 @@ export default function PartnersTab({
                     {lang === 'pl' ? 'Weryfikacja na Białej Liście Podatników VAT' : 'Ministry of Finance White List Verification'}
                   </h3>
                   <div style={{ fontSize: '0.8rem', color: 'hsl(var(--text-secondary))' }}>
-                    {lang === 'pl' ? 'Oficjalny rejestr Ministerstwa Finansów (wl-api.mf.gov.pl)' : 'Official Republic of Poland Ministry of Finance registry'}
+                    {lang === 'pl' ? 'Oficjalny rejestr Ministerstwa Finansów (wykazpodatnikowvat.mf.gov.pl)' : 'Official Republic of Poland Ministry of Finance registry'}
                   </div>
                 </div>
               </div>

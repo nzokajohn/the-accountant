@@ -9,6 +9,7 @@ import { resolvePinnedSmtpConfig } from '../utils/smtpSafe.js';
 import { sendPlatformEmail } from '../utils/emailProvider.js';
 import { buildClientRemovedByAccountantTemplate } from '../utils/emailTemplates.js';
 import { logger } from '../utils/logger.js';
+import { WL_API_BASE } from '../utils/whiteList.js';
 import {
   sanitizeClientSettingsForAccountant,
   cleanNip10,
@@ -146,7 +147,7 @@ async function fetchRegistrySnapshotByNip(nip, lookupPkdByNip, accNip = '') {
   // Fallback / enrichment from Ministry of Finance Biała Lista (GUS/MF VAT registry)
   try {
     const today = new Date().toISOString().slice(0, 10);
-    const wlRes = await fetch(`https://wl-api.mf.gov.pl/api/search/nip/${cleanNip}?date=${today}`, { signal: AbortSignal.timeout(8000) });
+    const wlRes = await fetch(`${WL_API_BASE}/search/nip/${cleanNip}?date=${today}`, { signal: AbortSignal.timeout(8000) });
     if (wlRes.ok) {
       const wlData = await wlRes.json();
       const subject = wlData?.result?.subject;

@@ -1,8 +1,12 @@
 /**
- * MF Biała Lista (wl-api.mf.gov.pl) search client: 10 s timeout + per NIP/date cache.
+ * MF Biała Lista (Wykaz podatników VAT) search client: 10 s timeout + per NIP/date cache.
+ * MF moved the API from wl-api.mf.gov.pl to wykazpodatnikowvat.mf.gov.pl on 15.10.2026 and switched the old host off
+ * (gov.pl/web/kas/api-wykazu-podatnikow-vat); paths and response format are unchanged.
  * The search endpoint has a small daily quota per IP, so the same NIP/date is fetched once per day.
  * Returns a minimal Response-like object ({ ok, status, json() }) so callers keep their existing handling.
  */
+export const WL_API_BASE = 'https://wykazpodatnikowvat.mf.gov.pl/api';
+
 const cache = new Map(); // `${nip}|${date}` -> { at, status, body }
 const TTL_MS = 24 * 60 * 60 * 1000;
 
@@ -13,7 +17,7 @@ export async function wlSearchNip(nip, date) {
   const hit = cache.get(key);
   let entry = hit && Date.now() - hit.at < TTL_MS ? hit : null;
   if (!entry) {
-    const res = await fetch(`https://wl-api.mf.gov.pl/api/search/nip/${cleanNip}?date=${cleanDate}`, {
+    const res = await fetch(`${WL_API_BASE}/search/nip/${cleanNip}?date=${cleanDate}`, {
       headers: { Accept: 'application/json', 'User-Agent': 'TheAccountantApp/1.0' },
       signal: AbortSignal.timeout(10000)
     });
@@ -43,7 +47,7 @@ export async function wlCheckAccount(nip, nrb, date) {
   const cleanNrb = String(nrb || '').replace(/^PL/i, '').replace(/\D/g, '');
   if (!/^\d{10}$/.test(cleanNip) || !/^\d{26}$/.test(cleanNrb)) throw new Error('NIP must have 10 digits and account 26 digits (NRB).');
   const cleanDate = /^\d{4}-\d{2}-\d{2}$/.test(String(date || '')) ? date : new Date().toISOString().slice(0, 10);
-  const res = await fetch(`https://wl-api.mf.gov.pl/api/check/nip/${cleanNip}/bank-account/${cleanNrb}?date=${cleanDate}`, {
+  const res = await fetch(`${WL_API_BASE}/check/nip/${cleanNip}/bank-account/${cleanNrb}?date=${cleanDate}`, {
     headers: { Accept: 'application/json', 'User-Agent': 'TheAccountantApp/1.0' },
     signal: AbortSignal.timeout(10000)
   });

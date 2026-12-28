@@ -123,7 +123,6 @@ import {
   buildAuthTokenRequestXml,
   authorizeXadesAndMintToken
 } from './ksef.js';
-import { callAiJson } from './aiClient.js';
 import { lookupPkdByNip, enrichPkdCodes, hasCeidgApiToken } from './pkdHelper.js';
 import { exportCredentials } from './export_credentials.js';
 import { recordPageView, readPageViews } from './utils/pageViews.js';
@@ -1860,82 +1859,6 @@ app.get('/api/rates', async (req, res) => {
       rates: {},
       fxMissing: true
     });
-  }
-});
-
-// 5c. AI Service Wording Optimizer
-app.post('/api/optimize-wording', async (req, res) => {
-  const apiKey = resolveUserSecret(req, req.headers['x-gemini-api-key'], 'geminiApiKey', process.env.GEMINI_API_KEY);
-
-  const { serviceName, taxScheme, ryczaltRate, pkd, pkdCodes, companyName } = req.body;
-
-  if (!serviceName) {
-    return res.status(400).json({ error: 'Service name/description is required.' });
-  }
-
-  let taxSchemeDescription = `Tax regime: ${taxScheme === 'flat' ? 'Podatek Liniowy (Flat Tax 19%)' : (taxScheme === 'scale' ? 'Skala Podatkowa (General Scale 12% / 32%)' : `Ryczałt at ${(Number(ryczaltRate) * 100).toFixed(1)}%`)}.`;
-
-  let formattedPkdList = '';
-  if (Array.isArray(pkdCodes) && pkdCodes.length > 0) {
-    formattedPkdList = pkdCodes.map(p => `- ${p.code}: ${p.description || ''}${p.isMain ? ' [MAIN ACTIVITY]' : ''}`).join('\n');
-  } else if (pkd) {
-    formattedPkdList = `- ${pkd} [MAIN ACTIVITY]`;
-  } else {
-    formattedPkdList = 'None registered';
-  }
-
-  const prompt = `You are a certified Polish Tax Advisor (Doradca Podatkowy) assisting a sole proprietor (JDG) named "${companyName || 'N/A'}".
-${taxSchemeDescription}
-
-Registered CEIDG Business Activity PKD codes for this user:
-${formattedPkdList}
-
-Your task is to analyze the following draft invoice service description:
-"${serviceName}"
-
-1. Counter-check against the user's registered PKD codes above:
-   - Identify which registered PKD code(s) this service belongs to.
-   - If the service does NOT match ANY of the user's registered PKD codes, report a clear warning that the service is outside the user's registered scope of business activity.
-   ${taxScheme === 'ryczalt'
-     ? `- For Ryczałt:
-        * If Video Production / Post-production (PKD 59.11.Z, 59.12.Z): statutory rate is 8.5%, GTU exempt (no GTU required).
-        * If Software development / programming (PKD 62.10.B): statutory rate is 12%, GTU_12 required.
-        * If IT consulting / systems administration (PKD 62.20.B): statutory rate is 8.5%, GTU_12 required.
-        * If Graphic design (PKD 74.12.Z) or advertising (PKD 73.11.Z): statutory rate is 8.5%, GTU_12 required for advisory/marketing.
-        * If user is on ${(Number(ryczaltRate) * 100).toFixed(1)}% Ryczałt, verify whether this service is compatible with their selected rate.`
-     : `- For ${taxScheme === 'scale' ? 'Skala Podatkowa' : 'Podatek Liniowy'}: check compatibility with registered PKD activities.`
-   }
-
-2. Review and refine the service description while strictly preserving the original language(s) and fidelity of the user's text:
-   - LANGUAGE PRESERVATION (CRITICAL):
-     * If the user wrote in Polish only, respond with optimizedName in Polish ONLY (do NOT add an English translation).
-     * If the user wrote in English only, respond with optimizedName in English ONLY (do NOT add a Polish translation).
-     * If the user wrote in BOTH English and Polish (e.g. "ENG / PL" or "PL / ENG"), preserve BOTH languages in the same bilingual format and order.
-   - FIDELITY & MINIMAL EDITS:
-     * If the user's wording is already clear, professional, and compliant with the matched PKD code and tax regime, return changeType "none" and the exact original text in optimizedName.
-     * If the user's wording is compliant with the matched PKD code and tax regime and ONLY has minor spelling typos or simple grammar mistakes (e.g. 'Tworzenia' -> 'Tworzenie'), fix only those typos/grammar in optimizedName and set changeType to "typo".
-     * Only set changeType to "rewrite" if the service does NOT match registered PKD/tax rules (isCompatible: false) OR if the user's phrasing is vague/risky and needs a substantially different, PKD-compliant wording.
-   - Keep optimizedName concise (under 150 characters total when single-language, or under 220 characters when bilingual ENG/PL) so it fits cleanly on invoice PDF tables.
-
-3. Return a valid JSON object with the following fields:
-{
-  "optimizedName": "The refined service description preserving the user's exact language(s) and fidelity",
-  "changeType": "none | typo | rewrite",
-  "matchedPkd": "Code and brief name (e.g. '59.11.Z - Video production' or 'None')",
-  "applicableRyczaltRate": "e.g. 8.5% or 12% or N/A",
-  "gtuRequirement": "e.g. 'Exempt (No GTU)' or 'GTU_12'",
-  "feedback": "Short explanation (1-2 sentences in English) noting any typo/grammar fix, confirming compatibility with the matched PKD code and tax regime, or warning if risky",
-  "isCompatible": true/false (whether the user's input matches their registered PKD activity codes and tax rules without audit risk)
-}
-
-Do not wrap the JSON output in markdown blocks. Return ONLY the raw JSON string.`;
-
-  try {
-    const parsedResult = await callAiJson({ prompt, geminiApiKey: apiKey });
-    res.json(parsedResult);
-  } catch (error) {
-    console.error('AI Wording Optimization Error:', error);
-    res.status(500).json({ error: 'Failed to optimize wording: ' + error.message });
   }
 });
 
