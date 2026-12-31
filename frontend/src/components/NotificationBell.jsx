@@ -7,7 +7,7 @@ import {
   clearNotificationIds
 } from '../utils/notificationsStorage';
 import { normalizeDateToYmd } from '../utils/accountantExport';
-import { isObligationSettled, getWarsawDateParts } from '../utils/taxBaseline';
+import { isObligationSettled, getWarsawDateParts, getEbookFilingReminder } from '../utils/taxBaseline';
 import { buildAccountantNotifications, previousMonth } from '../utils/accountantNotifications';
 import { API_BASE_URL } from '../utils/config';
 
@@ -261,6 +261,32 @@ export default function NotificationBell({
         : (isVatOverdue 
             ? `Termin minął 25-go. Do zrobienia: ${vatMissing.join(', ')}.` 
             : (isVatClosingIn ? `Pilne: Deklaracja i płatność VAT do 25-go. Do zrobienia: ${vatMissing.join(', ')}.` : `Plik JPK_V7M i podatek VAT płatne do 25-go. Do zrobienia: ${vatMissing.join(', ')}.`))
+    });
+  }
+
+  // Annual e-book file (JPK_PKPIR / JPK_EWP), sent with the annual return by 30 April
+  const ebook = getEbookFilingReminder(today, settings);
+  if (ebook) {
+    const ebookDueMs = new Date(ebook.deadlineYmd).getTime();
+    const ebookSoon = ebook.overdue || ebookDueMs - new Date(today).getTime() <= 14 * 86400000;
+    rawNotifications.push({
+      id: `deadline_ebook_${ebook.fiscalYear}`,
+      severity: ebookSoon ? 'high' : 'medium',
+      category: 'tax',
+      isImminent: ebookSoon,
+      isUrgent: true, // stays listed until the user clears it (yearly, easy to miss)
+      dueDateMs: ebookDueMs,
+      createdAtMs: new Date(`${ebook.fiscalYear + 1}-03-01`).getTime(),
+      tab: 'tax_filings',
+      payload: { section: 'jpk' },
+      title: isEn ? `${ebook.form} for ${ebook.fiscalYear}` : `${ebook.form} za ${ebook.fiscalYear} r.`,
+      detail: isEn
+        ? (ebook.overdue
+            ? `Deadline passed on ${ebook.deadlineYmd}. Send the yearly ${ebook.form} file for ${ebook.fiscalYear} to the tax office.`
+            : `Send the yearly ${ebook.form} file for ${ebook.fiscalYear} to the tax office by ${ebook.deadlineYmd}, together with the annual return.`)
+        : (ebook.overdue
+            ? `Termin minął ${ebook.deadlineYmd}. Wyślij roczny plik ${ebook.form} za ${ebook.fiscalYear} r. do urzędu skarbowego.`
+            : `Wyślij roczny plik ${ebook.form} za ${ebook.fiscalYear} r. do urzędu skarbowego do ${ebook.deadlineYmd}, razem z zeznaniem rocznym.`)
     });
   }
 

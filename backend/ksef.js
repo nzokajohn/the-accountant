@@ -1570,6 +1570,19 @@ export async function downloadKsefInvoiceForVerification({ nip, token, refreshTo
   return downloadInvoiceXml(sessionToken, ksefNumber, env);
 }
 
+/**
+ * Generates a collective identifier (identyfikator zbiorczy) for one transfer paying several KSeF invoices
+ * of the same seller. MF API: POST /collective-identifiers -> { collectiveIdentifierNumber }.
+ */
+export async function generateKsefCollectiveIdentifier({ nip, token, refreshToken, ksefNumbers, env = 'prod' }) {
+  const { sessionToken } = await authenticateKsefSession({ nip, token, refreshToken, env });
+  // Non-idempotent POST (each call creates a new identifier): no retry.
+  const data = await ksefRequestRaw('POST', '/collective-identifiers', {
+    invoices: ksefNumbers.map(ksefNumber => ({ ksefNumber }))
+  }, { Authorization: `Bearer ${sessionToken}` }, env);
+  return data?.collectiveIdentifierNumber || '';
+}
+
 const AUTO_BILLED_CLOUD_VENDOR_RE = /\b(google\s*cloud|google\s*ireland|google\s*commerce|amazon\s*web\s*services|aws\s*emea|microsoft|adobe|openai|anthropic|cloudflare|meta\s*platforms|facebook\s*ireland|apple\s*distribution|stripe|github|hostinger|ovh|vercel|digitalocean|jetbrains|figma|canva|zoom\s*video|atlassian|notion|slack|hetzner)\b/i;
 
 export function isAutoBilledCloudVendor(vendorName = '') {

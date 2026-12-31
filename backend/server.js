@@ -44,7 +44,7 @@ import { isSellerPrepaid } from './utils/prepaidSellers.js';
 import { getCanonicalPaymentKey, lookupPaymentStatusEntry, getInvoiceDirection } from './utils/paymentKeys.js';
 import { resolvePinnedSmtpConfig } from './utils/smtpSafe.js';
 import { listEurekaCategories, searchEureka, getEurekaInterpretation } from './utils/eurekaClient.js';
-import { canonicalKsefRef, ksefRefKey, removeKsefCostDoc } from './utils/ksefRef.js';
+import { canonicalKsefRef, ksefRefKey, removeKsefCostDoc, validateCollectiveIdentifierInput } from './utils/ksefRef.js';
 import { setExpenseCategory } from './utils/expenseCategory.js';
 import { wlSearchNip, wlCheckAccount } from './utils/whiteList.js';
 import { registerAccountantRoutes } from './routes/accountantRoutes.js';
@@ -118,6 +118,7 @@ import {
   sendInvoiceToKsef,
   checkKsefSessionInvoice,
   downloadKsefInvoiceForVerification,
+  generateKsefCollectiveIdentifier,
   downloadKsefInvoiceUpo,
   getChallenge,
   buildAuthTokenRequestXml,
@@ -2467,6 +2468,32 @@ app.get('/api/ksef/verify/:ksefNumber', async (req, res) => {
     });
   } catch (err) {
     res.status(502).json({ error: `Nie udało się pobrać faktury z KSeF: ${err.message}` });
+  }
+});
+
+// 7a-3c. Collective identifier (identyfikator zbiorczy) for one transfer paying several KSeF invoices of one seller
+app.post('/api/ksef/collective-identifier', async (req, res) => {
+  const { numbers, error } = validateCollectiveIdentifierInput(req.body?.ksefNumbers);
+  if (error) return res.status(400).json({ error });
+  let settings;
+  try {
+    settings = readEncryptedJsonFile(resolveSafePath(__dirname, `settings_${getReqUsername(req)}.json`), {}) || {};
+  } catch (e) {
+    return res.status(500).json({ error: 'Failed to read settings.' });
+  }
+  const nip = String(settings.nip || '').replace(/\D/g, '');
+  const token = settings.ksefToken && !String(settings.ksefToken).startsWith('ksef_session_') ? settings.ksefToken : '';
+  if (!nip || (!token && !settings.ksefRefreshToken)) {
+    return res.status(400).json({ error: 'no_ksef_auth' });
+  }
+  try {
+    const collectiveIdentifier = await generateKsefCollectiveIdentifier({
+      nip, token, refreshToken: settings.ksefRefreshToken, ksefNumbers: numbers, env: resolveKsefEnv(settings.ksefEnv)
+    });
+    if (!collectiveIdentifier) return res.status(502).json({ error: 'ksef_failed', detail: 'KSeF returned no identifier.' });
+    res.json({ collectiveIdentifier, count: numbers.length });
+  } catch (err) {
+    res.status(502).json({ error: 'ksef_failed', detail: String(err.message || '').slice(0, 300) });
   }
 });
 

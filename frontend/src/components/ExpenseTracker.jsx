@@ -10,6 +10,7 @@ import { normalizeDateToYmd } from '../utils/accountantExport';
 import { explainBookkeepingStatus } from '../utils/handoffPreflight';
 import { formatIBAN } from '../utils/validation';
 import { formatKsefReferenceNumber } from '../utils/ksefUtils';
+import { API_BASE_URL } from '../utils/config';
 import { isSellerPrepaid, upsertPrepaidSeller, removePrepaidSeller, getSellerIdentity } from '../utils/prepaidSellers';
 import { getWarsawDateParts } from '../utils/taxBaseline';
 import { defaultVehicleDeduction } from '../utils/taxCalculator';
@@ -268,6 +269,46 @@ export default function ExpenseTracker({
 
     setBulkChangesDropdownOpen(false);
     setSelectedExpenses({});
+  };
+
+  // One transfer for several KSeF invoices of the same seller: MF collective identifier as the transfer title.
+  const handleBulkCollectiveIdentifier = async () => {
+    const pl = lang === 'pl';
+    const picked = Object.keys(selectedExpenses)
+      .map(key => sortedExpenses.find((e, idx) => getExpUniqueKey(e, idx) === key))
+      .filter(Boolean);
+    const ksefNumbers = [...new Set(picked.map(formatKsefReferenceNumber).filter(Boolean))];
+    setBulkChangesDropdownOpen(false);
+    if (ksefNumbers.length !== picked.length || ksefNumbers.length < 2) {
+      toast.error(pl ? 'Zaznacz co najmniej dwie faktury z numerem KSeF.' : 'Select at least two invoices that have a KSeF number.');
+      return;
+    }
+    if (new Set(ksefNumbers.map(n => n.slice(0, 10))).size > 1) {
+      toast.error(pl ? 'Identyfikator zbiorczy obejmuje faktury jednego sprzedawcy.' : 'A collective identifier covers invoices from one seller only.');
+      return;
+    }
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/ksef/collective-identifier`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json', 'X-User-Username': localStorage.getItem('username') || '' },
+        body: JSON.stringify({ ksefNumbers })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.collectiveIdentifier) {
+        toast.error(data.error === 'no_ksef_auth'
+          ? (pl ? 'Połącz KSeF w Ustawieniach, aby wygenerować identyfikator zbiorczy.' : 'Connect KSeF in Settings to generate a collective identifier.')
+          : (pl ? `KSeF nie wygenerował identyfikatora zbiorczego. ${data.detail || ''}` : `KSeF did not generate a collective identifier. ${data.detail || ''}`));
+        return;
+      }
+      try { await navigator.clipboard.writeText(data.collectiveIdentifier); } catch {}
+      toast.success(pl
+        ? `Identyfikator zbiorczy (${ksefNumbers.length} faktur): ${data.collectiveIdentifier} — skopiowano, wklej w tytule przelewu.`
+        : `Collective identifier (${ksefNumbers.length} invoices): ${data.collectiveIdentifier} — copied, paste it as the transfer title.`,
+        { duration: 20000 });
+    } catch {
+      toast.error(pl ? 'Brak połączenia z serwerem.' : 'Could not reach the server.');
+    }
   };
 
   const handleBulkDelete = () => {
@@ -1201,6 +1242,9 @@ export default function ExpenseTracker({
                           <button type="button" className="dropdown-item-compact" onClick={() => handleBulkMarkPaid(false)}>
                             <X size={13} style={{ color: 'hsl(var(--text-muted))' }} /> {lang === 'pl' ? 'Oznacz jako nieopłacone' : 'Mark as unpaid'}
                           </button>
+                          <button type="button" className="dropdown-item-compact" onClick={handleBulkCollectiveIdentifier}>
+                            <FileText size={13} /> {lang === 'pl' ? 'Identyfikator zbiorczy KSeF (tytuł przelewu)' : 'KSeF collective identifier (transfer title)'}
+                          </button>
                           {onDeleteExpense && (
                             <button type="button" className="dropdown-item-compact" onClick={handleBulkDelete} style={{ color: 'hsl(var(--accent-danger))' }}>
                               <Trash2 size={13} /> {lang === 'pl' ? 'Usuń wybrane' : 'Delete selected'}
@@ -1657,7 +1701,7 @@ export default function ExpenseTracker({
               </div>
               <div style={{ fontSize: '0.76rem', color: 'hsl(var(--text-secondary))' }}>
                 {lang === 'pl'
-                  ? 'Dla faktur spoza KSeF (np. zagraniczne usługi, paragony). Trafia bezpośrednio do JPK_V7M i KPiR.'
+                  ? 'Dla dokumentów spoza KSeF (np. zagraniczne usługi, paragony). Trafia bezpośrednio do JPK_V7M i KPiR.'
                   : 'For non-KSeF invoices (foreign services, receipts). Recorded directly into JPK_V7M and KPiR.'}
               </div>
             </div>
@@ -1685,6 +1729,13 @@ export default function ExpenseTracker({
                 
                 {parsedData ? (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+                    {String(parsedData.issueDate || '') >= '2027-01-01' && (parsedData.sellerCountry || 'PL') === 'PL' && Number(String(parsedData.vatAmount || 0).replace(',', '.')) > 0 && (
+                      <div role="note" style={{ fontSize: '0.8rem', lineHeight: 1.45, padding: '0.6rem 0.75rem', borderRadius: '8px', border: '1px solid hsl(var(--accent-warning) / 0.4)', background: 'hsl(var(--accent-warning) / 0.1)', color: 'hsl(var(--text-primary))' }}>
+                        {lang === 'pl'
+                          ? 'Od 1 stycznia 2027 r. paragon z NIP (do 450 zł) nie jest już fakturą, a polscy sprzedawcy wystawiają faktury w KSeF. VAT odliczysz tylko z faktury — pobierz ją synchronizacją KSeF zamiast wpisywać ręcznie. Wpis ręczny zostaw dla dokumentów spoza KSeF.'
+                          : 'From 1 January 2027 a receipt with NIP (up to 450 PLN) no longer counts as an invoice, and Polish sellers issue invoices in KSeF. VAT can be deducted only from an invoice — fetch it with KSeF sync instead of typing it in. Keep manual entry for documents outside KSeF.'}
+                      </div>
+                    )}
                     <div className="form-group">
                       <label className="form-label">{lang === 'pl' ? 'Nazwa sprzedawcy' : 'Seller Name'}</label>
                       <input

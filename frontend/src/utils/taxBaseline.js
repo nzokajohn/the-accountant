@@ -302,3 +302,29 @@ export function buildUnmarkedPaidStatus(paidStatus = {}, periodMonthStr, type) {
   if (type.startsWith('zus')) delete next[`zus_${periodMonthStr}`];
   return next;
 }
+
+/**
+ * Annual e-book filing (JPK_PKPIR for skala/liniowy, JPK_EWP for ryczałt; art. 24a ust. 1e ustawy o PIT,
+ * art. 15 ust. 12 ustawy o ryczałcie): sent once a year by the annual-return deadline, 30 April (shifted to
+ * the next business day). The first file is for 2026 and only for active VAT payers filing monthly JPK_V7M;
+ * every other sole trader starts with the 2027 books.
+ * Returns the reminder shown from 1 March until 14 days after the deadline, or null.
+ */
+// ponytail: quarterly (JPK_V7K) filers are not told apart from monthly ones — the app has no such setting.
+// Add the setting and skip them for fiscal year 2026 if quarterly users appear.
+export function getEbookFilingReminder(todayYmd, settings = {}) {
+  const year = Number(String(todayYmd).slice(0, 4));
+  const fiscalYear = year - 1;
+  if (fiscalYear < 2026) return null;
+  if (fiscalYear === 2026 && settings?.vatStatus === 'exempt') return null;
+  const deadlineYmd = getShiftedStatutoryDeadlineYmd(year, 4, 30);
+  const [, dm, dd] = deadlineYmd.split('-').map(Number);
+  const end = new Date(Date.UTC(year, dm - 1, dd + 14)).toISOString().slice(0, 10);
+  if (todayYmd < `${year}-03-01` || todayYmd > end) return null;
+  return {
+    fiscalYear,
+    deadlineYmd,
+    form: settings?.taxScheme === 'ryczalt' ? 'JPK_EWP' : 'JPK_PKPIR',
+    overdue: todayYmd > deadlineYmd
+  };
+}
