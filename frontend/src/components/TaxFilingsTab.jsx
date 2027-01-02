@@ -1206,7 +1206,7 @@ export default function TaxFilingsTab({ invoices = [], expenses = [], settings =
                 <Calendar size={12} style={{ color: 'hsl(var(--accent-primary))' }} />
                 ZUS/PIT: <strong style={{ color: 'hsl(var(--text-primary))' }}>{getDeadlineDate(deadlineMonthStr, 20)}</strong>
               </span>
-              <span style={{ opacity: 0.35 }}>&bull;</span>
+              <span className="meta-sep" style={{ opacity: 0.35 }}>&bull;</span>
               <span>
                 {isQuarterlyVat ? 'JPK_V7K:' : 'JPK_V7M:'} <strong style={{ color: '#34d399' }}>{getDeadlineDate(deadlineMonthStr, 25)}</strong>
                 {isQuarterlyVat && (
@@ -1215,7 +1215,7 @@ export default function TaxFilingsTab({ invoices = [], expenses = [], settings =
                   </span>
                 )}
               </span>
-              <span style={{ opacity: 0.35 }}>&bull;</span>
+              <span className="meta-sep" style={{ opacity: 0.35 }}>&bull;</span>
               <span>
                 {formCode}: <strong style={{ color: '#f59e0b' }}>30-04-{deadlineYear + 1}</strong>
               </span>
@@ -1777,7 +1777,7 @@ export default function TaxFilingsTab({ invoices = [], expenses = [], settings =
               </div>
             </div>
 
-            <div style={{ textAlign: 'right', display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
+            <div className="zus-total-block">
               <div style={{ fontSize: '0.8rem', color: 'hsl(var(--text-muted))', textTransform: 'uppercase', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                 {isZusPaid && (
                   <span style={{ 

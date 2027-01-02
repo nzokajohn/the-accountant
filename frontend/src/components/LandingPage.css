@@ -2191,7 +2191,7 @@
   .lp-editorial-two,
   .lp-editorial-three,
   .lp-deadline-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 24px;
   }
   .lp-split > div:first-child {
@@ -2270,6 +2270,17 @@
   }
   .lp-tax-dial-card {
     padding: 20px;
+  }
+  .lp-stage-topbar {
+    flex-wrap: wrap;
+    padding: 12px 16px;
+  }
+  .lp-live-dash-body {
+    padding: 16px;
+  }
+  .lp-live-kpi {
+    padding-left: 10px;
+    padding-right: 6px;
   }
   .lp-dial-regime-bar {
     grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -708,7 +708,7 @@ export default function Dashboard({
         const ticks = [0, 0.25, 0.5, 0.75, 1];
 
         return (
-          <svg viewBox={`0 0 ${w} ${h}`} style={{ width: '100%', height: 'auto', overflow: 'visible' }}>
+          <svg className="month-chart" viewBox={`0 0 ${w} ${h}`} style={{ width: '100%', height: 'auto', overflow: 'visible' }}>
             {ticks.map((t, i) => {
               const y = padT + plotH * (1 - t);
               const val = Math.round(yMax * t);
@@ -795,7 +795,7 @@ export default function Dashboard({
         const ticks = [0, 0.25, 0.5, 0.75, 1];
 
         return (
-          <svg viewBox={`0 0 ${w} ${h}`} style={{ width: '100%', height: 'auto', overflow: 'visible' }}>
+          <svg className="month-chart" viewBox={`0 0 ${w} ${h}`} style={{ width: '100%', height: 'auto', overflow: 'visible' }}>
             {ticks.map((t, i) => {
               const y = padT + plotH * (1 - t);
               const val = Math.round(yMax * t);
@@ -1703,7 +1703,7 @@ export default function Dashboard({
                         </div>
 
                         <div className="table-container" style={{ margin: 0, overflowX: 'auto' }}>
-                          <table className="period-obligations-table" style={{ tableLayout: 'fixed', width: '100%' }}>
+                          <table className="period-obligations-table is-cards-mobile" style={{ tableLayout: 'fixed', width: '100%' }}>
                             <thead>
                               <tr>
                                 <th style={{ width: '40%', textAlign: 'left', padding: '0.65rem 1rem' }}>

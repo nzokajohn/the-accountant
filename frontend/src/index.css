@@ -4791,6 +4791,42 @@ table.table-view-expanded .density-wrap-cell {
   .dv-period-label { min-width: 96px; font-size: 0.8rem; }
 }
 
+/* Month pill + primary action + ⋮ always stay on one row */
+.month-toolbar { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+.month-toolbar > :not(.period-selector-pill) { flex-shrink: 0; }
+@media (max-width: 768px) {
+  .month-toolbar { flex: 1 1 260px; }
+  .month-toolbar .period-selector-pill { width: auto !important; flex: 1 1 0; min-width: 0; gap: 0; padding: 0 0.2rem; }
+  .month-toolbar .dv-period-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  /* Global buttons are hidden here on phones; an otherwise empty action row must not leave a gap */
+  .tab-header-actions:not(:has(> :not(.global-top-actions))) { display: none; }
+  /* Chart labels are drawn in a 640-unit viewBox and shrink with it */
+  .month-chart text { font-size: 16px; }
+}
+/* Phone-only helpers: key facts that are otherwise off-screen or icon-only */
+.list-phone-meta, .settings-active-label { display: none; }
+.zus-total-block { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
+@media (max-width: 640px) {
+  .list-phone-meta { display: flex; flex-direction: column; margin-top: 0.15rem; font-size: 0.78rem; color: hsl(var(--text-secondary)); }
+  .list-phone-meta strong { color: hsl(var(--text-primary)); white-space: nowrap; }
+  .settings-active-label { display: block; margin-top: 0.55rem; text-align: center; font-size: 0.84rem; font-weight: 700; color: hsl(var(--accent-primary)); }
+  .zus-total-block { align-items: flex-start; text-align: left; }
+  .meta-sep { display: none; }
+  .icon-dock-tabs .settings-tab-icon-btn.active { width: auto; flex: 0 1 auto !important; min-width: 44px; padding: 0 0.65rem; gap: 0.4rem; }
+  .icon-dock-tabs .settings-tab-icon-btn.active svg { flex-shrink: 0; }
+  .icon-dock-tabs .settings-tab-icon-btn.active .icon-dock-tab-label { display: inline; font-size: 0.74rem; font-weight: 700; line-height: 1.15; text-align: left; }
+}
+/* Taxes to pay on phones: one card per obligation, so the amount and Pay button are never off-screen */
+@media (max-width: 640px) {
+  .period-obligations-table.is-cards-mobile { min-width: 0; display: block; }
+  .period-obligations-table.is-cards-mobile thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .period-obligations-table.is-cards-mobile tbody { display: block; }
+  .period-obligations-table.is-cards-mobile tr { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.5rem 0.6rem; padding: 0.8rem 0; border-bottom: 1px solid hsla(var(--border-color) / 0.25); }
+  .period-obligations-table.is-cards-mobile tr:last-child { border-bottom: none; }
+  .period-obligations-table.is-cards-mobile td { width: auto !important; padding: 0 !important; border: none; white-space: nowrap; }
+  .period-obligations-table.is-cards-mobile td:first-child { grid-column: 1 / -1; min-width: 0; overflow: hidden; }
+}
+
 /* Browser / Touch ID password autofill detection hook (Safari, Chrome, Edge, 1Password) */
 @keyframes onAutoFillStart {
   from { opacity: 1; }

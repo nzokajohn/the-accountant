@@ -3985,14 +3985,14 @@ export default function App() {
                           fontSize: '0.78rem',
                           padding: 0,
                           cursor: 'pointer',
-                          textDecoration: 'underline'
+                          textDecoration: 'underline',
+                          textAlign: 'left'
                         }}
                       >
                         {isAuthPl
                           ? 'Regulamin Wersji Beta, Politykę RODO i Powierzenie Danych (Art. 28)'
                           : 'Beta Terms, GDPR Policy & Contractor DPA (Art. 28)'}
                       </button>
-                      .
                     </span>
                   </label>
                 )}

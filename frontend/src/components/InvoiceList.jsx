@@ -1368,7 +1368,7 @@ export default function InvoiceList({
           </div>
 
           {/* Right: Month Selector, + Issue Invoice, and Bundled ⋮ Menu */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+          <div className="month-toolbar">
             <div className="period-selector-pill">
               <button onClick={handlePrevMonth} aria-label="Previous month">
                 <ChevronLeft size={16} />
@@ -2161,6 +2161,11 @@ export default function InvoiceList({
                                       Draft
                                     </span>
                                   )}
+                                </div>
+
+                                <div className="list-phone-meta">
+                                  <span>{inv.buyer?.name || (typeof inv.buyer === 'string' ? inv.buyer : '') || inv.buyerName || '—'}</span>
+                                  {visibleColumns.gross && <strong>{formatPolishAmount(inv.summary?.gross ?? inv.summaryPln?.gross ?? 0)} {inv.currency || 'PLN'}</strong>}
                                 </div>
 
                                 {/* Numer KSeF stacked below matching screenshot */}

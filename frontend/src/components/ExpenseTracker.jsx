@@ -1128,7 +1128,7 @@ export default function ExpenseTracker({
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.85rem', flexWrap: 'wrap', gap: '0.75rem' }}>
             <h3 style={{ margin: 0, fontSize: '1.15rem' }}>{lang === 'pl' ? 'Zarejestrowane faktury kosztowe' : 'Cost Invoices & Expenses'}</h3>
             
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+            <div className="month-toolbar">
               <div className="period-selector-pill">
                 <button onClick={handlePrevMonth} aria-label="Previous month">
                   <ChevronLeft size={16} />
@@ -1475,6 +1475,7 @@ export default function ExpenseTracker({
                                   </span>
                                 )}
                               </div>
+                              <div className="list-phone-meta"><strong>{formatCurrency(displayGross, currency)}</strong></div>
                               {(exp.ksef_ref || exp.ksefNumber) && (
                                 <div className="density-secondary-meta" style={{ fontSize: '0.72rem', color: '#64748b', fontWeight: 500, marginTop: '0.1rem', fontFamily: 'monospace' }}>
                                   <span style={{ color: '#94a3b8' }}>Numer KSeF: </span>{exp.ksef_ref || exp.ksefNumber}

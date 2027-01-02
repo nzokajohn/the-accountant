@@ -1456,6 +1456,7 @@ export default function Settings({
                 );
               })}
             </div>
+            <div className="settings-active-label" aria-hidden="true">{settingsTabs.find(tab => tab.id === activeTab)?.label}</div>
           </div>
         );
       })()}
